@@ -56,12 +56,18 @@ class Backend(CPUBackend):
         sources=destinations=allocation=None
         if indices:
             codec=self.codec(self.route.options['algorithm'],self.route.options.get('raw',True))
-            sources=self.nvcomp.as_arrays(device,[offsets[i] for i in indices],[len(payloads[i]) for i in indices],cuda_stream=self.stream.cuda_stream)
             dst_offsets=[];cursor=0
             for i in indices:cursor=(cursor+15)//16*16;dst_offsets.append(cursor);cursor+=raw_sizes[i]
             allocation=torch.empty(cursor,dtype=torch.uint8,device='cuda')
-            destinations=self.nvcomp.as_arrays(allocation,dst_offsets,[raw_sizes[i] for i in indices],cuda_stream=self.stream.cuda_stream)
             for i,offset in zip(indices,dst_offsets):pieces[i]=allocation[offset:offset+raw_sizes[i]]
+            if len(indices)==1:
+                # A single large frame must not enter nvCOMP's BatchArray path.
+                i=indices[0]
+                sources=self.nvcomp.as_array(device[offsets[i]:offsets[i]+len(payloads[i])],cuda_stream=self.stream.cuda_stream)
+                destinations=self.nvcomp.as_array(pieces[i],cuda_stream=self.stream.cuda_stream)
+            else:
+                sources=self.nvcomp.as_arrays(device,[offsets[i] for i in indices],[len(payloads[i]) for i in indices],cuda_stream=self.stream.cuda_stream)
+                destinations=self.nvcomp.as_arrays(allocation,dst_offsets,[raw_sizes[i] for i in indices],cuda_stream=self.stream.cuda_stream)
         def call():
             result=codec.decode(sources,out=destinations) if indices else None
             for i,(is_stored,n) in enumerate(zip(stored,raw_sizes)):
