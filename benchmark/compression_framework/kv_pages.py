@@ -1,11 +1,18 @@
 """Tensor-aware BF16 and scaled FP8 pages with byte-exact payload layouts."""
 import configparser
 import itertools
+import bisect
 import math
 from pathlib import Path
 
 
 class Pages:
+    def __new__(cls, path, config):
+        if config.get("native_kv", "false").lower() == "true":
+            from native_kv_pages import NativePages
+            return NativePages(path, config)
+        return super().__new__(cls)
+
     def __init__(self, path, config):
         import torch
         self.torch = torch
@@ -75,7 +82,24 @@ class Pages:
                 raise ValueError('page_tokens must be positive')
             self.outer_axes = [i for i, x in enumerate(self.axes) if x in ('layer', 'batch')]
             self.outer = list(itertools.product(*(range(self.shape[i]) for i in self.outer_axes)))
-            self.per_outer = math.ceil(self.shape[self.token_axis]/self.tokens)
+            self.request_offsets = self.metadata.get('request_row_offsets')
+            self.request_ends = None
+            if self.request_offsets is not None:
+                offsets = self.request_offsets
+                if ('batch' in self.axes or not isinstance(offsets, (list, tuple))
+                        or len(offsets) < 2 or any(type(x) is not int for x in offsets)
+                        or offsets[0] != 0 or offsets[-1] != self.shape[self.token_axis]
+                        or any(a > b for a, b in zip(offsets, offsets[1:]))):
+                    raise ValueError('Invalid explicit request boundaries')
+                self.request_ends = []
+                total = 0
+                for start, stop in zip(offsets, offsets[1:]):
+                    total += math.ceil((stop-start)/self.tokens)
+                    self.request_ends.append(total)
+                self.per_outer = total
+                self.dataset_metadata['request_row_offsets'] = list(offsets)
+            else:
+                self.per_outer = math.ceil(self.shape[self.token_axis]/self.tokens)
             self.count = len(self.outer)*self.per_outer
             elements = self.tokens*math.prod(n for i, n in enumerate(self.shape) if i not in self.outer_axes+[self.token_axis])
             self.block_bytes = elements*self.element_bytes
@@ -95,13 +119,22 @@ class Pages:
             result = dict(index=index, byte_start=start, layout='flat')
         else:
             outer, page = divmod(index, self.per_outer)
-            start = page*self.tokens
-            stop = min(start+self.tokens, self.shape[self.token_axis])
+            request = None
+            if self.request_ends is not None:
+                request = bisect.bisect_right(self.request_ends, page)
+                preceding = self.request_ends[request-1] if request else 0
+                start = self.request_offsets[request] + (page-preceding)*self.tokens
+                stop = min(start+self.tokens, self.request_offsets[request+1])
+            else:
+                start = page*self.tokens
+                stop = min(start+self.tokens, self.shape[self.token_axis])
             elements = (stop-start)*math.prod(n for i, n in enumerate(self.shape) if i not in self.outer_axes+[self.token_axis])
             data_bytes = elements*self.element_bytes
             size = data_bytes+(elements//self.shape[-1]*4 if self.scale is not None else 0)
             result = dict(index=index, layout='kv', coordinates={self.axes[i]: v for i, v in zip(self.outer_axes, self.outer[outer])},
                           token_start=start, token_stop=stop, axes=self.axes, kv_semantics=self.config.get('kv_semantics', 'separate'))
+            if request is not None:
+                result['coordinates']['request'] = request
         result.update(storage_dtype=self.dtype, page_format=self.page_format, data_bytes=data_bytes,
                       scale_offset=data_bytes, scale_bytes=size-data_bytes, raw_bytes=size)
         return result

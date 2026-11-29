@@ -26,6 +26,13 @@ def aligned_dataset_configs(settings, input_dir):
     with Path(settings).open(encoding='utf-8') as handle:
         config.read_file(handle)
     layouts = dataset_configs(settings)
+    if any(v.get("native_kv", "false").lower() == "true" for v in layouts.values()):
+        from native_kv_pages import native_layouts
+        multipliers = lcm_multipliers(config)
+        for layout in layouts.values():
+            layout['_lcm_bf16'] = str(multipliers['bf16'])
+            layout['_lcm_fp8'] = str(multipliers['fp8'])
+        return native_layouts(layouts, input_dir)
     multipliers = lcm_multipliers(config)
     if not any(multipliers.values()):
         return layouts

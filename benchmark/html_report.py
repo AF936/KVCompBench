@@ -68,9 +68,17 @@ def write_report(output, latest=None, compressors=None):
             r[key]=float(r[key])
             if not math.isfinite(r[key]): raise ValueError('Nonfinite result')
         if r['blocks']!=r['verified_blocks']: raise ValueError('Incomplete verification')
-    summary='；'.join(html.escape(dataset)+': '+format(next(r['block_bytes'] for r in rows if r['dataset']==dataset)/1024,'g')+' KiB / 块' for dataset in dict.fromkeys(r['dataset'] for r in rows))
+    from report_summary import annotate_and_aggregate
+    inventory=json.loads((output/'input-pages.json').read_text(encoding='utf8')) if (output/'input-pages.json').exists() else []
+    aggregate_rows=annotate_and_aggregate(rows,inventory,output/'settings-run.ini')
+    aggregate_fields=list(dict.fromkeys(key for row in aggregate_rows for key in row))
+    import io
+    buffer=io.StringIO();writer=csv.DictWriter(buffer,fieldnames=aggregate_fields);writer.writeheader();writer.writerows(aggregate_rows)
+    aggregate_csv=buffer.getvalue()
+    atomic_write(output/'source-summary.csv',aggregate_csv)
+    summary=f'{len(set(r["dataset"] for r in rows))} 个数据集/组件；可切换组件明细与整份 KV 汇总。实际平均页大小包含请求尾页。'
     safe_json=lambda value:json.dumps(value,ensure_ascii=False).replace('<',chr(92)+'u003c')
-    values={'__ROWS__':safe_json(rows),'__CSV__':safe_json(csv_text),'__PNG__':base64.b64encode((output/'heatmap.png').read_bytes()).decode(),'__COUNT__':str(len(rows)),'__BLOCKS__':format(int(sum(r['verified_blocks'] for r in rows)),','),'__SUMMARY__':summary,'__SOURCE__':html.escape(output.name+'/result.csv'),'__TIME__':datetime.now().astimezone().isoformat(timespec='seconds')}
+    values={'__AGGREGATE_ROWS__':safe_json(aggregate_rows),'__AGGREGATE_CSV__':safe_json(aggregate_csv),'__ROWS__':safe_json(rows),'__CSV__':safe_json(csv_text),'__PNG__':base64.b64encode((output/'heatmap.png').read_bytes()).decode(),'__COUNT__':str(len(rows)),'__BLOCKS__':format(int(sum(r['verified_blocks'] for r in rows)),','),'__SUMMARY__':summary,'__SOURCE__':html.escape(output.name+'/result.csv'),'__TIME__':datetime.now().astimezone().isoformat(timespec='seconds')}
     template=TEMPLATE
     if any(r.get('storage_dtype','bf16').startswith('fp8') for r in rows):
         template=template.replace('BF16 KV Cache','BF16 / FP8 KV Cache')

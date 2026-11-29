@@ -168,3 +168,12 @@ comparability rule, not an automatic throughput optimization.
 Resolved `page_tokens` participates in the existing layered data fingerprint;
 CSV and HTML report the resolved page bytes and actual measured batches.
 Changing settings does not change an already-running process's saved experiment.
+
+
+### Primary KV captures and source summaries
+
+The [RTX 5090 primary-KV results](results/2026-11-29-5090-primary-kv/full/README.md) contain 236 fully verified measurements with separate BF16, E4M3FN and E5M2 datasets. Input hashes, quantization metrics and a portable max-batch configuration accompany the CSV and interactive report. Input tensors and managed third-party installations remain external to the repository.
+
+Native KV dictionaries can be selected with `native_kv = true` in a dataset section. DeepSeek window, compressed tiers and index become separate component datasets; Qwen shared scales are counted once. Standard extracted tensors support `request_row_offsets` to keep pages within request boundaries. Native layout implementations participate in measurement fingerprints.
+
+Reports expose component and source views, actual batch sizes, byte-weighted throughput and cumulative elapsed time. Source aggregates require complete component coverage; validation-only rows do not qualify. Large single-frame nvCOMP decoding uses the single-array interface with preallocated output; multiple frames continue to use the batch interface. Codec installation manifests, adapters and fixed dependency versions remain managed by the existing setup mechanism.
