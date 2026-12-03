@@ -1,5 +1,7 @@
 # KVCompBench
 
+**在线报告：[个人仓库网站](https://af936.github.io/KVCompBench/) · [组织仓库网站](https://hpdss-group.github.io/KVCompBench/)**
+
 **KV Cache Compression Benchmark**
 
 KVCompBench is an extensible benchmarking project for KV cache compression in LLM serving. Our goal is to evaluate codecs under consistent data layouts, frame boundaries, correctness requirements, and performance accounting.
