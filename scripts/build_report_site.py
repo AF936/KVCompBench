@@ -21,6 +21,8 @@ def build(output):
     navigation='<nav style="padding:12px 24px;background:#fff;border-bottom:1px solid #dce5ee;font:15px system-ui;display:flex;gap:24px;flex-wrap:wrap"><strong>KVCompBench</strong><a href="raw/heatmap.html">原生 Benchmark</a><a href="history.html">历史结果</a><a href="about/index.html">项目介绍</a><a href="https://github.com/AF936/KVCompBench/tree/KVCompBench-lossless">源码与下载</a></nav>'
     import re
     report=re.sub(r'(<body\b[^>]*>)',lambda m:m.group(1)+navigation,report,count=1,flags=re.I)
+    if navigation not in report:
+        report=report.replace('</style>', '</style>'+navigation, 1)
     (output/'index.html').write_text(report,encoding='utf-8')
     links=[]
     for p in sorted((output/'history').rglob('*.html')):
