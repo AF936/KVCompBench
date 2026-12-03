@@ -124,7 +124,7 @@ fingerprints and are recorded in logs, CSV and offline HTML. Heatmap cells show
 regular and final-call sizes; units appear in codec headers.
 
 A complete portable GPU configuration is available in
-[settings-max.example.txt](benchmark/settings-max.example.txt). Install the selected
+[settings.example.txt](benchmark/settings.example.txt). Install the selected
 codecs through `setup`, then copy its dataset and batch sections into the managed
 `settings.txt`; retain the environment selected by setup. Large SplitZip frames
 validate each buffer against the expected output dimensions instead of the legacy
@@ -180,16 +180,22 @@ Reports expose component and source views, actual batch sizes, byte-weighted thr
 
 ## Adaptive preprocessing selection
 
-`python kvbench.py autoselect --baseline benchmark/output/full --gpu GPU-UUID`
+`python kvbench.py autoselect --baseline benchmark/output/raw/full --gpu GPU-UUID`
 uses the managed codec environment and validates reusable results per cell. It
 keeps model, dtype and execution-path tables separate, samples 17 reversible
 preprocessing configurations, and supplements promising full-slice combinations
 through an adaptive A/B/C search. GPU paths run first by default. Existing raw
 benchmark entry points remain independent.
 
-See [AutoSelection usage and reuse rules](benchmark/compression_framework/autoselection/README.md)
+See [AutoSelection usage and reuse rules](benchmark/autoselection/README.md)
 and the [RTX 5090 raw benchmark and BF16 AutoSelection results](results/2026-12-01-5090-autoselection/full/README.md).
 The publication contains 240 verified raw measurements and 701 verified
 AutoSelection cells, combined offline reports, job contracts and resumable
 checkpoints. SplitZip full-batch warmup buffers are released before timed
 preparation without reducing decode batch size.
+
+## Unified experiment layout
+
+Active settings live in `benchmark/settings.txt`. `[paths]` selects input, raw_output and auto_output; `[autoselection].baseline` explicitly binds the raw experiment. Relative paths resolve from the project root. Run raw benchmarks with `python kvbench.py run` and adaptive experiments with `python kvbench.py autoselect`. `--plan` previews the latter without measurements.
+
+Code is split between `benchmark/autoselection` and shared `benchmark/compression_framework`. Runtime results live in `benchmark/output/raw/<baseline_id>` and `benchmark/output/auto/<experiment_id>`. Earlier configurations and results can be moved into one `history/<collection>/old-configs` and `old-results` bundle, with a move/checksum manifest; no result-tree duplication is required.

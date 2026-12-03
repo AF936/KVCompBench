@@ -121,7 +121,9 @@ def run(args,config,out):
     if threads>cores:raise ValueError('cpu_cores_per_worker must cover cpu_encode_threads')
     from benchmark_routes import select_routes
     from page_alignment import aligned_dataset_configs
-    layouts=aligned_dataset_configs(config,root/'benchmark/input')
+    from experiment_config import load_settings,configured_path
+    input_dir=configured_path(load_settings(config),root,'input','benchmark/input')
+    layouts=aligned_dataset_configs(config,input_dir)
     routes={}
     for layout in layouts.values():
         dtype=layout.get('dtype','bf16')

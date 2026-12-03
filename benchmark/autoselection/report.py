@@ -14,7 +14,6 @@ def main():
     parser.add_argument("--run-dir", type=Path, default=Path("run"))
     parser.add_argument("--out", type=Path, default=Path("report"))
     parser.add_argument("--encode-weight", type=float, default=.5)
-    parser.add_argument("--detailed", action="store_true")
     args = parser.parse_args()
     if not 0 <= args.encode_weight <= 1:
         parser.error("Invalid encode weight")
@@ -44,7 +43,11 @@ def main():
             enc,dec=m["enc"],m["dec"]
             points.append(dict(codec=m["codec"],config=m["config"],scope=m["scope"],cr=m["cr"],tp=rate(enc,dec),enc=enc,dec=dec,
                                gain=m["cr"]/float(base["compression_ratio"])))
-        groups.append(dict(dataset=dataset,route=route,points=points))
+        experiment=file.parent/'experiment.json'
+        base=json.loads(experiment.read_text(encoding="utf-8")).get("base",[]) if experiment.exists() else []
+        groups.append(dict(dataset=dataset,route=route,points=points,base=base,
+                           failures=[dict(codec=m["codec"],config=m["config"],scope=m["scope"],error=m.get("error","测量失败")) for m in table["measurements"] if not m.get("verify")],
+                           omissions=table.get("omissions",{})))
     measured = {(g["dataset"], g["route"]) for g in groups}
     for dataset, route in sorted({(ds, route) for ds, route, codec in native} - measured):
         points = []
@@ -63,24 +66,9 @@ def main():
     args.out.mkdir(parents=True,exist_ok=True)
     library=Path(__file__).with_name("plotly.min.js")
     library_source = library.read_text(encoding="utf-8")
-    details = {}
-    if args.detailed:
-        def optional(name):
-            p = args.baseline / name
-            return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
-        details = dict(raw=list(native.values()), measurements=measurements,
-                       pages=optional("input-pages.json"), unavailable=optional("unavailable_codecs.json"),
-                       settings=(args.baseline/"settings-run.ini").read_text(encoding="utf-8"),
-                       baseline=str(args.baseline.resolve()), run=str(args.run_dir.resolve()),
-                       weight=args.encode_weight)
-    payload=json.dumps(dict(groups=groups,configs=list(CONFIGS),details=details),ensure_ascii=False).replace("<","\\u003c")
+    payload=json.dumps(dict(groups=groups,configs=list(CONFIGS),details={}),ensure_ascii=False).replace("<","\\u003c")
     document=Path(__file__).with_name("report_template.html").read_text(encoding="utf-8")
-    if args.detailed:
-        fragment = Path(__file__).with_name("report_details.html").read_text(encoding="utf-8")
-        body, script = fragment.split("<!--SCRIPT-->", 1)
-        document = document.replace("</main>", body + "</main>")
-        document = document.replace("</script></html>", script + "\n</script></html>")
-    filename = "index-detailed.html" if args.detailed else "index.html"
+    filename = "index.html"
     (args.out/filename).write_text(document.replace('<script src="plotly.min.js"></script>', "<script>" + library_source + "</script>").replace("__REPORT_DATA__",payload),encoding="utf-8")
     print("WROTE",args.out/filename,"groups",len(groups))
 

@@ -73,7 +73,12 @@ def knee_signature(points):
 
 
 def run_schedule(db, rows, base, configs, stage, get_points, measure,
-                 min_gain=0.01, patience=3):
+                 min_gain=0.01, patience=3, get_prediction_points=None, progress=None):
+    prediction_points = get_prediction_points or get_points
+    state = progress.progress() if progress else {}
+    def save():
+        if progress:
+            progress.progress(state)
     def attempted(codec):
         return {r[0] for r in db.execute(
             "SELECT DISTINCT config FROM results WHERE codec=? AND scope='full'", (codec,))}
@@ -87,9 +92,11 @@ def run_schedule(db, rows, base, configs, stage, get_points, measure,
     nonbase = sorted({codec for _, codec in rows} - set(base),
                      key=lambda c: (codec_family(c), c))
     for codec in nonbase:
+        if codec in state.get("b_complete", []):
+            continue
         while len(attempted(codec)) < min(5, len(configs)):
             tested = attempted(codec)
-            ranked = rank(get_points(), configs, codec)
+            ranked = rank(prediction_points(), configs, codec)
             remaining = [p for p in ranked if p["config"] not in tested]
             if not remaining:
                 break
@@ -102,6 +109,8 @@ def run_schedule(db, rows, base, configs, stage, get_points, measure,
                 if observed and not enters_frontier(candidate, get_points(), min_gain):
                     break
             measure(codec, candidate["config"], "full")
+        state.setdefault("b_complete", []).append(codec)
+        save()
     if stage != "C":
         return
     def frontier_signature(points):
@@ -113,13 +122,15 @@ def run_schedule(db, rows, base, configs, stage, get_points, measure,
                 frontier.append((point["throughput"], point["normalized_cr"]))
         return frontier
 
-    stale = 0
+    if state.get("c_complete"):
+        return
+    stale = state.get("c_stale", 0)
     while stale < patience:
         candidates = []
         points = get_points()
         for codec in base:
             tested = attempted(codec)
-            for prediction in rank(points, configs, codec):
+            for prediction in rank(prediction_points(), configs, codec):
                 if prediction["config"] not in tested:
                     candidates.append((prediction["upper"], prediction["throughput"],
                                        codec, prediction["config"]))
@@ -135,3 +146,7 @@ def run_schedule(db, rows, base, configs, stage, get_points, measure,
         after_front = frontier_signature(get_points())
         after = max((p["normalized_cr"] for p in get_points() if p["scope"] == "full"), default=1)
         stale = 0 if after > best * (1 + min_gain) or after_front != before_front or knee_signature(get_points()) != before_knee else stale + 1
+        state["c_stale"] = stale
+        save()
+    state["c_complete"] = True
+    save()

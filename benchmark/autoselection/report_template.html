@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KV 缓存无损压缩评测与配置优选</title>
+<style>body{font:14px system-ui;margin:0;background:#f4f6f8;color:#172b3a}main{max-width:1700px;margin:auto;padding:24px}h1{font-size:24px}h2{font-size:18px}header,.controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap}select,button{padding:8px;border:1px solid #b8c6d0;border-radius:6px;background:white}section{background:white;border:1px solid #dde4ea;border-radius:10px;padding:18px;margin-top:18px}.chart{height:650px;min-height:360px;resize:none;overflow:hidden}.hint{color:#526675}.details{max-height:230px;overflow:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px;text-align:left;border-bottom:1px solid #e5eaf0}label{display:flex;gap:8px;align-items:center}*{box-sizing:border-box}body{background:#f3f6fa;color:#182539;font-size:15px}main{max-width:1500px;padding:32px 24px}h1{font-size:30px}section{padding:16px;border-color:#dce3ec}.heat-table{overflow:auto}.heat-table table{border-collapse:separate;border-spacing:3px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.heat-table th,.heat-table td{padding:8px 10px;font-size:13px;border:0}.heat-table tbody th{position:sticky;left:0;background:white;text-align:left;z-index:1}.heat-table td{border-radius:4px}.heat-table .empty{background:#ebeff5;color:#64748b}
+</style>
+<main><header><h1>KV 缓存无损压缩评测与配置优选</h1><label>路径<select id="route"></select></label><label>数据<select id="dataset"></select></label></header>
+<section><header><h2>压缩率与吞吐量</h2><label>配置<select id="config"></select></label><label><input id="gains" type="checkbox" checked>只显示有效预处理</label></header>
+<p class="hint">悬停查看数值，点击数据点可固定附近结果列表；点击图例筛选 codec。</p><div id="pareto" class="chart"></div><div id="details" class="details">悬停查看附近结果。</div></section>
+<section><header><h2>预处理效果</h2><label>视图<select id="auto-view"><option value="summary">优化摘要</option><option value="small">基础探索</option><option value="full">全切片验证</option></select></label><label id="auto-metric-label">指标<select id="auto-metric"><option value="gain">相对压缩率变化 %</option><option value="tp">加权吞吐 GB/s</option></select></label></header><p class="hint" id="auto-note"></p><div id="auto-summary" class="heat-table"></div><div id="heat" class="heat-table"></div><details id="lookup-details"><summary>完整查找表（含未测、失败与不兼容状态）</summary><div id="lookup" class="heat-table"></div></details></section>
+<section><header><h2>原生 Benchmark</h2><label>解码设备<select id="native-decoder"><option value="GPU">GPU</option><option value="CPU">CPU</option></select></label><label>指标<select id="native-metric"><option value="cr">压缩率</option><option value="enc">编码吞吐 GB/s</option><option value="dec">解码吞吐 GB/s</option><option value="tp">加权吞吐 GB/s</option></select></label></header><div id="native-heat" class="heat-table"></div></section>
+</main>
+<script src="plotly.min.js"></script><script>
+const report=__REPORT_DATA__;
+const el=id=>document.getElementById(id);
+const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colors=['#2563eb','#dc2626','#059669','#9333ea','#d97706','#0891b2','#be185d','#475569','#65a30d','#7c3aed'];
+const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Option(value,value)));};
+options('dataset',[...new Set(report.groups.map(g=>g.dataset))]);
+options('route',['GPU-GPU','CPU-GPU','CPU-CPU']);
+options('config',['全部',...report.configs]);
+const config={responsive:true,scrollZoom:false,doubleClick:false,displaylogo:false,displayModeBar:false,toImageButtonOptions:{format:'svg',filename:'autoselection'}};
+const layout={font:{family:'system-ui',size:12},paper_bgcolor:'white',plot_bgcolor:'white',margin:{l:75,r:30,t:35,b:70},hovermode:'closest',dragmode:false};
+let shown=[],locked=false;
+function shade(t, stops){
+ t=Math.max(0,Math.min(1,t));const i=t<.5?0:1,f=t*2-i;
+ const rgb=stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*f));
+ return ['rgb('+rgb.join(',')+')',rgb[0]*.213+rgb[1]*.715+rgb[2]*.072<132?'white':'#102035'];
+}
+function tableHeat(id,rows,codecs,lookup,metric,gain){
+ const node=el(id);node.replaceChildren();
+ const values=rows.flatMap(row=>codecs.map(codec=>lookup(row,codec))).filter(p=>p&&!p.status).map(p=>gain?(p.gain-1)*100:p[metric]);
+ const bound=Math.max(1,...values.map(Math.abs)),lo=Math.min(...values.filter(v=>v>0)),hi=Math.max(...values);
+ const legend=document.createElement('p');legend.className='hint';
+ legend.textContent=gain?'红色为负收益 · 白色为 0% · 蓝色为正收益；当前色阶 ±'+bound.toFixed(1)+'%':'浅蓝为低值 · 深蓝为高值；'+(values.length?Math.min(...values).toFixed(3)+' ～ '+hi.toFixed(3):'无数据')+(metric==='cr'?' ×':' GB/s');
+ node.appendChild(legend);
+ const table=document.createElement('table');node.appendChild(table);
+ const header=table.createTHead().insertRow();
+ ['配置 / 数据',...codecs].forEach(v=>{const th=document.createElement('th');th.textContent=v;header.appendChild(th);});
+ const body=table.createTBody();
+ rows.forEach(row=>{
+  const tr=body.insertRow(),th=document.createElement('th');th.textContent=row;tr.appendChild(th);
+  codecs.forEach(codec=>{
+   const td=tr.insertCell(),point=lookup(row,codec);
+   if(!point||point.status){td.textContent=point?point.status:'未测';td.className='empty';td.title=point&&point.error||'此组合尚无实测结果';return;}
+   const value=gain?(point.gain-1)*100:point[metric];
+   const t=gain?.5+value/bound/2:(hi>lo&&lo>0?Math.log(Math.max(lo,value)/lo)/Math.log(hi/lo):.5);
+   const paint=shade(t,gain?[[145,39,58],[249,250,251],[28,94,150]]:[[229,240,247],[138,184,211],[40,101,138]]);
+   td.style.background=paint[0];td.style.color=paint[1];
+   td.textContent=(gain?(value>=0?'+':'')+value.toFixed(1)+'%':value.toFixed(metric==='cr'?2:3))+(point.scope==='small'?' S':'');
+   td.title=codec+' / '+row+' / '+(point.route||el('route').value)+'\n压缩率 '+point.cr.toFixed(5)+'\n编码 '+point.enc.toFixed(4)+' GB/s\n解码 '+point.dec.toFixed(4)+' GB/s\n加权吞吐 '+point.tp.toFixed(4)+' GB/s\n'+(point.scope==='small'?'小切片':'全切片');
+
+
+  });
+ });
+}
+function nativeHeat(){
+ const root=el('native-heat');root.replaceChildren();
+ const paths=[...new Set(report.groups.map(g=>g.route))].filter(route=>route.split('-').pop()===el('native-decoder').value);
+ paths.forEach((route,index)=>{
+  const groups=report.groups.filter(g=>g.route===route&&g.points.some(p=>p.config==='native'));
+  if(!groups.length)return;
+  const heading=document.createElement('h3');heading.textContent=route;root.appendChild(heading);
+  const holder=document.createElement('div');holder.id='native-path-'+index;holder.className='heat-table';root.appendChild(holder);
+  const codecs=[...new Set(groups.flatMap(g=>g.points.filter(p=>p.config==='native').map(p=>p.codec)))].sort();
+  tableHeat(holder.id,groups.map(g=>g.dataset),codecs,(dataset,codec)=>{const point=groups.find(g=>g.dataset===dataset).points.find(p=>p.config==='native'&&p.codec===codec);return point?{...point,route}:null;},el('native-metric').value,false);
+ });
+}
+function chooseKnee(points){if(!points.length)return null;let best=-Infinity;const front=points.slice().sort((a,b)=>b.tp-a.tp||b.cr-a.cr).filter(p=>{if(p.cr>best){best=p.cr;return true;}return false;});if(front.length<3)return front[0];const lo=front[front.length-1],hi=front[0],dx=hi.tp-lo.tp,dy=lo.cr-hi.cr;if(!dx||!dy)return front[0];return front.reduce((a,b)=>((b.tp-lo.tp)/dx+(b.cr-hi.cr)/dy)>((a.tp-lo.tp)/dx+(a.cr-hi.cr)/dy)?b:a);}
+function renderFullValidation(root,codecs,points,all,group){
+ root.replaceChildren();const untested=[];
+ codecs.forEach(codec=>{
+  const values=points.filter(p=>p.codec===codec).sort((a,b)=>b.gain-a.gain||b.tp-a.tp);
+  if(!values.length){untested.push(codec);return;}
+  const native=all.find(p=>p.codec===codec&&p.config==='native'),candidates=native?[native,...values]:values,knee=chooseKnee(candidates);
+  const front=new Set(candidates.filter(p=>!candidates.some(q=>q.cr>=p.cr&&q.tp>=p.tp&&(q.cr>p.cr||q.tp>p.tp))));
+  const heading=document.createElement('h3');heading.textContent=codec+' · '+values.length+'/'+report.configs.length+' 已验证'+(native?' · raw '+native.cr.toFixed(3)+'×':'');root.appendChild(heading);
+  if(knee&&knee.config==='native'){const note=document.createElement('p');note.className='hint';note.textContent='该 codec 的前沿膝点为原生配置。';root.appendChild(note);}
+  const table=document.createElement('table');root.appendChild(table);const head=table.createTHead().insertRow();['已测配置','标记','压缩率','相对 raw','编码 GB/s','解码 GB/s','加权 GB/s'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
+  const body=table.createTBody();values.forEach((point,index)=>{const row=body.insertRow();const labels=[];if(index===0)labels.push('最高压缩率');if(front.has(point))labels.push('前沿');if(point===knee)labels.push('膝点');const gain=(point.gain-1)*100;
+   [point.config,labels.join(' · ')||'—',point.cr.toFixed(3),(gain>=0?'+':'')+gain.toFixed(1)+'%',point.enc.toFixed(3),point.dec.toFixed(3),point.tp.toFixed(3)].forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;if(i===3){cell.style.background=gain>0?'#e5eff7':gain<0?'#f6e9ec':'#f5f7fa';cell.style.color=gain>0?'#24577c':gain<0?'#894753':'#526675';}if(i===1)cell.style.fontWeight='600';});});
+ });
+ const failed=(group&&group.failures||[]).filter(p=>p.scope==='full');
+ for(const [title,items] of [['全切片测量失败',failed.map(p=>p.codec+' / '+p.config+'：'+p.error)],['尚无成功全切片验证',untested]]){if(!items.length)continue;const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=title+'（'+items.length+'）';details.appendChild(summary);const list=document.createElement('ul');items.forEach(text=>{const li=document.createElement('li');li.textContent=text;list.appendChild(li);});details.appendChild(list);root.appendChild(details);}
+ if(!points.length){const note=document.createElement('p');note.className='hint';note.textContent='当前数据和路径尚无成功的全切片预处理结果。';root.appendChild(note);}
+}
+function heat(){
+ const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
+ const all=group?group.points:[],points=all.filter(p=>p.config!=='native'),codecs=[...new Set(all.map(p=>p.codec))].sort(),view=el('auto-view').value;
+ const metric=el('auto-metric').value,gain=metric==='gain';
+ function lookup(row,codec,scope){const point=points.find(p=>p.config===row&&p.codec===codec&&p.scope===scope);if(point)return point;const fail=(group&&group.failures||[]).find(p=>p.config===row&&p.codec===codec&&p.scope===scope);if(fail)return {status:'失败',error:fail.error};const omitted=Object.entries(group&&group.omissions||{}).find(([key,reason])=>reason!=='CPU-only local runner'&&key.split('/')[1]===codec);return omitted?{status:'不兼容',error:omitted[1]}:null;}
+ const summary=el('auto-summary');summary.replaceChildren();summary.hidden=view!=='summary';el('heat').hidden=view==='summary';el('auto-metric-label').hidden=view!=='small';
+ const full=points.filter(p=>p.scope==='full');
+ const notes={summary:'仅依据已测全切片结果；最高压缩率与膝点分别列出，均不代表未测组合的全局最优。',small:'仅显示基础 codec 的小切片观测；不用于最终全切片前沿。',full:'按 codec 展示已测全切片，按压缩率收益排序；标记相对于该 codec 原生基准的前沿和膝点。'};
+ el('auto-note').textContent=(notes[view]||'')+' 当前全切片覆盖 '+full.length+' / '+(report.configs.length*codecs.length)+'；未测不等于无收益。';
+ if(view==='summary'){
+  const table=document.createElement('table');summary.appendChild(table);const head=table.createTHead().insertRow();['codec','最高压缩率配置','压缩率 / 相对 raw','编码 / 解码 GB/s','前沿膝点配置','膝点压缩率 / 加权 GB/s','全切片覆盖'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
+  const body=table.createTBody();codecs.forEach(codec=>{const values=full.filter(p=>p.codec===codec),best=values.slice().sort((a,b)=>b.cr-a.cr||b.tp-a.tp)[0],native=all.find(p=>p.codec===codec&&p.config==='native'),knee=chooseKnee(native?[native,...values]:values);const row=body.insertRow();[codec,best?best.config:'暂无全切片',best?best.cr.toFixed(3)+' / '+((best.gain-1)*100>=0?'+':'')+((best.gain-1)*100).toFixed(1)+'%':'—',best?best.enc.toFixed(3)+' / '+best.dec.toFixed(3):'—',knee?knee.config:'—',knee?knee.cr.toFixed(3)+' / '+knee.tp.toFixed(3):'—',values.length+' / '+report.configs.length].forEach(text=>{row.insertCell().textContent=text;});});
+ }else if(view==='full'){
+  renderFullValidation(el('heat'),codecs,full,all,group);
+ }else{
+  const selected=view==='small'?codecs.filter(c=>(group&&group.base||[]).includes(c)||points.some(p=>p.codec===c&&p.scope==='small')):codecs;
+  const labels=selected.map(c=>c+' · '+points.filter(p=>p.codec===c&&p.scope===(view==='small'?'small':'full')).length+'/'+report.configs.length);
+  tableHeat('heat',report.configs,labels,(row,label)=>lookup(row,selected[labels.indexOf(label)],view==='small'?'small':'full'),metric,gain);
+ }
+ tableHeat('lookup',report.configs,codecs,(row,codec)=>lookup(row,codec,'full')||lookup(row,codec,'small'),metric,gain);
+}
+function draw(){
+ locked=false;
+ const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
+ const all=group?group.points.filter(p=>p.scope==='full'):[];
+ const bases=new Map(all.filter(p=>p.config==='native').map(p=>[p.codec,p]));
+ shown=all.filter(p=>p.config==='native'||((el('config').value==='全部'||p.config===el('config').value)&&(!el('gains').checked||p.cr>bases.get(p.codec).cr||p.tp>bases.get(p.codec).tp)));
+ const codecs=[...new Set(shown.map(p=>p.codec))].sort();
+ const traces=codecs.map((codec,i)=>{
+  const points=shown.filter(p=>p.codec===codec);
+  return {type:'scatter',mode:'markers',name:codec,x:points.map(p=>p.tp),y:points.map(p=>p.cr),customdata:points,
+   marker:{size:9,color:colors[i%colors.length],symbol:points.map(p=>p.config==='native'?'circle-open':'circle'),line:{width:1.5}},
+   hovertemplate:'%{customdata.codec}<br>%{customdata.config}<br>压缩率 %{y:.4f}<br>吞吐 %{x:.2f} GB/s<extra></extra>'};
+ });
+ let best=-Infinity;
+ const front=shown.slice().sort((a,b)=>b.tp-a.tp||b.cr-a.cr).filter(p=>{if(p.cr>best){best=p.cr;return true;}return false;});
+ traces.push({type:'scatter',mode:'lines',name:'Pareto 前沿',x:front.map(p=>p.tp),y:front.map(p=>p.cr),line:{dash:'dash',color:'#586b7a',width:1.5},hoverinfo:'skip'});
+ Plotly.react('pareto',traces,{...layout,xaxis:{type:'log',fixedrange:true,title:{text:'加权编解码吞吐量 · GB/s'},gridcolor:'#e9eef2'},yaxis:{fixedrange:true,title:{text:'压缩率 · raw / compressed'},gridcolor:'#e9eef2'},legend:{orientation:'h',y:-.2},margin:{l:75,r:25,t:25,b:150}},config);
+ el('details').textContent='悬停查看附近结果。';
+}
+function nearby(event,freeze){
+ if(locked&&!freeze)return;
+ const chart=el('pareto'),p=event.points[0];
+ if(!p||!p.customdata)return;
+ const point=p.customdata,x=chart._fullLayout.xaxis,y=chart._fullLayout.yaxis;
+ const px=x.l2p(Math.log10(point.tp)),py=y.l2p(point.cr);
+ const visible=new Set(chart.data.filter(t=>t.visible!==false&&t.visible!=='legendonly').map(t=>t.name));
+ const points=shown.filter(q=>visible.has(q.codec)&&Math.hypot(x.l2p(Math.log10(q.tp))-px,y.l2p(q.cr)-py)<12);
+ el('details').innerHTML='<table><tr><th>codec</th><th>配置</th><th>压缩率</th><th>吞吐 GB/s</th></tr>'+points.map(q=>'<tr><td>'+escapeText(q.codec)+'</td><td>'+escapeText(q.config)+'</td><td>'+q.cr.toFixed(5)+'</td><td>'+q.tp.toFixed(3)+'</td></tr>').join('')+'</table>';
+ if(freeze)locked=!locked;
+}
+el('dataset').onchange=()=>{heat();draw();};
+el('native-metric').onchange=nativeHeat;
+el('native-decoder').onchange=nativeHeat;
+['config','gains'].forEach(id=>el(id).onchange=draw);
+el('route').onchange=()=>{heat();draw();};
+el('auto-metric').onchange=heat;
+el('auto-view').onchange=heat;
+
+nativeHeat();heat();draw();
+el('pareto').on('plotly_hover',e=>nearby(e,false));
+el('pareto').on('plotly_click',e=>nearby(e,true));
+new ResizeObserver(()=>{Plotly.Plots.resize('pareto');}).observe(el('pareto'));
+</script></html>

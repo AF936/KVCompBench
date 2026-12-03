@@ -95,6 +95,7 @@ def main(dataset=None):
     parser.add_argument("--check-only", action="store_true",
                         help="Verify two GPU-GPU codecs with their native batch plans and exit")
     parser.add_argument("--baseline", type=Path, required=True)
+    parser.add_argument("--round-id")
     args = parser.parse_args()
     if args.sample < 1 or not 0 <= args.encode_weight <= 1:
         parser.error("Invalid sample count or throughput weight")
@@ -198,15 +199,18 @@ def main(dataset=None):
     db.execute("CREATE TABLE IF NOT EXISTS results(dataset,config,codec,scope,value,when_ns,"
                "PRIMARY KEY(dataset,config,codec,scope))")
     db.execute("CREATE TABLE IF NOT EXISTS schedule(codec,stage,configs,PRIMARY KEY(codec,stage))")
+    from round_state import RoundState, check_inputs
+    check_inputs(db, manifest)
     from cell_identity import prepare
     rows, incompatible = prepare(db, args, manifest, rows, args.path, CONFIGS)
+    round_state = RoundState(db, args.round_id, manifest)
     omissions.update(incompatible)
     usable = {codec for _, codec in rows}
     base = [codec for codec in base if codec in usable]
     db.execute("INSERT OR IGNORE INTO metadata VALUES (?)", (spec,))
     db.commit()
     (args.output/"experiment.json").write_text(spec, encoding="utf-8")
-    started = time.time_ns()
+    started = round_state.started_ns
     points = publish(db, rows, args.output, args.encode_weight, started, omissions)
 
     def run_cells(codec, configs, scope):
@@ -214,9 +218,7 @@ def main(dataset=None):
         for config in configs:
             for dataset, name in rows:
                 key = dataset, config, codec, scope
-                if name != codec or db.execute(
-                    "SELECT 1 FROM results WHERE dataset=? AND config=? AND codec=? AND scope=?", key
-                ).fetchone():
+                if name != codec or round_state.measured(key):
                     continue
                 pages = datasets[dataset]
                 size = min(args.sample, len(pages))
@@ -232,15 +234,15 @@ def main(dataset=None):
                         decode_batch=decode_batch, scratch=str(args.output)))
                 except Exception as exc:
                     measured = dict(verify=False, error=f"{type(exc).__name__}: {exc}", traceback=__import__("traceback").format_exc())
-                db.execute("INSERT INTO results VALUES (?,?,?,?,?,?)",
-                           (*key, json.dumps(measured), time.time_ns()))
-                db.commit()
+                round_state.store(key, measured)
                 points = publish(db, rows, args.output, args.encode_weight, started, omissions)
                 print(*key, measured.get("cr", measured.get("error")), flush=True)
 
     from adaptive_policy import run_schedule
     run_schedule(db, rows, base, CONFIGS, args.stage, lambda: points,
-                 lambda codec, config, scope: run_cells(codec, [config], scope))
+                 lambda codec, config, scope: run_cells(codec, [config], scope),
+                 get_prediction_points=lambda: round_state.prior_points(points, rows, args.encode_weight, CONFIGS),
+                 progress=round_state)
 
 
 if __name__ == "__main__":

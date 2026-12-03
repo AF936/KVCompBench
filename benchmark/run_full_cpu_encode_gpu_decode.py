@@ -7,6 +7,7 @@ from codec_timing import Encoder,TIMING_VERSION
 from batch_decode import BatchDecoder
 from kv_pages import Pages,validation_subset
 from page_alignment import aligned_dataset_configs
+from experiment_config import load_settings,configured_path
 
 def digest(path):
     h=hashlib.sha256()
@@ -62,7 +63,7 @@ def write_rows(out, rows):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);p.add_argument('--output',type=Path)
     p.add_argument('--validate-only',action='store_true');p.add_argument('--codecs',help='Optional comma-separated validation subset');p.add_argument('--cpu-only',action='store_true');p.add_argument('--settings',type=Path);p.add_argument('--scheduler-worker',action='store_true',help=argparse.SUPPRESS);args=p.parse_args()
-    root=args.root.resolve();out=(args.output or root/'benchmark/output/kv_pages_v4_fp8').resolve()
+    root=args.root.resolve();out=(args.output or configured_path(load_settings(args.settings or root/'benchmark/settings.txt'),root,'raw_output','benchmark/output/raw/latest')).resolve()
     if not out.is_relative_to(root/'benchmark/output'):raise ValueError('Output must be under benchmark/output')
     config=args.settings or root/'benchmark/settings.txt';c=configparser.ConfigParser(interpolation=None)
     if not c.read(config):raise FileNotFoundError(config)
@@ -88,8 +89,9 @@ def main():
     omitted={}
     common={str(f.relative_to(root)):digest(f) for f in sorted((root/'benchmark/compression_framework').rglob('*.py')) if '__pycache__' not in f.parts}
     common['runner']=digest(__file__);rows=[];capabilities=[]
-    for filename,layout in aligned_dataset_configs(config, root/'benchmark/input').items():
-        path=root/'benchmark/input'/layout.get('source_file',filename);pages=Pages(path,layout)
+    input_dir=configured_path(c,root,'input','benchmark/input')
+    for filename,layout in aligned_dataset_configs(config, input_dir).items():
+        path=input_dir/layout.get('source_file',filename);pages=Pages(path,layout)
         if args.validate_only:pages=validation_subset(pages)
         count=len(pages)
         dataset_omitted={}
