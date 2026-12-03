@@ -1,0 +1,7 @@
+{
+  "raw": "/data/lxy/benchmark_5090/benchmark/output/raw/full",
+  "auto": "/data/lxy/benchmark_5090/benchmark/output/auto/bf16",
+  "history": "/data/lxy/benchmark_5090/history/history-20261202",
+  "baseline_sha256": "5546df0fe8bd17584e9db6127650df20e88e3704e7bc745b97851f70e1f091a9",
+  "moved_at": 1796210842.6935272
+}

@@ -1,0 +1,178 @@
+{
+  "phase": "completed_with_errors",
+  "pid": 1348989,
+  "started": 1796176382.3347182,
+  "github_commit": "cc8099ddff684de8b2261f9b987404dafc296d1c",
+  "gpu": "auto",
+  "parallel": true,
+  "datasets": [
+    "common_deepseek_bf16",
+    "common_qwen_bf16"
+  ],
+  "paths": [
+    "GPU-GPU",
+    "CPU-GPU",
+    "CPU-CPU"
+  ],
+  "baseline_sha256": "5546df0fe8bd17584e9db6127650df20e88e3704e7bc745b97851f70e1f091a9",
+  "exit_code": 0,
+  "detailed_report_exit_code": 0,
+  "finished": 1796190824.2454884,
+  "elapsed_seconds": 14441.91077041626,
+  "groups": [
+    {
+      "path": "CPU-CPU/common_deepseek_bf16",
+      "successful": 121,
+      "failed": 0,
+      "omissions": {
+        "common_deepseek_bf16/gzip/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-bit2-rle-cpu-gpu/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-bit2-rle-gpu/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-bit2-rle-gpu/GPU-CPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-bit4-rle-cpu-gpu/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-bit4-rle-gpu/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-bit4-rle-gpu/GPU-CPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-search-cpu-gpu/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-search-gpu/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-search-gpu/GPU-CPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-tupl4-rre-clog-gpu/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-tupl4-rre-clog-gpu/GPU-CPU": "CPU-only local runner",
+        "common_deepseek_bf16/loomkv-repro-bf16/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/loomkv-repro-bf16/GPU-CPU": "CPU-only local runner",
+        "common_deepseek_bf16/lz4/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/nvcomp-ans/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/nvcomp-bitcomp/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/nvcomp-cascaded/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/nvcomp-deflate/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/nvcomp-gdeflate/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/nvcomp-gzip/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/nvcomp-lz4/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/nvcomp-snappy/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/nvcomp-zstd/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/openzl/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/snappy/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/splitzip/GPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/zlib/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/zlib:1/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/zlib:6/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/zstd:1/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/zstd:3/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/zstd:9/CPU-GPU": "CPU-only local runner",
+        "common_deepseek_bf16/lc-bit2-rle-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable",
+        "common_deepseek_bf16/lc-bit4-rle-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable",
+        "common_deepseek_bf16/lc-search-cpu/CPU-CPU": "ValueError: Page geometry differs from baseline",
+        "common_deepseek_bf16/lc-search-cpu-gpu/CPU-CPU": "ValueError: Page geometry differs from baseline",
+        "common_deepseek_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable"
+      }
+    },
+    {
+      "path": "CPU-CPU/common_qwen_bf16",
+      "successful": 121,
+      "failed": 0,
+      "omissions": {
+        "common_qwen_bf16/gzip/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-bit2-rle-cpu-gpu/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-bit2-rle-gpu/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-bit2-rle-gpu/GPU-CPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-bit4-rle-cpu-gpu/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-bit4-rle-gpu/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-bit4-rle-gpu/GPU-CPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-search-cpu-gpu/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-search-gpu/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-search-gpu/GPU-CPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-tupl4-rre-clog-gpu/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-tupl4-rre-clog-gpu/GPU-CPU": "CPU-only local runner",
+        "common_qwen_bf16/loomkv-repro-bf16/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/loomkv-repro-bf16/GPU-CPU": "CPU-only local runner",
+        "common_qwen_bf16/lz4/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/nvcomp-ans/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/nvcomp-bitcomp/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/nvcomp-cascaded/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/nvcomp-deflate/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/nvcomp-gdeflate/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/nvcomp-gzip/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/nvcomp-lz4/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/nvcomp-snappy/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/nvcomp-zstd/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/openzl/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/snappy/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/splitzip/GPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/zlib/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/zlib:1/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/zlib:6/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/zstd:1/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/zstd:3/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/zstd:9/CPU-GPU": "CPU-only local runner",
+        "common_qwen_bf16/lc-bit2-rle-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable",
+        "common_qwen_bf16/lc-bit4-rle-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable",
+        "common_qwen_bf16/lc-search-cpu/CPU-CPU": "ValueError: Page geometry differs from baseline",
+        "common_qwen_bf16/lc-search-cpu-gpu/CPU-CPU": "ValueError: Page geometry differs from baseline",
+        "common_qwen_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable"
+      }
+    },
+    {
+      "path": "CPU-GPU/common_deepseek_bf16",
+      "successful": 117,
+      "failed": 0,
+      "omissions": {
+        "common_deepseek_bf16/lc-search-cpu-gpu": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 2752, 131072, 'tensor-bytes-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 2744, 131072, 'tensor-bytes-v1')"
+      }
+    },
+    {
+      "path": "CPU-GPU/common_qwen_bf16",
+      "successful": 127,
+      "failed": 0,
+      "omissions": {
+        "common_qwen_bf16/lc-search-cpu-gpu": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 15360, 131072, 'tensor-bytes-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 15352, 131072, 'tensor-bytes-v1')"
+      }
+    },
+    {
+      "path": "GPU-GPU/common_deepseek_bf16",
+      "successful": 121,
+      "failed": 0,
+      "omissions": {
+        "common_deepseek_bf16/lc-search-gpu": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 2752, 131072, 'tensor-bytes-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 2744, 131072, 'tensor-bytes-v1')"
+      }
+    },
+    {
+      "path": "GPU-GPU/common_qwen_bf16",
+      "successful": 133,
+      "failed": 0,
+      "omissions": {
+        "common_qwen_bf16/lc-search-gpu": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 15360, 131072, 'tensor-bytes-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 15352, 131072, 'tensor-bytes-v1')"
+      }
+    }
+  ],
+  "successful": 740,
+  "failed": 0,
+  "actionable_omissions": {
+    "CPU-CPU/common_deepseek_bf16": {
+      "common_deepseek_bf16/lc-bit2-rle-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable",
+      "common_deepseek_bf16/lc-bit4-rle-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable",
+      "common_deepseek_bf16/lc-search-cpu/CPU-CPU": "ValueError: Page geometry differs from baseline",
+      "common_deepseek_bf16/lc-search-cpu-gpu/CPU-CPU": "ValueError: Page geometry differs from baseline",
+      "common_deepseek_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable"
+    },
+    "CPU-CPU/common_qwen_bf16": {
+      "common_qwen_bf16/lc-bit2-rle-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable",
+      "common_qwen_bf16/lc-bit4-rle-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable",
+      "common_qwen_bf16/lc-search-cpu/CPU-CPU": "ValueError: Page geometry differs from baseline",
+      "common_qwen_bf16/lc-search-cpu-gpu/CPU-CPU": "ValueError: Page geometry differs from baseline",
+      "common_qwen_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU": "TypeError: 'NoneType' object is not callable"
+    },
+    "CPU-GPU/common_deepseek_bf16": {
+      "common_deepseek_bf16/lc-search-cpu-gpu": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 2752, 131072, 'tensor-bytes-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 2744, 131072, 'tensor-bytes-v1')"
+    },
+    "CPU-GPU/common_qwen_bf16": {
+      "common_qwen_bf16/lc-search-cpu-gpu": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 15360, 131072, 'tensor-bytes-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 15352, 131072, 'tensor-bytes-v1')"
+    },
+    "GPU-GPU/common_deepseek_bf16": {
+      "common_deepseek_bf16/lc-search-gpu": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 2752, 131072, 'tensor-bytes-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 2744, 131072, 'tensor-bytes-v1')"
+    },
+    "GPU-GPU/common_qwen_bf16": {
+      "common_qwen_bf16/lc-search-gpu": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 15360, 131072, 'tensor-bytes-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 15352, 131072, 'tensor-bytes-v1')"
+    }
+  }
+}
