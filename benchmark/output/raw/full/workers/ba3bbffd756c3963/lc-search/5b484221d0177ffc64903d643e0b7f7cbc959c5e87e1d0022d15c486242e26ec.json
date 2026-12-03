@@ -1,0 +1,1815 @@
+{
+  "contract": {
+    "version": "lc-heldout-pareto-knee-v1",
+    "input_sha256": "e98abf7d79cec53df86dc0f5ec14cae3aa7ab4cd17702878ea3d4220ad6b700d",
+    "mode": "CPU-CPU",
+    "calibration_indices": [
+      0,
+      393,
+      786,
+      1179,
+      1572,
+      1965,
+      2358,
+      2751
+    ],
+    "sample_sha256": "1c9b2022497bab4a5898fa7a80f565b5348b798bb31e4bc38c06456fb2ee048b",
+    "calibration_descriptors": [
+      {
+        "index": 0,
+        "layout": "kv",
+        "coordinates": {
+          "layer": 0,
+          "request": 0
+        },
+        "token_start": 0,
+        "token_stop": 128,
+        "axes": [
+          "layer",
+          "token",
+          "latent"
+        ],
+        "kv_semantics": "shared",
+        "storage_dtype": "bf16",
+        "page_format": "tensor-bytes-v1",
+        "data_bytes": 131072,
+        "scale_offset": 131072,
+        "scale_bytes": 0,
+        "raw_bytes": 131072
+      },
+      {
+        "index": 393,
+        "layout": "kv",
+        "coordinates": {
+          "layer": 6,
+          "request": 1
+        },
+        "token_start": 1033,
+        "token_stop": 1161,
+        "axes": [
+          "layer",
+          "token",
+          "latent"
+        ],
+        "kv_semantics": "shared",
+        "storage_dtype": "bf16",
+        "page_format": "tensor-bytes-v1",
+        "data_bytes": 131072,
+        "scale_offset": 131072,
+        "scale_bytes": 0,
+        "raw_bytes": 131072
+      },
+      {
+        "index": 786,
+        "layout": "kv",
+        "coordinates": {
+          "layer": 12,
+          "request": 2
+        },
+        "token_start": 2076,
+        "token_stop": 2204,
+        "axes": [
+          "layer",
+          "token",
+          "latent"
+        ],
+        "kv_semantics": "shared",
+        "storage_dtype": "bf16",
+        "page_format": "tensor-bytes-v1",
+        "data_bytes": 131072,
+        "scale_offset": 131072,
+        "scale_bytes": 0,
+        "raw_bytes": 131072
+      },
+      {
+        "index": 1179,
+        "layout": "kv",
+        "coordinates": {
+          "layer": 18,
+          "request": 3
+        },
+        "token_start": 3117,
+        "token_stop": 3245,
+        "axes": [
+          "layer",
+          "token",
+          "latent"
+        ],
+        "kv_semantics": "shared",
+        "storage_dtype": "bf16",
+        "page_format": "tensor-bytes-v1",
+        "data_bytes": 131072,
+        "scale_offset": 131072,
+        "scale_bytes": 0,
+        "raw_bytes": 131072
+      },
+      {
+        "index": 1572,
+        "layout": "kv",
+        "coordinates": {
+          "layer": 24,
+          "request": 4
+        },
+        "token_start": 4181,
+        "token_stop": 4309,
+        "axes": [
+          "layer",
+          "token",
+          "latent"
+        ],
+        "kv_semantics": "shared",
+        "storage_dtype": "bf16",
+        "page_format": "tensor-bytes-v1",
+        "data_bytes": 131072,
+        "scale_offset": 131072,
+        "scale_bytes": 0,
+        "raw_bytes": 131072
+      },
+      {
+        "index": 1965,
+        "layout": "kv",
+        "coordinates": {
+          "layer": 30,
+          "request": 5
+        },
+        "token_start": 5226,
+        "token_stop": 5354,
+        "axes": [
+          "layer",
+          "token",
+          "latent"
+        ],
+        "kv_semantics": "shared",
+        "storage_dtype": "bf16",
+        "page_format": "tensor-bytes-v1",
+        "data_bytes": 131072,
+        "scale_offset": 131072,
+        "scale_bytes": 0,
+        "raw_bytes": 131072
+      },
+      {
+        "index": 2358,
+        "layout": "kv",
+        "coordinates": {
+          "layer": 36,
+          "request": 6
+        },
+        "token_start": 6292,
+        "token_stop": 6420,
+        "axes": [
+          "layer",
+          "token",
+          "latent"
+        ],
+        "kv_semantics": "shared",
+        "storage_dtype": "bf16",
+        "page_format": "tensor-bytes-v1",
+        "data_bytes": 131072,
+        "scale_offset": 131072,
+        "scale_bytes": 0,
+        "raw_bytes": 131072
+      },
+      {
+        "index": 2751,
+        "layout": "kv",
+        "coordinates": {
+          "layer": 42,
+          "request": 7
+        },
+        "token_start": 7341,
+        "token_stop": 7355,
+        "axes": [
+          "layer",
+          "token",
+          "latent"
+        ],
+        "kv_semantics": "shared",
+        "storage_dtype": "bf16",
+        "page_format": "tensor-bytes-v1",
+        "data_bytes": 14336,
+        "scale_offset": 14336,
+        "scale_bytes": 0,
+        "raw_bytes": 14336
+      }
+    ],
+    "settings": {
+      "max_stages": 3,
+      "max_candidates": 64,
+      "repeats": 5,
+      "calibration_pages": 8,
+      "sample_bytes": 65536,
+      "seed": 20261201,
+      "objective": "pareto-knee",
+      "throughput": "harmonic-encode-decode",
+      "knee_scale": "linear"
+    },
+    "source": {
+      "api.py": "9a62371c0632289ad3f1d3c1bb7197794af2d0c909c41cfff5fa89cb6867bbac",
+      "benchmark_backend.py": "7007c4c6ad3111e84795c4a6a71aeb272bbf12dc245563c01070502b900d1516",
+      "search.py": "96b27f9e9408ee146920643c8ed228cd839278bb03b7738d60b7283e85b6567e",
+      "config.py": "a0be01778d76cbc91e7f55a53f586ba5192df447850eae16308443560d476a67",
+      "build.py": "cd29dae2f3cec21c778418f820e7795f14a3a804c88802cf3eeadb3a7d837f14"
+    },
+    "installation": {
+      "package": "lc_search",
+      "revision": "714da88410190662a003204d495e6443886ff748",
+      "python_sha256": "a2f33a6e006989270f4340528eb61f8f97366e00a5d1b602ac8672ea44fc56ae",
+      "python_version": "3.10.12",
+      "platform": "linux-x86_64",
+      "operating_system": "Linux-5.15.0-119-generic-x86_64-with-glibc2.35",
+      "distributions": {
+        "nvidia-cuda-nvcc": {
+          "version": "13.0.88",
+          "requirements": [
+            "nvidia-nvvm",
+            "nvidia-cuda-runtime",
+            "nvidia-cuda-crt"
+          ],
+          "dependencies": {
+            "nvidia-nvvm": {
+              "version": "13.0.88",
+              "native_files": {
+                "nvidia/cu13/lib/libnvvm.so.4": {
+                  "sha256": "cba8e2ef6d74de6cde906760d8a0d701df1f3559a5703a21132aaf451037c524"
+                }
+              }
+            },
+            "nvidia-cuda-runtime": {
+              "version": "13.0.48",
+              "native_files": {
+                "nvidia/cu13/lib/libcudart.so.13": {
+                  "sha256": "6876f4841bdbe30b187dcf8d7a7d2d6579bf12a36eeb430c7b28484ccdeed89a"
+                }
+              }
+            },
+            "nvidia-cuda-crt": {
+              "version": "13.0.88",
+              "native_files": {}
+            }
+          },
+          "native_files": {}
+        },
+        "nvidia-cuda-cccl": {
+          "version": "13.0.85",
+          "requirements": [],
+          "dependencies": {},
+          "native_files": {}
+        },
+        "nvidia-cuda-runtime": {
+          "version": "13.0.48",
+          "requirements": [],
+          "dependencies": {},
+          "native_files": {
+            "nvidia/cu13/lib/libcudart.so.13": {
+              "sha256": "6876f4841bdbe30b187dcf8d7a7d2d6579bf12a36eeb430c7b28484ccdeed89a"
+            }
+          }
+        },
+        "nvidia-cuda-crt": {
+          "version": "13.0.88",
+          "requirements": [],
+          "dependencies": {},
+          "native_files": {}
+        },
+        "nvidia-nvvm": {
+          "version": "13.0.88",
+          "requirements": [],
+          "dependencies": {},
+          "native_files": {
+            "nvidia/cu13/lib/libnvvm.so.4": {
+              "sha256": "cba8e2ef6d74de6cde906760d8a0d701df1f3559a5703a21132aaf451037c524"
+            }
+          }
+        }
+      },
+      "imports": {},
+      "artifacts": {
+        "native/lc_search/build-info.json": {
+          "sha256": "0236cffdbeed566795246f4ae674dc79d3d1ba9a9a6ee6a091c86fff846d703c"
+        },
+        "native/lc_search/libcpu.so": {
+          "sha256": "1ab105c044503ff5032aec39534b0057ab56e79ecc4c3d450959eb1aed631d94"
+        },
+        "native/lc_search/libgpu.so": {
+          "sha256": "a8e2062adcf36ff356a05f5dce454de6b3613e5e94be3d0a9adbe291c546038a"
+        }
+      },
+      "sources": {
+        "decompressor-framework.cu": {
+          "sha256": "73452db160708790d9a62934c7643e345534b412f4ea05fe9aada1e7930cc016"
+        },
+        "decompressor-framework.cpp": {
+          "sha256": "4d1ca7a275e44668fa538ec5bbad92a4fa404aedbcdee198060b260aacfdfc86"
+        },
+        "compressor-framework.cpp": {
+          "sha256": "bd7a2c2e6701de6b7b4bbc70b4d19a2f9b05d23d354444af8702dc685864ed23"
+        },
+        "LICENSE": {
+          "sha256": "dcec17277c3070e87afd0e814a849ce2fcbdcd04c4e1165a0cf85fc4eb0397ca"
+        },
+        "compressor-framework.cu": {
+          "sha256": "5151ac376118b87819f43f34ee38888c57efaabf949bf7f47e169a04180e8fe6"
+        },
+        "components/d_BIT_4.h": {
+          "sha256": "b78cff7dd8588d1d2836b39bb4fc1f6afcc34e5195e420504c02f72c6e57fb49"
+        },
+        "components/h_TUPL2_1.h": {
+          "sha256": "cbf0bf48c94580a6ebb8125fa2ca272385bdcc957f48b043449844c0ac85b029"
+        },
+        "components/h_BIT_1.h": {
+          "sha256": "3a857cbe0c091a860cc3c6b7c5ad95537f8243daec17c3eb34800af5611fb390"
+        },
+        "components/d_TUPL4_1.h": {
+          "sha256": "2f93f24856817f6d356c83586553679cf304ddbe4bf81a55f24eba3f300df7b0"
+        },
+        "components/h_CLOG_1.h": {
+          "sha256": "1acacc5a38a5652d8ca8d775013821f2a614b2025a422c066310ff41d470cb0a"
+        },
+        "components/d_CLOG_1.h": {
+          "sha256": "a5da6cb40ab444dbf606ce60b84687e6a564c4a494e175f2d225f1b49609d472"
+        },
+        "components/h_TUPL4_1.h": {
+          "sha256": "52ccdefad82936bf2635d54dba15fa33759ac1fff12f82ba8698663bc87458e1"
+        },
+        "components/d_RRE_1.h": {
+          "sha256": "8d7339cbe21d51dc0e94b9d89e828d8ff560b1efbffaa53f5cb775246696c610"
+        },
+        "components/h_RLE_1.h": {
+          "sha256": "1eb6dc46daa4b81b9ecf5aad0eff359876c6100bcc0cb2d01a43257d6ce852c1"
+        },
+        "components/d_DIFF_2.h": {
+          "sha256": "347d819a3c07bfdab716765dae52df2a181a566e87ceaf5693ce1ffe02d1d944"
+        },
+        "components/h_DIFF_2.h": {
+          "sha256": "9d575aed4fb7015d95ce70f53069e549b5a1b9d66ac8a6a3dcc611e2b874a27c"
+        },
+        "components/h_BIT_2.h": {
+          "sha256": "7b09de1748a6de290c2c323e3e503965f233fa12fa9709e0ba4ba5cee4ee3fc5"
+        },
+        "components/h_DIFF_4.h": {
+          "sha256": "7e332a1ccfc37ca691ba079d5e4824d3f03d5b72f8c9ccd295dbb84d9f0bf851"
+        },
+        "components/d_BIT_2.h": {
+          "sha256": "15382831a65dada9e38d3ff473834b865affb292e5b050603993aee99846aaff"
+        },
+        "components/d_BIT_1.h": {
+          "sha256": "9f977ac664a1d18753e7af7e6e53cb3e26da0d758ef1613ddfd826c6ff4035cf"
+        },
+        "components/d_DIFF_4.h": {
+          "sha256": "633c3069751c9d6e541ef4fc6c58e50665a4f35de2dd3f66425e627307511fea"
+        },
+        "components/d_RLE_1.h": {
+          "sha256": "5da14c2e259fbaa6de1efb532e56664aeb0ccb660c2fa4bb1741136bf1b49e92"
+        },
+        "components/d_TUPL2_1.h": {
+          "sha256": "05450eb984bed09ab29d941f61c199efc9a825236c9cae4ccaf01a6363b8ba87"
+        },
+        "components/h_BIT_4.h": {
+          "sha256": "746323707a217c065c774e0254f43023cf3b680fff1e2ac2dbbda7b103f9bb52"
+        },
+        "components/h_RRE_1.h": {
+          "sha256": "58a2bf2d617218366a7569ad754bdf2d335e4e38b49ca652b5f481dbc364ad42"
+        },
+        "components/include/h_RARE.h": {
+          "sha256": "2940d2741518aa9eecd36e34ca5c6b83d787df997e73a420b3ed05647ea96355"
+        },
+        "components/include/h_zero_elimination.h": {
+          "sha256": "86cbf0f9864f8fb836c10c83aece1bda187a39de32df85f02704bcf421631397"
+        },
+        "components/include/h_RLE.h": {
+          "sha256": "385e0abd0d70e419f08646b2627cdce94a90f91d163b8e8d9eb296502607e6f2"
+        },
+        "components/include/d_HCLOG.h": {
+          "sha256": "73f39d304455114b447905e17e0bb6749ad9d1bf7e7c9cbe0e1f94d6f242682c"
+        },
+        "components/include/h_DIFF.h": {
+          "sha256": "04a226f29a28eb098f732a84f63a9064754bf0a7ad49c4d9e5405172066231c8"
+        },
+        "components/include/d_TCNB.h": {
+          "sha256": "007000eb1ac5f545a3ac1cf3be30b7c8979f5bd05f31ec3d6c7a2c70f01bc4e3"
+        },
+        "components/include/d_RLE.h": {
+          "sha256": "fe7e9aebed655455abff0dff1f29639bd3e1a19697915f161e639d6048a2b187"
+        },
+        "components/include/h_RZE.h": {
+          "sha256": "f87cdbb98b24d099cc6a9e55a350c231c85a630b0ec9c561e78dc469e0bfe0c4"
+        },
+        "components/include/h_DIFFMS.h": {
+          "sha256": "13ff3b170121e3680eb295acc42f5c750b7d14bcb3bc58fcf14d20341680942a"
+        },
+        "components/include/d_DIFFNB.h": {
+          "sha256": "7fd7d478c8b7e465bdc0829f17cd42c5c0ff969b747b0ac2f4aa577d1cd15dd3"
+        },
+        "components/include/h_CLOG.h": {
+          "sha256": "939efbb4c87fb1eb216058f96d6aa4bd93e89eab1f62fdc5edc1ea4bfcf41d7f"
+        },
+        "components/include/h_TCNB.h": {
+          "sha256": "4e6ccd16b05e54ae58c53018427470e967f8e746e58c5e89766d2b5781dc7a93"
+        },
+        "components/include/d_CLOG.h": {
+          "sha256": "29e80f331fd1faf3f31a670c46697edda3e4c627270e3eda674e8beb05a2d2a9"
+        },
+        "components/include/h_repetition_elimination.h": {
+          "sha256": "f8abe33774449ab6b6879a711d2046db30eb23e96159f1cb152a0970d635347b"
+        },
+        "components/include/h_TUPL.h": {
+          "sha256": "2c0ac1ca2f6f86f10cb35de4fe346c330d85719706058ab1588755bfd1f993dd"
+        },
+        "components/include/d_repetition_elimination.h": {
+          "sha256": "1423502380d4b1feada3aa759140a57397c750537a6ca1bd2f541dd6fe5ae4e5"
+        },
+        "components/include/d_RRE.h": {
+          "sha256": "1468fc5943378a7016a20ad50dfdfa9882fe1e72d73156cccb02b5ce571533fe"
+        },
+        "components/include/.gitignore": {
+          "sha256": "ed785d902dea1568d667c8377d28f56eb131a2545fe94651fbff71a450bf45d6"
+        },
+        "components/include/d_RZE.h": {
+          "sha256": "c6beeb25facba6e8e9ae2756cef6530c920c2c5cef09d29ba0db9a57cc5a2fd8"
+        },
+        "components/include/h_DIFFNB.h": {
+          "sha256": "fd89783d70c6e34abd1826034c5f80c29b55450f9909e28a450290b68ff9377c"
+        },
+        "components/include/h_HCLOG.h": {
+          "sha256": "de6528627c8157daeffffecd224645a804dbbcac86a897a2df3d8f627bd1910b"
+        },
+        "components/include/d_DIFFMS.h": {
+          "sha256": "13208be5b38df399265eba826f400efded9f82bff3dc7811ba485e8c65e8b29e"
+        },
+        "components/include/d_RARE.h": {
+          "sha256": "a35c4796a96d16db5e19a2381467c05faa631a02a2622dc65e534f6abae3213a"
+        },
+        "components/include/d_TUPL.h": {
+          "sha256": "f902299bb70964a479cb62c43c66f39ba3139056c07b69b53c3141c30c36fb7a"
+        },
+        "components/include/h_RRE.h": {
+          "sha256": "eba997cba71011f765947bbf9e82e449eed04a89979d591e21c9982a42aea80c"
+        },
+        "components/include/d_DIFF.h": {
+          "sha256": "63e6b40bfcf3e3a6a51e82c30423800740e74ed2bbe675f1c0f250e3f2bbbbfb"
+        },
+        "components/include/d_RAZE.h": {
+          "sha256": "928097c38f84ddf54f8fccd519e3d3e76bd8d141f1a4017f2647298b183370d5"
+        },
+        "components/include/d_TCMS.h": {
+          "sha256": "8d6f1300f945ef2c8030ac8ca6c6fa992b2916d78170fa7b859a711268f28595"
+        },
+        "components/include/d_zero_elimination.h": {
+          "sha256": "a60c5b2fe402dd6f490e58f4488df1ed7445636adf8ddaeabb57e02d74dd8f27"
+        },
+        "components/include/h_RAZE.h": {
+          "sha256": "51e841ec1e85fdcf7f1d73a047864cadf47df7cc8d82472a67404c26b3109d26"
+        },
+        "components/include/h_TCMS.h": {
+          "sha256": "fa04630a5d74aa10fca2168eda3b53848f79330c21e915c3629c5f76f36c01c7"
+        },
+        "include/prefix_sum.h": {
+          "sha256": "293175f99a45e9aa83e17785de611a9b486795edb4178917e49653ee780d4274"
+        },
+        "include/sum_reduction.h": {
+          "sha256": "80e68fbb38137318a33a73b6fb89af903dd2dfd7785dd80537e3022014415687"
+        },
+        "include/.gitignore": {
+          "sha256": "22b1868a7a0e1767aa4e893b0bf25db68c6f92246363725aa7f7a8e6c66170c7"
+        },
+        "include/max_reduction.h": {
+          "sha256": "44cb0b43b71a6194b55a0ad952d6d8bc3ff47ce37e623d9d22d32f8b59aaa3c5"
+        },
+        "include/macros.h": {
+          "sha256": "9ab6414354c5ca4244213f6895f80f0eb75cff9c4c95019ae366b5dd990c9521"
+        },
+        "include/max_scan.h": {
+          "sha256": "4901e1f992e150307600ea997e4d7b69cd0f1a890bb6fe40fa745af9795ae89d"
+        }
+      },
+      "build_configuration": {
+        "commands": [
+          [
+            "{python}",
+            "{plugin}/build.py",
+            "{source}",
+            "{prefix}"
+          ]
+        ],
+        "build_inputs": {
+          "build.py": "cd29dae2f3cec21c778418f820e7795f14a3a804c88802cf3eeadb3a7d837f14",
+          "config.py": "a0be01778d76cbc91e7f55a53f586ba5192df447850eae16308443560d476a67"
+        }
+      },
+      "compiler_versions": [
+        "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+      ]
+    },
+    "environment": {
+      "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+      "torch": "2.9.1+cu130",
+      "cuda": "13.0",
+      "device": "CPU",
+      "scheduling": {
+        "policy": "codec-process-v1",
+        "phase_order": "simultaneous",
+        "phase": "cpu",
+        "cpu_affinity": [
+          11
+        ],
+        "phase_workers": 20,
+        "gpu_uuid": null,
+        "concurrency_limits": {
+          "cpu": 20,
+          "gpu": 4
+        }
+      }
+    },
+    "cpu_affinity": [
+      11
+    ],
+    "layout": {
+      "layout": "kv",
+      "dtype": "bf16",
+      "page_tokens": "128",
+      "axes": "layer,token,latent",
+      "kv_semantics": "shared",
+      "block_bytes": 131072
+    },
+    "dtype": "bf16"
+  },
+  "algorithm": "bounded-enumeration-v1",
+  "objective": "pareto-knee",
+  "axes": [
+    "compression_ratio",
+    "harmonic_encode_decode_GB_s"
+  ],
+  "normalization": "linear min-max over Pareto front",
+  "knee_rule": "maximum signed distance above the endpoint chord; utopia distance breaks ties",
+  "grammar_candidates": 152,
+  "evaluated_candidates": 64,
+  "candidates": [
+    {
+      "pipeline": [],
+      "components": [],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65557,
+      "cr": 0.9996796680751102,
+      "encode_gb_s": 3.260987352681717,
+      "decode_gb_s": 3.3162642668522997,
+      "throughput_gb_s": 3.2883935290655106,
+      "encode_seconds": 2.0096980733796954e-05,
+      "decode_seconds": 1.976199564523995e-05
+    },
+    {
+      "pipeline": [
+        7
+      ],
+      "components": [
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65558,
+      "cr": 0.9996644192928399,
+      "encode_gb_s": 0.7615505267696794,
+      "decode_gb_s": 3.3544566901220163,
+      "throughput_gb_s": 1.2412943538605634,
+      "encode_seconds": 8.605601033195853e-05,
+      "decode_seconds": 1.953699393197894e-05
+    },
+    {
+      "pipeline": [
+        8
+      ],
+      "components": [
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65558,
+      "cr": 0.9996644192928399,
+      "encode_gb_s": 1.2524799102524196,
+      "decode_gb_s": 3.3727552613147846,
+      "throughput_gb_s": 1.8266349927299206,
+      "encode_seconds": 5.2324990974739194e-05,
+      "decode_seconds": 1.9430997781455517e-05
+    },
+    {
+      "pipeline": [
+        9
+      ],
+      "components": [
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65558,
+      "cr": 0.9996644192928399,
+      "encode_gb_s": 3.1563850482894824,
+      "decode_gb_s": 3.342650360176244,
+      "throughput_gb_s": 3.2468484799378947,
+      "encode_seconds": 2.0762992789968848e-05,
+      "decode_seconds": 1.9605999113991857e-05
+    },
+    {
+      "pipeline": [
+        1,
+        7
+      ],
+      "components": [
+        "BIT_2",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 51632,
+      "cr": 1.2692903625658507,
+      "encode_gb_s": 0.4913148911724221,
+      "decode_gb_s": 0.8117522081605827,
+      "throughput_gb_s": 0.6121341687094015,
+      "encode_seconds": 0.00013338899589143693,
+      "decode_seconds": 8.073399658314884e-05
+    },
+    {
+      "pipeline": [
+        2,
+        7
+      ],
+      "components": [
+        "BIT_4",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 52069,
+      "cr": 1.2586375770612073,
+      "encode_gb_s": 0.49966456339597254,
+      "decode_gb_s": 0.6947818581899595,
+      "throughput_gb_s": 0.5812866404957504,
+      "encode_seconds": 0.00013115999172441661,
+      "decode_seconds": 9.43260092753917e-05
+    },
+    {
+      "pipeline": [
+        4,
+        8,
+        9
+      ],
+      "components": [
+        "TUPL4_1",
+        "RRE_1",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 64207,
+      "cr": 1.020698677714268,
+      "encode_gb_s": 0.23000737617978614,
+      "decode_gb_s": 0.2547392343234899,
+      "throughput_gb_s": 0.24174239335459013,
+      "encode_seconds": 0.00028492999263107777,
+      "decode_seconds": 0.0002572670055087656
+    },
+    {
+      "pipeline": [
+        1,
+        6,
+        8
+      ],
+      "components": [
+        "BIT_2",
+        "DIFF_4",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 54171,
+      "cr": 1.2097986007273265,
+      "encode_gb_s": 0.5055425622252603,
+      "decode_gb_s": 0.4366358855635475,
+      "throughput_gb_s": 0.46856946232497665,
+      "encode_seconds": 0.00012963498011231422,
+      "decode_seconds": 0.00015009302296675742
+    },
+    {
+      "pipeline": [
+        6,
+        3,
+        8
+      ],
+      "components": [
+        "DIFF_4",
+        "TUPL2_1",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.3717215296884076,
+      "decode_gb_s": 2.4016405705205988,
+      "throughput_gb_s": 0.6437972932336373,
+      "encode_seconds": 0.00017630401998758316,
+      "decode_seconds": 2.728801337070763e-05
+    },
+    {
+      "pipeline": [
+        4,
+        1,
+        9
+      ],
+      "components": [
+        "TUPL4_1",
+        "BIT_2",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.47949892032567254,
+      "decode_gb_s": 2.504721590445226,
+      "throughput_gb_s": 0.8049078772832616,
+      "encode_seconds": 0.0001366760116070509,
+      "decode_seconds": 2.6164983864873648e-05
+    },
+    {
+      "pipeline": [
+        1,
+        2,
+        8
+      ],
+      "components": [
+        "BIT_2",
+        "BIT_4",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 53972,
+      "cr": 1.2142592455347216,
+      "encode_gb_s": 0.4416529514601925,
+      "decode_gb_s": 0.3433235043951828,
+      "throughput_gb_s": 0.38632964820979354,
+      "encode_seconds": 0.00014838800416328013,
+      "decode_seconds": 0.0001908870181068778
+    },
+    {
+      "pipeline": [
+        5,
+        3,
+        7
+      ],
+      "components": [
+        "DIFF_2",
+        "TUPL2_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.2447510060666308,
+      "decode_gb_s": 2.4950883981208145,
+      "throughput_gb_s": 0.44577459155592786,
+      "encode_seconds": 0.00026776600861921906,
+      "decode_seconds": 2.626600326038897e-05
+    },
+    {
+      "pipeline": [
+        4,
+        7
+      ],
+      "components": [
+        "TUPL4_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65559,
+      "cr": 0.9996491709757623,
+      "encode_gb_s": 0.2421707280851226,
+      "decode_gb_s": 2.562902909113851,
+      "throughput_gb_s": 0.4425267524394438,
+      "encode_seconds": 0.00027061899891123176,
+      "decode_seconds": 2.557100378908217e-05
+    },
+    {
+      "pipeline": [
+        0,
+        1,
+        7
+      ],
+      "components": [
+        "BIT_1",
+        "BIT_2",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 54741,
+      "cr": 1.197201366434665,
+      "encode_gb_s": 0.2785742871241895,
+      "decode_gb_s": 0.37606444528740307,
+      "throughput_gb_s": 0.3200601479010102,
+      "encode_seconds": 0.000235255021834746,
+      "decode_seconds": 0.00017426800332032144
+    },
+    {
+      "pipeline": [
+        5,
+        7
+      ],
+      "components": [
+        "DIFF_2",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65559,
+      "cr": 0.9996491709757623,
+      "encode_gb_s": 0.4268000049441269,
+      "decode_gb_s": 2.346856905797677,
+      "throughput_gb_s": 0.7222512165210242,
+      "encode_seconds": 0.00015355201321654022,
+      "decode_seconds": 2.792500890791416e-05
+    },
+    {
+      "pipeline": [
+        4,
+        1,
+        7
+      ],
+      "components": [
+        "TUPL4_1",
+        "BIT_2",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 53267,
+      "cr": 1.2303302232151239,
+      "encode_gb_s": 0.2680847467987393,
+      "decode_gb_s": 0.3424820281613465,
+      "throughput_gb_s": 0.3007507501820923,
+      "encode_seconds": 0.0002444600104354322,
+      "decode_seconds": 0.00019135602633468807
+    },
+    {
+      "pipeline": [
+        5,
+        9
+      ],
+      "components": [
+        "DIFF_2",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65559,
+      "cr": 0.9996491709757623,
+      "encode_gb_s": 1.2353859902264426,
+      "decode_gb_s": 2.478951056934247,
+      "throughput_gb_s": 1.6489948905065603,
+      "encode_seconds": 5.304900696501136e-05,
+      "decode_seconds": 2.643698826432228e-05
+    },
+    {
+      "pipeline": [
+        4,
+        2,
+        7
+      ],
+      "components": [
+        "TUPL4_1",
+        "BIT_4",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 55121,
+      "cr": 1.1889479508717187,
+      "encode_gb_s": 0.27156853013795246,
+      "decode_gb_s": 0.3781105275169964,
+      "throughput_gb_s": 0.3161035252024777,
+      "encode_seconds": 0.00024132398539222777,
+      "decode_seconds": 0.00017332498100586236
+    },
+    {
+      "pipeline": [
+        0,
+        7
+      ],
+      "components": [
+        "BIT_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65559,
+      "cr": 0.9996491709757623,
+      "encode_gb_s": 0.33213219412363554,
+      "decode_gb_s": 2.539368003921313,
+      "throughput_gb_s": 0.5874322191612402,
+      "encode_seconds": 0.00019731902284547687,
+      "decode_seconds": 2.5807996280491352e-05
+    },
+    {
+      "pipeline": [
+        0,
+        3,
+        9
+      ],
+      "components": [
+        "BIT_1",
+        "TUPL2_1",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.4830046015394562,
+      "decode_gb_s": 2.51182381501567,
+      "throughput_gb_s": 0.8102116663528249,
+      "encode_seconds": 0.00013568400754593313,
+      "decode_seconds": 2.609100192785263e-05
+    },
+    {
+      "pipeline": [
+        6,
+        5,
+        8
+      ],
+      "components": [
+        "DIFF_4",
+        "DIFF_2",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.6250988431548778,
+      "decode_gb_s": 2.54548228707414,
+      "throughput_gb_s": 1.0037138099073613,
+      "encode_seconds": 0.00010484101949259639,
+      "decode_seconds": 2.574600512161851e-05
+    },
+    {
+      "pipeline": [
+        6,
+        7
+      ],
+      "components": [
+        "DIFF_4",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65559,
+      "cr": 0.9996491709757623,
+      "encode_gb_s": 0.4583353647520267,
+      "decode_gb_s": 2.551429486910012,
+      "throughput_gb_s": 0.777077560644786,
+      "encode_seconds": 0.00014298700261861086,
+      "decode_seconds": 2.5685993023216724e-05
+    },
+    {
+      "pipeline": [
+        5,
+        6,
+        8
+      ],
+      "components": [
+        "DIFF_2",
+        "DIFF_4",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.6184450364921183,
+      "decode_gb_s": 2.5239157951380577,
+      "throughput_gb_s": 0.9934589180946694,
+      "encode_seconds": 0.00010596899664960802,
+      "decode_seconds": 2.596600097604096e-05
+    },
+    {
+      "pipeline": [
+        4,
+        6,
+        9
+      ],
+      "components": [
+        "TUPL4_1",
+        "DIFF_4",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.6233806272744544,
+      "decode_gb_s": 2.530348126494098,
+      "throughput_gb_s": 1.0003206524541788,
+      "encode_seconds": 0.0001051299914252013,
+      "decode_seconds": 2.5899993488565087e-05
+    },
+    {
+      "pipeline": [
+        5,
+        0,
+        7
+      ],
+      "components": [
+        "DIFF_2",
+        "BIT_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.33059920908783036,
+      "decode_gb_s": 2.53445774855004,
+      "throughput_gb_s": 0.5849026665270727,
+      "encode_seconds": 0.00019823398906737566,
+      "decode_seconds": 2.585799666121602e-05
+    },
+    {
+      "pipeline": [
+        2,
+        3,
+        7
+      ],
+      "components": [
+        "BIT_4",
+        "TUPL2_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 53289,
+      "cr": 1.2298222897783784,
+      "encode_gb_s": 0.2857267333665165,
+      "decode_gb_s": 0.3705571462728705,
+      "throughput_gb_s": 0.32265940461113657,
+      "encode_seconds": 0.00022936600726097822,
+      "decode_seconds": 0.0001768580114003271
+    },
+    {
+      "pipeline": [
+        6,
+        4,
+        9
+      ],
+      "components": [
+        "DIFF_4",
+        "TUPL4_1",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.6010877702693626,
+      "decode_gb_s": 2.512594566740029,
+      "throughput_gb_s": 0.9700988747383087,
+      "encode_seconds": 0.00010902900248765945,
+      "decode_seconds": 2.608299837447703e-05
+    },
+    {
+      "pipeline": [
+        4,
+        0,
+        8
+      ],
+      "components": [
+        "TUPL4_1",
+        "BIT_1",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 51652,
+      "cr": 1.26879888484473,
+      "encode_gb_s": 0.3410331305104196,
+      "decode_gb_s": 0.3175378718989181,
+      "throughput_gb_s": 0.3288663913629041,
+      "encode_seconds": 0.00019216901273466647,
+      "decode_seconds": 0.00020638798014260828
+    },
+    {
+      "pipeline": [
+        6,
+        3,
+        7
+      ],
+      "components": [
+        "DIFF_4",
+        "TUPL2_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.26098833824142986,
+      "decode_gb_s": 2.493568759943046,
+      "throughput_gb_s": 0.47252051328122024,
+      "encode_seconds": 0.00025110700516961515,
+      "decode_seconds": 2.6282010367140174e-05
+    },
+    {
+      "pipeline": [
+        0,
+        1,
+        9
+      ],
+      "components": [
+        "BIT_1",
+        "BIT_2",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.5540329318907632,
+      "decode_gb_s": 2.4903477326478534,
+      "throughput_gb_s": 0.9064140183372941,
+      "encode_seconds": 0.00011828899732790887,
+      "decode_seconds": 2.631600364111364e-05
+    },
+    {
+      "pipeline": [
+        5,
+        2,
+        7
+      ],
+      "components": [
+        "DIFF_2",
+        "BIT_4",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.40227850896565004,
+      "decode_gb_s": 2.5240119819237417,
+      "throughput_gb_s": 0.6939541920809915,
+      "encode_seconds": 0.00016291200881823897,
+      "decode_seconds": 2.596501144580543e-05
+    },
+    {
+      "pipeline": [
+        3,
+        1,
+        9
+      ],
+      "components": [
+        "TUPL2_1",
+        "BIT_2",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.4982324261065246,
+      "decode_gb_s": 2.518969249158775,
+      "throughput_gb_s": 0.8319179792220904,
+      "encode_seconds": 0.00013153700274415314,
+      "decode_seconds": 2.6016990887001157e-05
+    },
+    {
+      "pipeline": [
+        6,
+        3,
+        9
+      ],
+      "components": [
+        "DIFF_4",
+        "TUPL2_1",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.6238673221232015,
+      "decode_gb_s": 2.5049138427540125,
+      "throughput_gb_s": 0.9989409989877717,
+      "encode_seconds": 0.00010504797683097422,
+      "decode_seconds": 2.6162975700572133e-05
+    },
+    {
+      "pipeline": [
+        4,
+        5,
+        7
+      ],
+      "components": [
+        "TUPL4_1",
+        "DIFF_2",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.23812223436517682,
+      "decode_gb_s": 2.493568759943046,
+      "throughput_gb_s": 0.43473011105431386,
+      "encode_seconds": 0.00027521999436430633,
+      "decode_seconds": 2.6282010367140174e-05
+    },
+    {
+      "pipeline": [
+        2,
+        5,
+        7
+      ],
+      "components": [
+        "BIT_4",
+        "DIFF_2",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 54208,
+      "cr": 1.2089728453364816,
+      "encode_gb_s": 0.3499733321612507,
+      "decode_gb_s": 0.6261142358795485,
+      "throughput_gb_s": 0.4489828425623424,
+      "encode_seconds": 0.00018725998234003782,
+      "decode_seconds": 0.00010467099491506815
+    },
+    {
+      "pipeline": [
+        5,
+        1,
+        9
+      ],
+      "components": [
+        "DIFF_2",
+        "BIT_2",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.7097786736314106,
+      "decode_gb_s": 2.4803572975858956,
+      "throughput_gb_s": 1.1037176651380949,
+      "encode_seconds": 9.233300806954503e-05,
+      "decode_seconds": 2.6421999791637063e-05
+    },
+    {
+      "pipeline": [
+        4,
+        2,
+        8
+      ],
+      "components": [
+        "TUPL4_1",
+        "BIT_4",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 52997,
+      "cr": 1.2365982980168688,
+      "encode_gb_s": 0.3656856661511504,
+      "decode_gb_s": 0.3419549189372165,
+      "throughput_gb_s": 0.3534223869016875,
+      "encode_seconds": 0.0001792140246834606,
+      "decode_seconds": 0.00019165099365636706
+    },
+    {
+      "pipeline": [
+        5,
+        4,
+        7
+      ],
+      "components": [
+        "DIFF_2",
+        "TUPL4_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.2357783354355191,
+      "decode_gb_s": 2.451042616976664,
+      "throughput_gb_s": 0.43017585358149374,
+      "encode_seconds": 0.00027795598725788295,
+      "decode_seconds": 2.6738009182736278e-05
+    },
+    {
+      "pipeline": [
+        5,
+        2,
+        9
+      ],
+      "components": [
+        "DIFF_2",
+        "BIT_4",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.7912493165328702,
+      "decode_gb_s": 2.5479564338623732,
+      "throughput_gb_s": 1.20751396442732,
+      "encode_seconds": 8.282597991637886e-05,
+      "decode_seconds": 2.5721004931256175e-05
+    },
+    {
+      "pipeline": [
+        2,
+        9
+      ],
+      "components": [
+        "BIT_4",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65559,
+      "cr": 0.9996491709757623,
+      "encode_gb_s": 1.134291965952725,
+      "decode_gb_s": 2.551128865762946,
+      "throughput_gb_s": 1.5703633906024699,
+      "encode_seconds": 5.777701153419912e-05,
+      "decode_seconds": 2.5689019821584225e-05
+    },
+    {
+      "pipeline": [
+        6,
+        4,
+        8
+      ],
+      "components": [
+        "DIFF_4",
+        "TUPL4_1",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.4199760401551528,
+      "decode_gb_s": 2.4915794540225633,
+      "throughput_gb_s": 0.7187935623585701,
+      "encode_seconds": 0.00015604699729010463,
+      "decode_seconds": 2.630299422889948e-05
+    },
+    {
+      "pipeline": [
+        4,
+        5,
+        9
+      ],
+      "components": [
+        "TUPL4_1",
+        "DIFF_2",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.565755535119972,
+      "decode_gb_s": 2.5104768364346364,
+      "throughput_gb_s": 0.9234127949089875,
+      "encode_seconds": 0.00011583801824599504,
+      "decode_seconds": 2.610500087030232e-05
+    },
+    {
+      "pipeline": [
+        3,
+        4,
+        9
+      ],
+      "components": [
+        "TUPL2_1",
+        "TUPL4_1",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.40021495047437294,
+      "decode_gb_s": 2.507306925976927,
+      "throughput_gb_s": 0.6902522215438374,
+      "encode_seconds": 0.00016375200357288122,
+      "decode_seconds": 2.6138004614040256e-05
+    },
+    {
+      "pipeline": [
+        4,
+        9
+      ],
+      "components": [
+        "TUPL4_1",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65559,
+      "cr": 0.9996491709757623,
+      "encode_gb_s": 0.7152242321487723,
+      "decode_gb_s": 2.4914829665503593,
+      "throughput_gb_s": 1.1114011234861851,
+      "encode_seconds": 9.163000504486263e-05,
+      "decode_seconds": 2.6304012862965465e-05
+    },
+    {
+      "pipeline": [
+        1,
+        3,
+        7
+      ],
+      "components": [
+        "BIT_2",
+        "TUPL2_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 52045,
+      "cr": 1.2592179844365452,
+      "encode_gb_s": 0.2787295257234705,
+      "decode_gb_s": 0.3797493656821168,
+      "throughput_gb_s": 0.32149051996009675,
+      "encode_seconds": 0.0002351239963900298,
+      "decode_seconds": 0.00017257698345929384
+    },
+    {
+      "pipeline": [
+        0,
+        5,
+        7
+      ],
+      "components": [
+        "BIT_1",
+        "DIFF_2",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.3310116087337869,
+      "decode_gb_s": 2.5557065462153545,
+      "throughput_gb_s": 0.5861109328348123,
+      "encode_seconds": 0.00019798701396211982,
+      "decode_seconds": 2.564300666563213e-05
+    },
+    {
+      "pipeline": [
+        0,
+        1,
+        8
+      ],
+      "components": [
+        "BIT_1",
+        "BIT_2",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 52512,
+      "cr": 1.2480195003046923,
+      "encode_gb_s": 0.4015169513675967,
+      "decode_gb_s": 0.3426539559485036,
+      "throughput_gb_s": 0.3697574587071292,
+      "encode_seconds": 0.00016322100418619812,
+      "decode_seconds": 0.0001912600127980113
+    },
+    {
+      "pipeline": [
+        1,
+        4,
+        8
+      ],
+      "components": [
+        "BIT_2",
+        "TUPL4_1",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 51898,
+      "cr": 1.2627846930517554,
+      "encode_gb_s": 0.33601138924489615,
+      "decode_gb_s": 0.3342718340233248,
+      "throughput_gb_s": 0.3351393543402802,
+      "encode_seconds": 0.0001950410078279674,
+      "decode_seconds": 0.000196056003915146
+    },
+    {
+      "pipeline": [
+        6,
+        4,
+        7
+      ],
+      "components": [
+        "DIFF_4",
+        "TUPL4_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.2771078266397699,
+      "decode_gb_s": 2.520711877487491,
+      "throughput_gb_s": 0.49932380483645367,
+      "encode_seconds": 0.0002364999963901937,
+      "decode_seconds": 2.5999004719778895e-05
+    },
+    {
+      "pipeline": [
+        3,
+        9
+      ],
+      "components": [
+        "TUPL2_1",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65559,
+      "cr": 0.9996491709757623,
+      "encode_gb_s": 0.7148811400273304,
+      "decode_gb_s": 2.5653116853787563,
+      "throughput_gb_s": 1.118161669012225,
+      "encode_seconds": 9.167398093268275e-05,
+      "decode_seconds": 2.5546993128955364e-05
+    },
+    {
+      "pipeline": [
+        4,
+        6,
+        7
+      ],
+      "components": [
+        "TUPL4_1",
+        "DIFF_4",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.25983872569914,
+      "decode_gb_s": 2.542915300163235,
+      "throughput_gb_s": 0.4714990078031957,
+      "encode_seconds": 0.00025221798568964005,
+      "decode_seconds": 2.5771994842216372e-05
+    },
+    {
+      "pipeline": [
+        0,
+        4,
+        9
+      ],
+      "components": [
+        "BIT_1",
+        "TUPL4_1",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65468,
+      "cr": 1.0010386753833933,
+      "encode_gb_s": 0.34498075989613625,
+      "decode_gb_s": 0.5168454051148024,
+      "throughput_gb_s": 0.4137765313798934,
+      "encode_seconds": 0.00018997001461684704,
+      "decode_seconds": 0.00012680000509135425
+    },
+    {
+      "pipeline": [
+        0,
+        3,
+        7
+      ],
+      "components": [
+        "BIT_1",
+        "TUPL2_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.23839510404777814,
+      "decode_gb_s": 2.1502006812934513,
+      "throughput_gb_s": 0.429203901544461,
+      "encode_seconds": 0.00027490497450344265,
+      "decode_seconds": 3.0479015549644828e-05
+    },
+    {
+      "pipeline": [
+        2,
+        5,
+        9
+      ],
+      "components": [
+        "BIT_4",
+        "DIFF_2",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.8063389222333879,
+      "decode_gb_s": 2.534067003092746,
+      "throughput_gb_s": 1.2233943429743501,
+      "encode_seconds": 8.127599721774459e-05,
+      "decode_seconds": 2.5861983885988593e-05
+    },
+    {
+      "pipeline": [
+        5,
+        2,
+        8
+      ],
+      "components": [
+        "DIFF_2",
+        "BIT_4",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.5442013989262059,
+      "decode_gb_s": 2.528296889856887,
+      "throughput_gb_s": 0.895624716462146,
+      "encode_seconds": 0.00012042600428685546,
+      "decode_seconds": 2.592100645415485e-05
+    },
+    {
+      "pipeline": [
+        4,
+        3,
+        7
+      ],
+      "components": [
+        "TUPL4_1",
+        "TUPL2_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.19411689166101143,
+      "decode_gb_s": 2.4905350300618907,
+      "throughput_gb_s": 0.36016208633722313,
+      "encode_seconds": 0.0003376110107637942,
+      "decode_seconds": 2.631402458064258e-05
+    },
+    {
+      "pipeline": [
+        6,
+        2,
+        8
+      ],
+      "components": [
+        "DIFF_4",
+        "BIT_4",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.5871139489987405,
+      "decode_gb_s": 2.5351454108159097,
+      "throughput_gb_s": 0.953424467286101,
+      "encode_seconds": 0.0001116239873226732,
+      "decode_seconds": 2.5850982638075948e-05
+    },
+    {
+      "pipeline": [
+        3,
+        0,
+        7
+      ],
+      "components": [
+        "TUPL2_1",
+        "BIT_1",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 51437,
+      "cr": 1.2741022999008496,
+      "encode_gb_s": 0.2694903049287299,
+      "decode_gb_s": 0.35664104446281364,
+      "throughput_gb_s": 0.30700045259124165,
+      "encode_seconds": 0.00024318500072695315,
+      "decode_seconds": 0.00018375899526290596
+    },
+    {
+      "pipeline": [
+        6,
+        8
+      ],
+      "components": [
+        "DIFF_4",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65559,
+      "cr": 0.9996491709757623,
+      "encode_gb_s": 0.8116919310884552,
+      "decode_gb_s": 2.528200376215792,
+      "throughput_gb_s": 1.2288539011040738,
+      "encode_seconds": 8.073999197222292e-05,
+      "decode_seconds": 2.5921995984390378e-05
+    },
+    {
+      "pipeline": [
+        2,
+        6,
+        8
+      ],
+      "components": [
+        "BIT_4",
+        "DIFF_4",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 55178,
+      "cr": 1.1877197433759832,
+      "encode_gb_s": 0.5382391260258998,
+      "decode_gb_s": 0.48512478072333276,
+      "throughput_gb_s": 0.5103035904783315,
+      "encode_seconds": 0.0001217600074596703,
+      "decode_seconds": 0.00013509101700037718
+    },
+    {
+      "pipeline": [
+        3,
+        5,
+        7
+      ],
+      "components": [
+        "TUPL2_1",
+        "DIFF_2",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.2540391315607882,
+      "decode_gb_s": 2.5518256056141166,
+      "throughput_gb_s": 0.46207755645234644,
+      "encode_seconds": 0.00025797600392252207,
+      "decode_seconds": 2.5682005798444152e-05
+    },
+    {
+      "pipeline": [
+        1,
+        5,
+        7
+      ],
+      "components": [
+        "BIT_2",
+        "DIFF_2",
+        "RLE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 53342,
+      "cr": 1.228600352442728,
+      "encode_gb_s": 0.34006698853353584,
+      "decode_gb_s": 0.5561109015540009,
+      "throughput_gb_s": 0.42204781366267885,
+      "encode_seconds": 0.00019271497149020433,
+      "decode_seconds": 0.00011784699745476246
+    },
+    {
+      "pipeline": [
+        6,
+        0,
+        9
+      ],
+      "components": [
+        "DIFF_4",
+        "BIT_1",
+        "CLOG_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.7285338614547215,
+      "decode_gb_s": 2.540548380409015,
+      "throughput_gb_s": 1.1323517641065621,
+      "encode_seconds": 8.995601092465222e-05,
+      "decode_seconds": 2.5796005502343178e-05
+    },
+    {
+      "pipeline": [
+        4,
+        5,
+        8
+      ],
+      "components": [
+        "TUPL4_1",
+        "DIFF_2",
+        "RRE_1"
+      ],
+      "raw_bytes": 65536,
+      "compressed_bytes": 65560,
+      "cr": 0.999633923123856,
+      "encode_gb_s": 0.3558721941258243,
+      "decode_gb_s": 2.500324575518012,
+      "throughput_gb_s": 0.623063510310791,
+      "encode_seconds": 0.00018415600061416626,
+      "decode_seconds": 2.6210997020825744e-05
+    }
+  ],
+  "pareto": [
+    [],
+    [
+      1,
+      7
+    ],
+    [
+      3,
+      0,
+      7
+    ]
+  ],
+  "selected_pipeline": [
+    1,
+    7
+  ],
+  "calibration_pages": [
+    0,
+    393,
+    786,
+    1179,
+    1572,
+    1965,
+    2358,
+    2751
+  ],
+  "measurement_pages": 2744,
+  "sample_bytes": 65536,
+  "search_seconds": 0.09387783499551006
+}

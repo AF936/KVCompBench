@@ -67,7 +67,7 @@ python3 kvbench.py run --settings benchmark/settings.optional.local.txt --output
 python3 benchmark/html_report.py benchmark/output/core_full
 ```
 
-运行数据、虚拟环境、断点和本机配置不随仓库发布；经验证的汇总结果与报告保存在 `results/`。根目录的安装与运行统一使用 `kvbench.py`，不再提供独立平台包装脚本。
+输入数据、虚拟环境和本机配置不随仓库发布；当前结果与报告保存在 `benchmark/output/`，历次已发布结果保存在 `history/`。根目录的安装与运行统一使用 `kvbench.py`，不再提供独立平台包装脚本。
 
 新增 codec 在自己的目录声明 API、设备、帧格式、批量能力和依赖；兼容 CPU 解码声明使用 `decode_backends.json`，共享帧提供者使用 `frame_provider.json`。公共 runner 负责选择、调度、计时和正确性校验。
 
@@ -124,7 +124,7 @@ fingerprints and are recorded in logs, CSV and offline HTML. Heatmap cells show
 regular and final-call sizes; units appear in codec headers.
 
 A complete portable GPU configuration is available in
-[settings-max.example.txt](benchmark/settings-max.example.txt). Install the selected
+[settings.example.txt](benchmark/settings.example.txt). Install the selected
 codecs through `setup`, then copy its dataset and batch sections into the managed
 `settings.txt`; retain the environment selected by setup. Large SplitZip frames
 validate each buffer against the expected output dimensions instead of the legacy
@@ -132,7 +132,7 @@ validate each buffer against the expected output dimensions instead of the legac
 
 ## Verified RTX 5090 batch experiments
 
-[Eight full batch experiments](results/2026-11-27-5090-batch-sweep/README.md)
+[Eight full batch experiments](history/2026-11-27-5090-batch-sweep/README.md)
 contain 1,888 byte-verified results covering six BF16/FP8 datasets. Published CSV,
 HTML, plots, portable configurations and checksums exclude input tensors, virtual
 environments, compressed-frame caches and checkpoint journals. Historical numeric
@@ -172,8 +172,35 @@ Changing settings does not change an already-running process's saved experiment.
 
 ### Primary KV captures and source summaries
 
-The [RTX 5090 primary-KV results](results/2026-11-29-5090-primary-kv/full/README.md) contain 236 fully verified measurements with separate BF16, E4M3FN and E5M2 datasets. Input hashes, quantization metrics and a portable max-batch configuration accompany the CSV and interactive report. Input tensors and managed third-party installations remain external to the repository.
+The [RTX 5090 primary-KV results](history/2026-11-29-5090-primary-kv/full/README.md) contain 236 fully verified measurements with separate BF16, E4M3FN and E5M2 datasets. Input hashes, quantization metrics and a portable max-batch configuration accompany the CSV and interactive report. Input tensors and managed third-party installations remain external to the repository.
 
 Native KV dictionaries can be selected with `native_kv = true` in a dataset section. DeepSeek window, compressed tiers and index become separate component datasets; Qwen shared scales are counted once. Standard extracted tensors support `request_row_offsets` to keep pages within request boundaries. Native layout implementations participate in measurement fingerprints.
 
 Reports expose component and source views, actual batch sizes, byte-weighted throughput and cumulative elapsed time. Source aggregates require complete component coverage; validation-only rows do not qualify. Large single-frame nvCOMP decoding uses the single-array interface with preallocated output; multiple frames continue to use the batch interface. Codec installation manifests, adapters and fixed dependency versions remain managed by the existing setup mechanism.
+
+## Adaptive preprocessing selection
+
+`python kvbench.py autoselect --baseline benchmark/output/raw/full --gpu GPU-UUID`
+uses the managed codec environment and validates reusable results per cell. It
+keeps model, dtype and execution-path tables separate, samples 17 reversible
+preprocessing configurations, and supplements promising full-slice combinations
+through an adaptive A/B/C search. CPU and GPU tables can run simultaneously, controlled by the unified settings. Existing raw
+benchmark entry points remain independent.
+
+See [AutoSelection usage and reuse rules](benchmark/autoselection/README.md)
+and the [RTX 5090 raw benchmark and BF16 AutoSelection results](history/2026-12-01-5090-autoselection/full/README.md).
+The publication contains 240 verified raw measurements and 701 verified
+AutoSelection cells, combined offline reports, job contracts and resumable
+checkpoints. SplitZip full-batch warmup buffers are released before timed
+preparation without reducing decode batch size.
+
+## Unified experiment layout
+
+Active settings live in `benchmark/settings.txt`. `[paths]` selects input, raw_output and auto_output; `[autoselection].baseline` explicitly binds the raw experiment. Relative paths resolve from the project root. Run raw benchmarks with `python kvbench.py run` and adaptive experiments with `python kvbench.py autoselect`. `--plan` previews the latter without measurements.
+
+Code is split between `benchmark/autoselection` and shared `benchmark/compression_framework`. Current results live in `benchmark/output/raw/full` and `benchmark/output/auto/bf16`. Previously published result collections live in `history/`; retired configuration bundles are not published.
+
+Current published results: [raw benchmark](benchmark/output/raw/full/heatmap.html), [BF16 AutoSelection](benchmark/output/auto/bf16/report/index.html), and [snapshot details](benchmark/output/README.md).
+
+
+The published source mirrors the active 3060 benchmark layout, including fixed LC and LC Search plugins. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).

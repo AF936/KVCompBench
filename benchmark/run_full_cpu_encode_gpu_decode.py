@@ -7,6 +7,7 @@ from codec_timing import Encoder,TIMING_VERSION
 from batch_decode import BatchDecoder
 from kv_pages import Pages,validation_subset
 from page_alignment import aligned_dataset_configs
+from experiment_config import load_settings,configured_path
 
 def digest(path):
     h=hashlib.sha256()
@@ -44,6 +45,9 @@ from measurement_identity import layered_spec, decoder_job
 
 
 def write_rows(out, rows):
+    context=os.environ.get('KVBENCH_SCHEDULER_CONTEXT')
+    if context:
+        for row in rows:row['scheduling']=context
     fields = []
     for row in rows:
         for key in row:
@@ -58,11 +62,21 @@ def write_rows(out, rows):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);p.add_argument('--output',type=Path)
-    p.add_argument('--validate-only',action='store_true');p.add_argument('--codecs',help='Optional comma-separated validation subset');p.add_argument('--cpu-only',action='store_true');p.add_argument('--settings',type=Path);args=p.parse_args()
-    root=args.root.resolve();out=(args.output or root/'benchmark/output/kv_pages_v4_fp8').resolve()
+    p.add_argument('--validate-only',action='store_true');p.add_argument('--codecs',help='Optional comma-separated validation subset');p.add_argument('--cpu-only',action='store_true');p.add_argument('--settings',type=Path);p.add_argument('--scheduler-worker',action='store_true',help=argparse.SUPPRESS);args=p.parse_args()
+    root=args.root.resolve();out=(args.output or configured_path(load_settings(args.settings or root/'benchmark/settings.txt'),root,'raw_output','benchmark/output/raw/latest')).resolve()
     if not out.is_relative_to(root/'benchmark/output'):raise ValueError('Output must be under benchmark/output')
+    config=args.settings or root/'benchmark/settings.txt';c=configparser.ConfigParser(interpolation=None)
+    if not c.read(config):raise FileNotFoundError(config)
+    scheduling=None
+    if args.scheduler_worker:
+        from codec_scheduler import worker_context
+        scheduling=worker_context()
+        if scheduling is None:raise RuntimeError('Missing scheduler worker context')
+    elif c.getboolean('scheduler','enabled',fallback=False):
+        from codec_scheduler import run
+        run(args,config,out)
+        return
     out.mkdir(parents=True,exist_ok=True);journal=out/'progress.jsonl';done,encodes=load_journal(journal)
-    config=args.settings or root/'benchmark/settings.txt';c=configparser.ConfigParser(interpolation=None);c.read(config)
     from batch_policy import parse_batch, parse_max_bytes, resolve_batches
     workers=c.getint('benchmark','cpu_encode_threads',fallback=1)
     encode_request=parse_batch(c.get('benchmark','encode_batch_blocks',fallback='1'))
@@ -75,12 +89,15 @@ def main():
     omitted={}
     common={str(f.relative_to(root)):digest(f) for f in sorted((root/'benchmark/compression_framework').rglob('*.py')) if '__pycache__' not in f.parts}
     common['runner']=digest(__file__);rows=[];capabilities=[]
-    for filename,layout in aligned_dataset_configs(config, root/'benchmark/input').items():
-        path=root/'benchmark/input'/layout.get('source_file',filename);pages=Pages(path,layout)
+    input_dir=configured_path(c,root,'input','benchmark/input')
+    for filename,layout in aligned_dataset_configs(config, input_dir).items():
+        path=input_dir/layout.get('source_file',filename);pages=Pages(path,layout)
         if args.validate_only:pages=validation_subset(pages)
         count=len(pages)
         dataset_omitted={}
         routes=select_routes(root/'benchmark/compressors',codec_set=c.get('benchmark','codec_set',fallback='core'),execution_device='cpu' if args.cpu_only else c.get('benchmark','execution_device',fallback='cpu'),codecs=args.codecs if args.codecs is not None else c.get('benchmark','codecs',fallback=None),dtype=getattr(pages,'route_dtype',pages.dtype),skip_incompatible=True,omitted=dataset_omitted)
+        from benchmark_routes import configure_runtime_options
+        configure_runtime_options(routes,c)
         if getattr(pages,'raw_only',False):
             from native_kv_pages import compatible_raw_routes
             routes=compatible_raw_routes(routes,dataset_omitted)
@@ -94,18 +111,25 @@ def main():
             for name,route in list(routes.items()):
                 reason=unavailable(route,root/'benchmark/compressors')
                 if reason:
-                    if args.codecs or c.get('benchmark','codecs',fallback='').strip():raise RuntimeError(name+': '+reason)
+                    if not args.scheduler_worker and (args.codecs or c.get('benchmark','codecs',fallback='').strip()):raise RuntimeError(name+': '+reason)
                     dataset_omitted[name]=reason;del routes[name]
         omitted.update({filename+'::'+name:reason for name,reason in dataset_omitted.items()})
         using_gpu=any(r.mode.endswith('-GPU') for r in routes.values())
         if using_gpu and not os.environ.get('CUDA_VISIBLE_DEVICES'):raise RuntimeError('Set an authorized CUDA_VISIBLE_DEVICES')
         environment=dict(python=sys.version,torch=torch.__version__,cuda=torch.version.cuda,device=torch.cuda.get_device_name(0) if using_gpu else 'CPU')
+        if scheduling is not None:environment['scheduling']=scheduling
         input_hash=digest(path);sample=pages[0]
+        dataset_pages=pages
         for name,route in routes.items():
+            pages=dataset_pages;count=len(pages)
             from codec_manager import identity
             installation=identity(name,gpu=route.mode.endswith('-GPU'))
             encode_installation=identity(name,gpu=False) if route.mode=='CPU-GPU' else installation
-            runtime=route.runtime();cpu=runtime.cpu_decoder()
+            runtime=route.runtime()
+            if hasattr(runtime,'prepare_dataset'):
+                pages=runtime.prepare_dataset(pages,dict(input_sha256=input_hash,installation=installation,environment=environment,layout=layout,output=str(out)))
+                count=len(pages)
+            sample=pages[0];cpu=runtime.cpu_decoder()
             group,batch_size,batch_plan=resolve_batches(runtime,pages,count,encode_request,decode_request,max_bytes,memory_fraction)
             encode_batch=group if encode_request=='max' else encode_request
             if not isinstance(encode_batch,int):encode_batch=1
@@ -139,6 +163,8 @@ def main():
             if route.mode == 'GPU-GPU' and encode_batch > 1:
                 batch_rows=run_batched_codec(out, route, runtime, pages, count, name, filename, layout, jobs, encjob, modes, gpu, batch_size, encode_batch, encoder.setup_seconds if encoder is not None else 0, args.validate_only, retain_frames, group_blocks=group)
                 for row in batch_rows:row.update(encode_batch_policy=encode_request,decode_batch_policy=decode_request,batch_selection=json.dumps(batch_plan,sort_keys=True))
+                if hasattr(runtime,'result_metadata'):
+                    for row in batch_rows:row.update(runtime.result_metadata())
                 rows.extend(batch_rows)
                 write_rows(out, rows)
                 continue
@@ -201,15 +227,21 @@ def main():
                 records=[done[(job,i)] for i in range(count)];raw=sum(r['raw_bytes'] for r in records);packed=sum(r['compressed_bytes'] for r in records)
                 row=dict(quantization_metrics=json.dumps(pages.dataset_metadata.get('quantization_metrics',{}),sort_keys=True),storage_dtype=pages.dtype,page_format=pages.page_format,quantization_origin=pages.quantization_origin,data_bytes=sum(r['page']['data_bytes'] for r in records),scale_bytes=sum(r['page']['scale_bytes'] for r in records),dataset=Path(filename).stem,validation_only=args.validate_only,codec=name,execution_path=mode,job_fingerprint=job,encode_job=encjob,frame_format=route.backend_id,layout=layout['layout'],page_tokens=layout.get('page_tokens',''),block_bytes=pages.block_bytes,cpu_encode_threads=effective,decode_batch_blocks=batch_size if mode.endswith('-GPU') else 1,decode_batch_kind=records[0]['decode_batch_kind'],blocks=count,verified_blocks=count,raw_bytes=raw,compressed_bytes=packed,compression_ratio=raw/packed,encode_mib_s=raw/1048576/sum(r['encode_seconds'] for r in records),decode_mib_s=raw/1048576/sum(r['decode_seconds'] for r in records),encode_page_mib_s=raw/1048576/sum(r['encode_page_seconds'] for r in records),decode_page_mib_s=raw/1048576/sum(r['decode_page_seconds'] for r in records),setup_seconds=records[0].get('setup_seconds',0),timing_version=TIMING_VERSION,fingerprint_schema='layered-measurement-v1',frames_retained=retain_frames,encode_batch_blocks=1,encode_batch_min_blocks=1,encode_batch_requested_blocks=1,encode_timing_scope='gpu_codec_call_cuda_events' if mode.startswith('GPU-') else 'cpu_codec_call_perf_counter',decode_timing_scope='gpu_codec_call_cuda_events' if mode.endswith('-GPU') else 'cpu_codec_call_perf_counter')
                 row.update(encode_batch_policy=encode_request,decode_batch_policy=decode_request,batch_selection=json.dumps(batch_plan,sort_keys=True))
+                if hasattr(runtime,'result_metadata'):row.update(runtime.result_metadata())
                 rows.append(row)
             write_rows(out, rows)
     if (out/'.frames').exists() and not any((out/'.frames').iterdir()):(out/'.frames').rmdir()
     (out/'capabilities.json').write_text(json.dumps(capabilities,indent=2))
-    if not rows:raise ValueError('No completed eligible configurations')
+    if not rows:
+        if args.scheduler_worker and c.getboolean('benchmark','skip_unavailable_codecs',fallback=False):
+            (out/'unavailable_codecs.json').write_text(json.dumps(omitted,indent=2))
+            print('SKIPPED no available compatible codecs',flush=True)
+            return
+        raise ValueError('No completed eligible configurations')
     (out/'unavailable_codecs.json').write_text(json.dumps(omitted,indent=2))
     from benchmark_engine import write_png
     write_png(out/'heatmap.png',rows,tuple(dict.fromkeys(r['codec'] for r in rows)))
     from html_report import write_report
-    write_report(out,None if args.validate_only else root/'benchmark/output/latest.html')
+    write_report(out,None if args.validate_only or args.scheduler_worker else root/'benchmark/output/latest.html')
     print('COMPLETE',len(rows),out,flush=True)
 if __name__=='__main__':main()

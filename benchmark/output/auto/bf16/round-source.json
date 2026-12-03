@@ -1,0 +1,15 @@
+{
+  "files": {
+    "benchmark/compression_framework/autoselection/round_state.py": "8c17902fda1e20f1076aacab1d9133b41322ca808934cea67f61c3903239fea3",
+    "benchmark/compression_framework/autoselection/adaptive_policy.py": "7ada9fa5ee3bf2c1badcb2dc77cae630367f60e7d03b5706a60b59a56e446fa9",
+    "benchmark/compression_framework/autoselection/autoselect.py": "df7b3c4d9ea4d230beaddba044cf58ce030302981961014f9b34ea4176674c42",
+    "benchmark/compression_framework/autoselection/autoselect_gpu.py": "e1c144d9de51b0f1ccfe35222c753791c4e34de14b8ae11bbc846992ea24cd75",
+    "benchmark/compression_framework/autoselection/run_autoselect.py": "b9865ddb855d1e9b2d9716dc3de470e94e204f6af531a20daa76812229b22a5d",
+    "benchmark/compression_framework/autoselection/README.md": "1bbfed7539704e4c08562100d1f906763e21cf34b5930e67b5409e8e384db29c",
+    "benchmark/compression_framework/autoselection/parameters.example.txt": "56911da1fb7cb86413f4ecda6a0a71211335023a1374b5fc76f7df3828c8d365",
+    "benchmark/compression_framework/autoselect_command.py": "58e5ad5431f85ca12dd8dd0d7a0bde5ecc618b22b5b7cb7c1db006466620fc05",
+    "tests/test_autoselection_rounds.py": "2b9aab0aebf26840a7d00db1ce73a5f9ae29d624c82c6f15ffb27262d563fc0b"
+  },
+  "activated": 1796176381.9931874,
+  "backup": false
+}

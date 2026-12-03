@@ -112,3 +112,21 @@ def select_routes(directory, codec_set="core", execution_device="cpu", codecs=No
     if omitted is not None:
         omitted.update({name: 'Unsupported input dtype or execution device: '+dtype for name in sorted(missing)})
     return {name: routes[name] for name in names if name in routes}
+
+
+def configure_runtime_options(routes, configuration):
+    """Resolve codec-declared settings before creating measurement identities."""
+    for route in routes.values():
+        section=route.options.get('settings_section')
+        types=route.options.get('settings_types',{})
+        if not section or not configuration.has_section(section):continue
+        unknown=set(configuration[section])-set(types)
+        if unknown:raise ValueError('Unknown codec settings: '+', '.join(sorted(unknown)))
+        options=dict(route.options)
+        for name,kind in types.items():
+            if not configuration.has_option(section,name):continue
+            if kind=='int':options[name]=configuration.getint(section,name)
+            elif kind=='str':options[name]=configuration.get(section,name)
+            else:raise ValueError('Unsupported codec settings type: '+kind)
+        route.options=options
+    return routes
