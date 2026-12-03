@@ -18,6 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.repository == 'AF936/KVCompBench'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
