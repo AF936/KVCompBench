@@ -80,5 +80,12 @@ def annotate_and_aggregate(rows, inventory, settings=None):
             seconds = sum(times) if complete and all(t is not None for t in times) else None
             row[rate] = raw/(seconds*1048576) if seconds else None
             row[rate.replace('_mib_s', '_time_us')] = seconds*1e6 if seconds is not None else None
+        calibrated=[p for p in parts if p.get('lc_pipeline')]
+        if calibrated:
+            row.update(lc_pipeline=' | '.join(sorted({p['lc_pipeline'] for p in calibrated})),
+                       lc_mode='fixed' if all(p.get('lc_mode')=='fixed' for p in calibrated) else 'search',
+                       lc_search_seconds=sum(float(p.get('lc_search_seconds') or 0) for p in calibrated),
+                       lc_calibration_pages=sum(int(p.get('lc_calibration_pages') or 0) for p in calibrated))
+            row['timing_note']+=(' LC 使用固定流水线，无搜索和校准页排除。' if row['lc_mode']=='fixed' else ' LC 统计仅覆盖排除校准页后的测量页面，搜索耗时另列。')
         summaries.append(row)
     return summaries

@@ -80,6 +80,34 @@
       ]
     },
     {
+      "package": "lc",
+      "codecs": [
+        "lc-bit2-rle",
+        "lc-bit2-rle-cpu-gpu",
+        "lc-bit2-rle-gpu",
+        "lc-bit4-rle",
+        "lc-bit4-rle-cpu-gpu",
+        "lc-bit4-rle-gpu",
+        "lc-tupl4-rre-clog",
+        "lc-tupl4-rre-clog-cpu-gpu",
+        "lc-tupl4-rre-clog-gpu"
+      ]
+    },
+    {
+      "package": "lc_search",
+      "codecs": [
+        "lc-search-cpu",
+        "lc-search-cpu-gpu",
+        "lc-search-gpu"
+      ]
+    },
+    {
+      "package": "loomkv_repro",
+      "codecs": [
+        "loomkv-repro-bf16"
+      ]
+    },
+    {
       "package": "lz4",
       "codecs": [
         "lz4"

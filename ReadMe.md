@@ -201,3 +201,6 @@ Active settings live in `benchmark/settings.txt`. `[paths]` selects input, raw_o
 Code is split between `benchmark/autoselection` and shared `benchmark/compression_framework`. Current results live in `benchmark/output/raw/full` and `benchmark/output/auto/bf16`. Previously published result collections live in `history/`; retired configuration bundles are not published.
 
 Current published results: [raw benchmark](benchmark/output/raw/full/heatmap.html), [BF16 AutoSelection](benchmark/output/auto/bf16/report/index.html), and [snapshot details](benchmark/output/README.md).
+
+
+The published source mirrors the active 3060 benchmark layout, including fixed LC and LC Search plugins. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).

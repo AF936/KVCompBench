@@ -17,10 +17,11 @@ cpu_encode_threads = 1
 decode_batch_blocks = max
 skip_unavailable_codecs = false
 codec_set = all
-codecs = 
+codecs =
 execution_device = declared
 max_batch_bytes = max
 max_batch_memory_fraction = 0.5
+retain_frames = false
 
 [dataset:common_deepseek_bf16.pt]
 layout = kv
@@ -71,29 +72,6 @@ cpu_workers = 20
 cpu_cores_per_worker = 1
 gpus = auto
 
-[paths]
-input = benchmark/input
-raw_output = benchmark/output/raw/full
-auto_output = benchmark/output/auto/bf16
-
-[autoselection]
-baseline = benchmark/output/raw/full
-datasets = common_deepseek_bf16,common_qwen_bf16
-paths = GPU-GPU,CPU-GPU,CPU-CPU
-stage = C
-sample_pages = 8
-encode_weight = 0.5
-round_mode = new
-round_id = 
-cuda_visible_devices = 
-
-[autoselection.scheduler]
-enabled = true
-phase_order = simultaneous
-cpu_workers = 20
-cpu_cores_per_worker = 1
-gpus = auto
-
 [lc_search]
 max_stages = 3
 max_candidates = 64
@@ -104,4 +82,28 @@ seed = 20261201
 objective = pareto-knee
 throughput = harmonic-encode-decode
 knee_scale = linear
+
+[paths]
+input = benchmark/input
+raw_output = benchmark/output/raw/full
+auto_output = benchmark/output/auto/bf16
+
+[autoselection]
+datasets = common_deepseek_bf16,common_qwen_bf16
+paths = GPU-GPU,CPU-GPU,CPU-CPU
+methods = bitplanes, bytesplit, channel-bitplanes, channel, channel-delta, channel-xor, delta, xor, delta-bytesplit, xor-bytesplit, delta-bitplanes, xor-bitplanes, channel-bytesplit, channel-delta-bytesplit, channel-xor-bytesplit, channel-delta-bitplanes, channel-xor-bitplanes
+stage = C
+encode_weight = 0.5
+cuda_visible_devices =
+round_mode = new
+round_id =
+baseline = benchmark/output/raw/full
+sample_pages = 8
+
+[autoselection.scheduler]
+enabled = true
+phase_order = simultaneous
+cpu_workers = 20
+cpu_cores_per_worker = 1
+gpus = auto
 

@@ -153,3 +153,38 @@ Managed environments cache computed native-library SHA-256 values in `kvcompbenc
 Set `KVCOMPBENCH_REHASH=1` for a full content recheck. The Windows entry point forwards this flag to WSL. The cache is not a defense against an attacker who can edit both files and cache metadata.
 
 Wheel inventories are filtered from `RECORD` before checking native files. This avoids Python 3.12 checking every Python source file in a large PyTorch wheel over a WSL mounted drive. Native-file existence and actual hashes are still verified.
+
+## Source publication and server layout
+
+The source layout matches the active benchmark on node 3060:
+
+```text
+kvbench.py
+benchmark/
+  autoselection/
+  compression_framework/
+  compressors/<package>/
+    codec.json
+    install.json
+    api.py or other project adapter files
+  settings.example.txt
+  input/
+  output/
+    raw/full/
+    auto/bf16/
+history/                     # earlier published results
+```
+
+`settings.txt` is local runtime configuration initialized from the example. The example retains the current experiment's paths, BF16 AutoSelection datasets, simultaneous scheduling, 20 requested CPU workers, and automatic GPU selection. Input tensors, `.venvs`, installation caches, upstream trees, generated build files and compiled libraries are not source release contents. Managed downloads and builds live inside the selected environment; explicit external locks select and validate existing installations.
+
+Both fixed `lc` and adaptive `lc_search` packages are included as project adapters and checksum-pinned installation manifests. Their upstream LC-framework sources are downloaded during setup. Fixed pipelines use all selected pages; LC Search retains its existing calibration-page split and metadata. AutoSelection continues to reject mismatched page contracts rather than silently changing the measurement domain.
+
+```bash
+python3 kvbench.py setup --codecs alp,chimp,elf,fse,lc,lc_search --device cuda13 --plan
+python3 kvbench.py setup --codecs alp,chimp,elf,fse,lc,lc_search --device cuda13
+python3 kvbench.py codecs --status --codecs alp,chimp,elf,fse,lc,lc_search
+python3 kvbench.py doctor --codecs alp,chimp,elf,fse,lc,lc_search
+python3 scripts/check_source_release.py
+```
+
+The release check verifies tracked-source exclusions, pinned source downloads, package build-input hashes, adapter presence and coverage of the current published raw codec names. It catches omitted plugins before publication. GPU correctness checks remain explicit through `doctor --gpu` with an assigned device. Installation, discovery and provenance management share the existing adapters; measurement timing, paging and JSONL contracts are retained.

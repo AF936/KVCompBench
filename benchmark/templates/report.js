@@ -32,6 +32,7 @@ for(const name of names){const r=data.find(r=>r.dataset===dataset&&r.codec===nam
 const v=r[metric.value],normal=max>min?(v-min)/(max-min):0.5,t=isTime?1-normal:normal;
 td.textContent=valueText(v);td.style.background=`hsl(${205-37*t} ${40+35*t}% ${96-58*t}%)`;td.style.color=(96-58*t)<58?'#ffffff':'#162638';td.tabIndex=0;
 const batch=document.createElement('small');batch.className='batch-info';batch.textContent=batchLabel(r);td.append(batch);
+if(r.lc_pipeline){const chosen=document.createElement('small');chosen.textContent='LC '+r.lc_pipeline+' · '+(r.lc_mode==='fixed'?'固定流水线（无搜索）':'搜索 '+Number(r.lc_search_seconds).toFixed(2)+' s · 校准 '+r.lc_calibration_pages+' 页（不计入实测）');td.append(chosen);}
 const latency=document.createElement('small');latency.className='latency-info';latency.textContent=bytesText(r.raw_bytes)+' · 编码 '+usText(r.encode_time_us)+' · 解码 '+usText(r.decode_time_us);td.append(latency);
 let text=`${dataset} · ${name} · ${r.execution_path}
 ${batchLabel(r)}
