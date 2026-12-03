@@ -1,0 +1,37 @@
+"""Project-root paths and AutoSelection settings from one INI configuration."""
+import configparser
+from pathlib import Path
+
+
+def load_settings(filename):
+    config = configparser.ConfigParser(interpolation=None)
+    with Path(filename).open(encoding="utf-8-sig") as handle:
+        config.read_file(handle)
+    return config
+
+
+def configured_path(config, root, key, fallback):
+    value = Path(config.get("paths", key, fallback=fallback)).expanduser()
+    return (value if value.is_absolute() else Path(root) / value).resolve()
+
+
+def auto_configuration(config, root):
+    baseline = Path(config.get("autoselection", "baseline", fallback=config.get(
+        "paths", "raw_output", fallback="benchmark/output/raw/latest")))
+    baseline = (baseline if baseline.is_absolute() else Path(root) / baseline).resolve()
+    inputs = configured_path(config, root, "input", "benchmark/input")
+    output = configured_path(config, root, "auto_output", "benchmark/output/auto/latest")
+    run = dict(benchmark=str(Path(root).resolve()), baseline=str(baseline), input=str(inputs),
+               output=str(output / "run"), paths="GPU-GPU,CPU-GPU,CPU-CPU", stage="C",
+               small_per_file="8", encode_weight="0.5", round_mode="new", round_id="",
+               cuda_visible_devices="")
+    section = config["autoselection"] if config.has_section("autoselection") else {}
+    for key in ("datasets", "paths", "methods", "stage", "encode_weight", "round_mode", "round_id", "cuda_visible_devices"):
+        if key in section:
+            run[key] = section[key]
+    run["small_per_file"] = section.get("sample_pages", "8")
+    if not run.get("datasets"):
+        raw = load_settings(baseline / "settings-run.ini")
+        run["datasets"] = ",".join(Path(n).stem for n in raw["benchmark_datasets"] if n.endswith("bf16.pt"))
+    scheduler = dict(config["autoselection.scheduler"]) if config.has_section("autoselection.scheduler") else {}
+    return run, scheduler

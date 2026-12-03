@@ -1,0 +1,75 @@
+[environment]
+name = linux-x86_64-basic-cpu
+
+[benchmark_datasets]
+deepseek_bf16.pt = 131072
+qwen_bf16.pt = 524288
+deepseek_fp8_e4m3fn.pt = 66048
+deepseek_fp8_e5m2.pt = 66048
+qwen_fp8_e4m3fn.pt = 532480
+qwen_fp8_e5m2.pt = 532480
+
+[benchmark]
+# 0: use page_tokens; N > 0: N times the per-format LCM of token bytes including scales.
+LCM_BF16 = 0
+LCM_FP8 = 0
+# Keep compressed frames for decoder-only remeasurement.
+retain_frames = true
+cpu_encode_threads = 1
+decode_batch_blocks = 256
+codec_set = core
+codecs = identity, gzip, zlib, bz2, lzma
+execution_device = cpu
+skip_unavailable_codecs = false
+
+[dataset:qwen_bf16.pt]
+layout = kv
+axes = layer,kv,batch,head,token,dim
+page_tokens = 256
+kv_semantics = separate
+
+[dataset:deepseek_bf16.pt]
+layout = kv
+axes = layer,token,latent
+page_tokens = 128
+kv_semantics = shared
+
+[dataset:deepseek_fp8_e4m3fn.pt]
+layout = kv
+axes = layer,token,latent
+page_tokens = 128
+kv_semantics = shared
+dtype = fp8_e4m3fn
+
+[dataset:deepseek_fp8_e5m2.pt]
+layout = kv
+axes = layer,token,latent
+page_tokens = 128
+kv_semantics = shared
+dtype = fp8_e5m2
+
+[dataset:qwen_fp8_e4m3fn.pt]
+layout = kv
+axes = layer,kv,batch,head,token,dim
+page_tokens = 256
+kv_semantics = separate
+dtype = fp8_e4m3fn
+
+[dataset:qwen_fp8_e5m2.pt]
+layout = kv
+axes = layer,kv,batch,head,token,dim
+page_tokens = 256
+kv_semantics = separate
+dtype = fp8_e5m2
+
+[scheduler]
+# gpu-first, cpu-first, or simultaneous; defaults to GPU first.
+phase_order = gpu-first
+# Independent codec processes. Serial execution is the default.
+enabled = false
+cpu_workers = 2
+cpu_cores_per_worker = 1
+# auto: all idle GPUs; positive integer: at most N idle GPUs.
+# visible: CUDA_VISIBLE_DEVICES; ids:2 or ids:0,2: explicit device indices.
+# An inherited CUDA_VISIBLE_DEVICES always restricts the selection.
+gpus = auto

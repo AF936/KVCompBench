@@ -126,6 +126,11 @@ def frontier(points):
 
 
 def publish(db, rows, out, weight, round_start, omissions):
+    active = db.execute("SELECT 1 FROM sqlite_master WHERE name='active_round'").fetchone()
+    active = db.execute("SELECT id FROM active_round").fetchone() if active else None
+    identifier = active[0] if active else None
+    origins = {tuple(r[:4]): r[4] for r in db.execute(
+        "SELECT dataset,config,codec,scope,origin_round FROM round_records WHERE round_id=?", (identifier,))} if identifier else {}
     measurements = {}
     cells = []
     for dataset, config, codec, scope, value, when in db.execute("SELECT * FROM results"):
@@ -136,6 +141,10 @@ def publish(db, rows, out, weight, round_start, omissions):
         item.update(dataset=dataset, config=config, family=CONFIGS[config], codec=codec,
                     scope=scope, measured_this_run=when >= round_start,
                     frame_format=raw["frame_format"], raw_cr=float(raw["compression_ratio"]))
+        if identifier:
+            item.update(round_id=identifier, source_round=origins.get((dataset, config, codec, scope)),
+                        measured_this_round=origins.get((dataset, config, codec, scope)) == identifier)
+            item["measured_this_run"] = item["measured_this_round"]
         measurements.setdefault((config, codec, scope), {})[dataset] = item
         cells.append(item)
     points = []
@@ -191,6 +200,8 @@ def publish(db, rows, out, weight, round_start, omissions):
         aggregate_fronts[scope] = dict(frontier=front, knee=knee)
     report = dict(omissions=omissions, table=table, points=points, fronts=fronts,
                   measurements=cells, aggregates=aggregates, aggregate_fronts=aggregate_fronts)
+    if identifier:
+        report.update(round_id=identifier, round_started_ns=round_start, historical_full_use="prediction_only")
     temp = out / "table.tmp"
     temp.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     temp.replace(out / "table.json")
@@ -223,6 +234,7 @@ def main(dataset=None):
     parser.add_argument("--small-per-file", type=int, default=8)
     parser.add_argument("--encode-weight", type=float, default=0.5)
     parser.add_argument("--baseline", type=Path, required=True)
+    parser.add_argument("--round-id")
     args = parser.parse_args()
     if args.small_per_file <= 0 or not 0 <= args.encode_weight <= 1:
         parser.error("Invalid sampling count or weight")
@@ -252,8 +264,11 @@ def main(dataset=None):
     db.execute("CREATE TABLE IF NOT EXISTS results(dataset,config,codec,scope,value,when_ns,PRIMARY KEY(dataset,config,codec,scope))")
     db.execute("CREATE TABLE IF NOT EXISTS metadata(spec TEXT, PRIMARY KEY(spec))")
     db.execute("CREATE TABLE IF NOT EXISTS schedule(codec,stage,configs,PRIMARY KEY(codec,stage))")
+    from round_state import RoundState, check_inputs
+    check_inputs(db, manifest)
     from cell_identity import prepare
     candidates, incompatible = prepare(db, args, manifest, candidates, "CPU-CPU", CONFIGS)
+    round_state = RoundState(db, args.round_id, manifest)
     omissions.update(incompatible)
     from importlib.metadata import distributions
     spec = json.dumps(dict(script=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -268,7 +283,7 @@ def main(dataset=None):
     (args.output/"experiment.json").write_text(spec, encoding="utf-8")
 
     datasets, runtimes = {}, {}
-    start = time.time_ns()
+    start = round_state.started_ns
     for filename, info in manifest.items():
         path = args.input/filename
         with path.open("rb") as file:
@@ -322,9 +337,7 @@ def main(dataset=None):
 
     def cell(config, codec, scope):
         for dataset, name in rows:
-            if name != codec or db.execute(
-                "SELECT 1 FROM results WHERE dataset=? AND config=? AND codec=? AND scope=?",
-                (dataset, config, codec, scope)).fetchone():
+            if name != codec or round_state.measured((dataset, config, codec, scope)):
                 continue
             pages = datasets[dataset]
             count = min(len(pages), args.small_per_file)
@@ -342,16 +355,16 @@ def main(dataset=None):
                 item["elapsed_seconds"] = time.perf_counter() - tick
             except Exception as exc:
                 item = dict(verify=False, error=f"{type(exc).__name__}: {exc}", traceback=__import__("traceback").format_exc())
-            db.execute("INSERT INTO results VALUES (?,?,?,?,?,?)",
-                       (dataset, config, codec, scope, json.dumps(item), time.time_ns()))
-            db.commit()
+            round_state.store((dataset, config, codec, scope), item)
             print(scope, codec, config, dataset, item.get("cr", item.get("error")), flush=True)
             nonlocal points
             points = publish(db, rows, args.output, args.encode_weight, start, omissions)
 
     from adaptive_policy import run_schedule
     run_schedule(db, rows, base, CONFIGS, args.stage, lambda: points,
-                 lambda codec, config, scope: cell(config, codec, scope))
+                 lambda codec, config, scope: cell(config, codec, scope),
+                 get_prediction_points=lambda: round_state.prior_points(points, rows, args.encode_weight, CONFIGS),
+                 progress=round_state)
 
 
 if __name__ == "__main__":

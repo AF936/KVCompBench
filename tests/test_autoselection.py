@@ -12,8 +12,8 @@ from unittest.mock import patch
 import weakref
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE = ROOT / "benchmark/compression_framework/autoselection"
-sys.path[:0] = [str(CODE), str(CODE.parent)]
+CODE = ROOT / "benchmark/autoselection"
+sys.path[:0] = [str(CODE), str(ROOT / "benchmark/compression_framework")]
 import cell_identity
 
 

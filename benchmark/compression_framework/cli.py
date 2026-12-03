@@ -25,6 +25,11 @@ def settings(path):
         'benchmark_datasets':None,
         'benchmark':{'lcm','lcm_bf16','lcm_fp8','encode_batch_blocks','max_batch_bytes','max_batch_memory_fraction','retain_frames','cpu_encode_threads','decode_batch_blocks','skip_unavailable_codecs','codec_set','execution_device','codecs'},
         'benchmark_gpu_backends':None,
+        'paths':{'input','raw_output','auto_output'},
+        'autoselection':{'baseline','datasets','paths','methods','stage','sample_pages','encode_weight','round_mode','round_id','cuda_visible_devices'},
+        'autoselection.scheduler':{'enabled','phase_order','cpu_workers','cpu_cores_per_worker','gpus'},
+        'scheduler':{'enabled','phase_order','cpu_workers','cpu_cores_per_worker','gpus'},
+        'lc_search':{'max_stages','max_candidates','repeats','calibration_pages','sample_bytes','seed','objective','throughput','knee_scale'},
     }
     for section in config.sections():
         if section.startswith('dataset:'):
@@ -48,7 +53,7 @@ def settings(path):
     if config.get('benchmark','codec_set',fallback='all') not in ('core','all'):raise ValueError('codec_set must be core or all')
     if config.get('benchmark','execution_device',fallback='declared') not in ('cpu','declared'):raise ValueError('execution_device must be cpu or declared')
     if not config.getboolean('decompression','verify_sha256',fallback=True):raise ValueError('SHA-256 verification must remain enabled')
-    return config,path.parent
+    return config,(Path(__file__).resolve().parents[2] if config.has_section("paths") else path.parent)
 
 
 

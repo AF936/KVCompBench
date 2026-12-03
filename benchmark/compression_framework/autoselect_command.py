@@ -1,64 +1,42 @@
-"""KVCompBench AutoSelection command using the configured managed interpreter."""
-import configparser
-import json
+"""Run AutoSelection from the unified benchmark settings."""
+import json,os,subprocess,sys
 from pathlib import Path
-import subprocess
-import sys
+from experiment_config import load_settings,auto_configuration
 
 
-def run(args, root, interpreter, environment, config_path):
-    baseline = config_path(args.baseline).resolve()
-    settings = config_path(args.settings) if args.settings else baseline / "settings-run.ini"
-    python = interpreter(settings)
-    config = configparser.ConfigParser(interpolation=None)
-    with (baseline / "settings-run.ini").open(encoding="utf-8-sig") as handle:
-        config.read_file(handle)
-    datasets = args.datasets or ",".join(Path(name).stem for name in config["benchmark_datasets"]
-                                         if name.endswith("bf16.pt"))
-    if not datasets:
-        raise ValueError("Specify --datasets when the baseline has no BF16 data")
-    inputs = config_path(args.input).resolve() if args.input else root / "benchmark/input"
-    output = config_path(args.output).resolve() if args.output else baseline / "autoselection/run"
-    code = root / "benchmark/compression_framework/autoselection"
-    sys.path.insert(0, str(code))
-    from preprocessing_configs import CONFIGS
-    methods = args.methods or ", ".join(CONFIGS)
-    run = dict(benchmark=str(root), baseline=str(baseline), input=str(inputs),
-               output=str(output), datasets=datasets, paths=args.paths, methods=methods,
-               stage=args.stage, small_per_file=str(args.sample), encode_weight=str(args.encode_weight),
-               cuda_visible_devices=args.gpu or "")
+def run(args,root,interpreter,environment,config_path):
+    settings=config_path(args.settings)
+    config=load_settings(settings)
+    if not config.has_section("autoselection"):config.add_section("autoselection")
+    if not config.has_section("paths"):config.add_section("paths")
+    for option,key in (("baseline","baseline"),("datasets","datasets"),("paths","paths"),("methods","methods"),("stage","stage"),("sample","sample_pages"),("encode_weight","encode_weight"),("gpu","cuda_visible_devices")):
+        value=getattr(args,option,None)
+        if value is not None:config["autoselection"][key]=str(value)
+    if args.input:config["paths"]["input"]=str(args.input)
+    if args.output:config["paths"]["auto_output"]=str(config_path(args.output).resolve().parent)
+    values,scheduler=auto_configuration(config,root)
+    baseline=Path(values["baseline"]);output=Path(values["output"]);directory=output.parent
+    raw=load_settings(baseline/"settings-run.ini")
+    for key in ("cpu_encode_threads","encode_batch_blocks","decode_batch_blocks","lcm_bf16","lcm_fp8","execution_device","max_batch_bytes"):
+        if config.has_option("benchmark",key) and raw.has_option("benchmark",key) and config.get("benchmark",key).strip()!=raw.get("benchmark",key).strip():
+            raise ValueError("Settings conflict with raw baseline: benchmark."+key)
+    for section in config.sections():
+        if section.startswith("dataset:") or section in ("lc_search","benchmark_gpu_backends"):
+            if raw.has_section(section):
+                for key,value in config[section].items():
+                    if raw.has_option(section,key) and value.strip()!=raw.get(section,key).strip():
+                        raise ValueError("Settings conflict with raw baseline: "+section+"."+key)
+    python=interpreter(settings)
     if args.plan:
-        print(json.dumps(dict(python=str(python), settings=str(settings), run=run), indent=2))
-        return 0
-    directory = output.parent
-    directory.mkdir(parents=True, exist_ok=True)
-    import os
-    lock = (directory / ".autoselection.lock").open("a+")
-    try:
-        if os.name == "nt":
-            import msvcrt
-            if lock.tell() == 0:
-                lock.write("0")
-                lock.flush()
-            lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError as error:
-        lock.close()
-        raise RuntimeError("An AutoSelection task already owns this output directory") from error
-    parameters = directory / "parameters.txt"
-    contents = configparser.ConfigParser(interpolation=None)
-    contents["run"] = run
-    with parameters.open("w", encoding="utf-8") as handle:
-        contents.write(handle)
-    result = subprocess.run([str(python), "-B", str(code / "run_autoselect.py"), str(parameters)],
-                            cwd=root, env=environment(settings), check=False)
-    if result.returncode:
-        raise RuntimeError(f"AutoSelection workers failed with status {result.returncode}")
-    subprocess.run([str(python), "-B", str(code / "report.py"), "--baseline", str(baseline),
-                    "--run-dir", str(output), "--out", str(directory / "report"),
-                    "--encode-weight", str(args.encode_weight)], cwd=root,
-                   env=environment(settings), check=True)
+        print(json.dumps(dict(python=str(python),settings=str(settings),run=values,scheduler=scheduler),indent=2));return 0
+    code=root/"benchmark/autoselection";sys.path.insert(0,str(code))
+    from table_scheduler import output_lock,PARENT_LOCK
+    with output_lock(output):
+        directory.mkdir(parents=True,exist_ok=True)
+        snapshot=directory/"settings-run.ini"
+        with snapshot.open("w",encoding="utf-8") as handle:config.write(handle)
+        env=environment(settings);env[PARENT_LOCK]=json.dumps(dict(pid=os.getpid(),path=str((directory/".autoselection.lock").resolve())))
+        result=subprocess.run([str(python),"-B",str(code/"run_autoselect.py"),str(snapshot)],cwd=root,env=env,check=False)
+        if result.returncode:raise RuntimeError("AutoSelection workers failed: "+str(result.returncode))
+        subprocess.run([str(python),"-B",str(code/"report.py"),"--baseline",str(baseline),"--run-dir",str(output),"--out",str(directory/"report"),"--encode-weight",values["encode_weight"]],cwd=root,env=env,check=True)
     return 0

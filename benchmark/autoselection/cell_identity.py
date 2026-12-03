@@ -157,6 +157,10 @@ def prepare(database, args, manifest, rows, route_name, configs):
                                       version="stratified-four-groups-v1"), repeats=2)
                     if codec == "splitzip" and route_name != "CPU-CPU":
                         expected[dataset, config, codec, scope]["memory_policy"] = "synchronized-warmup-release-v1"
+                    import os
+                    scheduling = os.environ.get("KVCOMPBENCH_TABLE_SCHEDULER")
+                    if scheduling:
+                        expected[dataset, config, codec, scope]["scheduling"] = json.loads(scheduling)
         except Exception as error:
             failures[dataset + "/" + codec] = f"{type(error).__name__}: {error}"
     counts = reconcile(database, expected, configs)
