@@ -101,8 +101,6 @@ def merge_results(root,out,folders,config):
         os.replace(temporary,out/name)
     for name,value in [('capabilities.json',capabilities),('unavailable_codecs.json',omitted)]:
         (out/name).write_text(json.dumps(value,indent=2))
-    from benchmark_engine import write_png
-    write_png(out/'heatmap.png',[dict(r,compression_ratio=float(r['compression_ratio'])) for r in rows],tuple(dict.fromkeys(r['codec'] for r in rows)))
     from html_report import write_report
     write_report(out)
     return len(rows)

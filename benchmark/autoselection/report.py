@@ -8,11 +8,33 @@ import shutil
 from preprocessing_configs import CONFIGS
 
 
+_ERROR_RULES = (
+    ("Page geometry differs", "数据页几何与基线不一致，无法对齐比较"),
+    ("NoneType", "内部接口不兼容"),
+    ("not callable", "内部接口不兼容"),
+    ("not supported", "该组合不受支持"),
+    ("unsupported", "该组合不受支持"),
+    ("No module named", "运行依赖缺失"),
+    ("out of memory", "显存不足"),
+    ("CUDA", "GPU 运行环境异常"),
+    ("timed out", "测量超时"),
+)
+
+
+def friendly_error(raw):
+    """Map raw exception text to a short reader-facing reason."""
+    text = str(raw or "测量失败").strip()
+    for key, label in _ERROR_RULES:
+        if key in text:
+            return label
+    return text if len(text) <= 60 else "测量失败"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--run-dir", type=Path, default=Path("run"))
-    parser.add_argument("--out", type=Path, default=Path("report"))
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "output")
     parser.add_argument("--encode-weight", type=float, default=.5)
     args = parser.parse_args()
     if not 0 <= args.encode_weight <= 1:
@@ -46,8 +68,8 @@ def main():
         experiment=file.parent/'experiment.json'
         base=json.loads(experiment.read_text(encoding="utf-8")).get("base",[]) if experiment.exists() else []
         groups.append(dict(dataset=dataset,route=route,points=points,base=base,
-                           failures=[dict(codec=m["codec"],config=m["config"],scope=m["scope"],error=m.get("error","测量失败")) for m in table["measurements"] if not m.get("verify")],
-                           omissions=table.get("omissions",{})))
+                           failures=[dict(codec=m["codec"],config=m["config"],scope=m["scope"],error=friendly_error(m.get("error","测量失败"))) for m in table["measurements"] if not m.get("verify")],
+                           omissions={k: friendly_error(v) for k, v in table.get("omissions", {}).items()}))
     measured = {(g["dataset"], g["route"]) for g in groups}
     for dataset, route in sorted({(ds, route) for ds, route, codec in native} - measured):
         points = []

@@ -21,10 +21,10 @@ class WebsiteSource(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             raw = root / 'benchmark/output/raw/full'
-            auto = root / 'benchmark/output/auto/bf16/report'
+            auto = root / 'benchmark/output'
             raw.mkdir(parents=True)
-            auto.mkdir(parents=True)
-            (raw / 'heatmap.html').write_bytes(b'current raw')
+            auto.mkdir(parents=True, exist_ok=True)
+            (auto / 'heatmap.html').write_bytes(b'current raw')
             (auto / 'index.html').write_bytes(b'current auto\r\n')
             (root / 'docs').mkdir()
             (root / 'docs/index.html').write_bytes(b'stale docs')
@@ -34,6 +34,20 @@ class WebsiteSource(unittest.TestCase):
             self.assertEqual((root / 'site/index.html').read_bytes(), b'current auto\n')
             self.assertEqual((root / 'site/heatmap.html').read_bytes(), b'current raw')
             self.assertEqual((root / 'docs/index.html').read_bytes(), b'stale docs')
+
+    def test_full_snapshot_is_preferred_for_site_generation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            reports = root / 'benchmark/output'
+            (reports / 'auto/full/run').mkdir(parents=True)
+            (reports / 'auto/bf16/run').mkdir(parents=True)
+            (reports / 'index.html').write_text('auto')
+            (reports / 'heatmap.html').write_text('raw')
+            with patch.object(site, 'ROOT', root), patch.object(site.subprocess, 'run') as command:
+                site.build(root / 'site')
+            arguments = command.call_args_list[0].args[0]
+            self.assertEqual(arguments[arguments.index('--run-dir') + 1],
+                             str(reports / 'auto/full/run'))
 
     def test_old_ast_identity_accepts_same_code_but_rejects_modified_transform(self):
         with tempfile.TemporaryDirectory() as tmp:

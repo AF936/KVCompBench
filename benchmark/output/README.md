@@ -1,9 +1,10 @@
-# Current benchmark and AutoSelection results
+# Published benchmark results
 
-Snapshot: 2026-12-04, RTX 5090 node 3060.
+- [Combined BF16 and FP8 AutoSelection](index.html)
+- [Native benchmark heatmap](heatmap.html)
+- Raw benchmark: `raw/full/` (360 verified rows).
+- Original BF16 AutoSelection: `auto/bf16/` (1,930 measurements).
+- Original FP8 AutoSelection: `auto/fp8/` (3,773 measurements).
+- Combined display snapshot: `auto/full/` (18 tables, 5,703 measurements).
 
-- [Raw benchmark report](raw/full/heatmap.html): 360 result rows; CSV, source summaries, worker contracts, and run settings are included.
-- [BF16 AutoSelection report](auto/bf16/report/index.html): 1930 stored measurements across six model/path tables, including small-slice and full-slice observations. SQLite checkpoints and exported tables are included.
-- [Publication manifest](publication-manifest.json): source location, per-file SHA-256 hashes, table counts, and excluded debug artifacts.
-
-Previously published result collections are stored in the repository-level `history/` directory. Input tensors, installed codec environments, per-page progress journals, transient SQLite sidecars, lock files, and text logs are excluded. The source experiment remains unchanged on the server.
+Separate model, precision and route tables are retained. Original measurement directories are preserved. Generate reports with `python scripts/build_report_site.py`. Throughput is displayed in decimal GB/s. The combined snapshot is for report generation, not resuming measurement rounds.

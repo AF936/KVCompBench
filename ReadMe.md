@@ -204,7 +204,7 @@ Active settings live in `benchmark/settings.txt`. `[paths]` selects input, raw_o
 
 Code is split between `benchmark/autoselection` and shared `benchmark/compression_framework`. Current results live in `benchmark/output/raw/full` and `benchmark/output/auto/bf16`. Previously published result collections live in `history/`; retired configuration bundles are not published.
 
-Current published results: [raw benchmark](benchmark/output/raw/full/heatmap.html), [BF16 AutoSelection](benchmark/output/auto/bf16/report/index.html), and [snapshot details](benchmark/output/README.md).
+Current published results: [raw benchmark](benchmark/output/heatmap.html), [combined AutoSelection](benchmark/output/index.html), and [snapshot details](benchmark/output/README.md).
 
 
 The published source mirrors the active 3060 benchmark layout, including fixed LC and LC Search plugins. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).
@@ -212,10 +212,13 @@ The published source mirrors the active 3060 benchmark layout, including fixed L
 
 ## Report website data source
 
-The website is generated from `benchmark/output/raw/full` and `benchmark/output/auto/bf16/run`, using the current `benchmark/templates/` and `benchmark/autoselection/report_template.html`. The build regenerates `output/raw/full/heatmap.html` and `output/auto/bf16/report/index.html` before copying them into the two-page website. Retired documentation and duplicate report copies are archived under `history/2026-12-04-retired-docs/`.
+The website is generated from `benchmark/output/raw/full` and `benchmark/output/auto/full/run` (BF16 fallback when absent), using the current `benchmark/templates/` and `benchmark/autoselection/report_template.html`. The build regenerates `output/index.html` and `output/heatmap.html` before copying them into the two-page website. Retired documentation and duplicate report copies are archived under `history/2026-12-04-retired-docs/`.
 
 ```bash
 python scripts/build_report_site.py --output _site
 ```
 
 Input result CSVs, tables and SQLite measurements are unchanged. Baseline and preprocessing compatibility are checked before rendering. Personal-repository Pages builds automatically when output results or report templates change; organization publication remains a separate reviewed step.
+
+
+A combined display snapshot can be created with `python scripts/merge_autoselection.py`. It copies completed BF16 and FP8 tables into `benchmark/output/auto/full/run`, retaining both source directories. Generate its report with `python benchmark/autoselection/report.py --baseline benchmark/output/raw/full --run-dir benchmark/output/auto/full/run --out benchmark/output`. Website builds prefer this combined snapshot when present, otherwise they use BF16. Benchmark output is HTML-only; archived PNG rendering code and images live under `history/2026-12-04-retired-heatmap-png/`.

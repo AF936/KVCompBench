@@ -1,7 +1,7 @@
 """Render a self-contained report from separate HTML, CSS and JS sources."""
 from pathlib import Path
 from datetime import datetime
-import base64,csv,html,json,math,os,tempfile
+import csv,html,json,math,os,tempfile
 
 TEMPLATE_DIRECTORY=Path(__file__).resolve().parent/'templates'
 def load_template():
@@ -37,8 +37,12 @@ def codec_notes(directory):
             notes[name]=languages.get('zh') or languages.get('en') or ''
     return notes
 
-def write_report(output, latest=None, compressors=None):
-    output=Path(output)
+def write_report(output, latest=None, compressors=None, destination=None):
+    output=Path(output).resolve()
+    if destination is None:
+        destination = output.parent.parent if output.parent.name == 'raw' and output.parent.parent.name == 'output' else output
+    destination = Path(destination)
+    destination.mkdir(parents=True, exist_ok=True)
     csv_text=(output/'result.csv').read_text(encoding='utf-8')
     rows=list(csv.DictReader(csv_text.splitlines()))
     from report_batches import annotate_batches
@@ -78,21 +82,22 @@ def write_report(output, latest=None, compressors=None):
     atomic_write(output/'source-summary.csv',aggregate_csv)
     summary=f'{len(set(r["dataset"] for r in rows))} 个数据集/组件；可切换组件明细与整份 KV 汇总。实际平均页大小包含请求尾页。'
     safe_json=lambda value:json.dumps(value,ensure_ascii=False).replace('<',chr(92)+'u003c')
-    values={'__AGGREGATE_ROWS__':safe_json(aggregate_rows),'__AGGREGATE_CSV__':safe_json(aggregate_csv),'__ROWS__':safe_json(rows),'__CSV__':safe_json(csv_text),'__PNG__':base64.b64encode((output/'heatmap.png').read_bytes()).decode(),'__COUNT__':str(len(rows)),'__BLOCKS__':format(int(sum(r['verified_blocks'] for r in rows)),','),'__SUMMARY__':summary,'__SOURCE__':html.escape(output.name+'/result.csv'),'__TIME__':datetime.now().astimezone().isoformat(timespec='seconds')}
+    values={'__AGGREGATE_ROWS__':safe_json(aggregate_rows),'__AGGREGATE_CSV__':safe_json(aggregate_csv),'__ROWS__':safe_json(rows),'__CSV__':safe_json(csv_text),'__COUNT__':str(len(rows)),'__BLOCKS__':format(int(sum(r['verified_blocks'] for r in rows)),','),'__SUMMARY__':summary,'__SOURCE__':html.escape(Path(os.path.relpath(output/'result.csv', destination)).as_posix()),'__TIME__':datetime.now().astimezone().isoformat(timespec='seconds')}
     template=TEMPLATE
     if any(r.get('storage_dtype','bf16').startswith('fp8') for r in rows):
         template=template.replace('BF16 KV Cache','BF16 / FP8 KV Cache')
     text=template.replace('__UNAVAILABLE__',safe_json(json.loads((output/'unavailable_codecs.json').read_text(encoding='utf-8')) if (output/'unavailable_codecs.json').exists() else {}))
     if all(str(r.get('validation_only','')).lower()=='true' for r in rows):text=text.replace('全量压缩测试','小样本兼容性验证')
     for key,value in values.items(): text=text.replace(key,value)
-    atomic_write(output/'heatmap.html',text)
+    atomic_write(destination/'heatmap.html',text)
     if latest is not None: atomic_write(latest,text)
-    return output/'heatmap.html'
+    return destination/'heatmap.html'
 
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument('output',type=Path)
     parser.add_argument('--latest',type=Path)
+    parser.add_argument('--out',type=Path,help='Directory for heatmap.html; raw/full defaults to benchmark/output')
     args=parser.parse_args()
-    print(write_report(args.output,args.latest))
+    print(write_report(args.output,args.latest,destination=args.out))
