@@ -1,35 +1,46 @@
 # KVCompBench
 
-**可视化benchmark报告：** [https://hpdss-group.github.io/KVCompBench/](https://hpdss-group.github.io/KVCompBench/)
-
 **KV Cache Compression Benchmark**
 
-KVCompBench is an extensible benchmarking project for KV cache compression in LLM serving. Our goal is to evaluate codecs under consistent data layouts, frame boundaries, correctness requirements, and performance accounting.
+KVCompBench is an open benchmark for KV cache compression in LLM serving. It evaluates codecs under consistent data layouts, frame boundaries, correctness requirements, and performance accounting — starting with **lossless compression** of BF16 and FP8 KV data.
 
-**We are starting with lossless compression.** The first stage focuses on a reproducible lossless benchmark for BF16 and FP8 KV data; support for additional compression approaches is future work, not a claim of current functionality.
+🌐 **Interactive report:** [hpdss-group.github.io/KVCompBench](https://hpdss-group.github.io/KVCompBench/)
 
-## Active development: lossless
+📝 **First study:** [Lossless Compression of FP8 KV Caches: What Actually Helps?](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
 
-The ongoing work lives in the **[KVCompBench-lossless branch](https://github.com/hpdps-group/KVCompBench/tree/KVCompBench-lossless)**. It covers:
+💻 **Code and results:** the [`KVCompBench-lossless`](https://github.com/hpdss-group/KVCompBench/tree/KVCompBench-lossless) branch
 
-- Byte-exact KV reconstruction and clear treatment of auxiliary scales and metadata.
-- Compression ratio for independently decodable KV pages / chunks.
-- CPU encoding and GPU decoding throughput, with transport measured separately.
-- BF16, FP8 E4M3FN/E5M2, K/V and shared-latent KV layouts.
-- Model, layer, page-size, and preprocessing sensitivity.
+## What's available
 
-The current public release is an **FP8 lossless compression study and its figures**; a reusable benchmark harness and full machine-readable results are still planned for release, rather than already available in this repository.
+The lossless release lives on the `KVCompBench-lossless` branch and already contains the full benchmark harness, codec plugins, and published results:
 
-**Project website:** [KVCompBench](https://hpdss-group.github.io/KVCompBench/)
+- **Byte-exact verification** — every measurement verifies that decoding reproduces the original KV pages bit for bit, including FP8 scales and metadata.
+- **Real KV data** — BF16 and FP8 (E4M3FN / E5M2) KV caches from open models (Qwen, DeepSeek), covering K/V and shared-latent layouts.
+- **Broad codec coverage** — 20+ lossless codecs (Zstd, LZ4, Snappy, ZipNN, the nvCOMP family, the LC family, and more) combined with 17 reversible preprocessing methods, compared by compression ratio and encode/decode throughput on CPU and GPU paths.
+- **Configuration selection** — an adaptive preprocessing search (AutoSelection) with Pareto-frontier and knee-point analysis, published as an interactive report.
+- **Published results** — verified RTX 5090 raw benchmarks and AutoSelection reports are included in the repository (`benchmark/output/`, `history/`).
 
-The project website publishes the current visual benchmark report: compression ratio against throughput, detailed measurements, and preprocessing results.
+## Quick start
 
-**First study:** [Lossless Compression of FP8 KV Caches: What Actually Helps?](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
+See the [branch README](https://github.com/hpdss-group/KVCompBench/blob/KVCompBench-lossless/ReadMe.md) for full installation and usage documentation. In short:
+
+```bash
+python3 kvbench.py --help
+python3 kvbench.py codecs
+python3 kvbench.py setup
+python3 kvbench.py run --output benchmark/output/core_full
+```
 
 ## Roadmap
 
-1. Establish lossless benchmark infrastructure and reproducible codec comparisons.
+1. Harden the lossless benchmark infrastructure and reproducible codec comparisons.
 2. Extend verified BF16 / FP8 results, GPU codec backends, and integration with KV storage/serving systems.
-3. Explore other KV compression approaches and relevant tradeoffs after the lossless foundation is established.
+3. Explore further KV compression approaches on top of the lossless foundation.
 
-For feedback or collaboration, [open an issue](https://github.com/hpdps-group/KVCompBench/issues). The project is independent and not an official LMCache release.
+## Feedback
+
+Questions and collaboration are welcome — please [open an issue](https://github.com/hpdss-group/KVCompBench/issues).
+
+## License
+
+KVCompBench is released under the [BSD 3-Clause License](LICENSE).
