@@ -1,12 +1,32 @@
 # KVCompBench
 
+**面向大模型 KV Cache 的无损压缩评测与配置优选基准**
+
 <!-- report-site-link:start -->
 **可视化benchmark报告：** [打开在线报告](https://af936.github.io/KVCompBench/)
 <!-- report-site-link:end -->
 
-面向 BF16 和 scaled FP8 KV Cache 的无损压缩基准，比较压缩比、编码和解码吞吐量，并逐页校验解码结果。
+📝 **研究报告：** [Lossless Compression of FP8 KV Caches: What Actually Helps?](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
 
-仓库：[hpdss-group/KVCompBench](https://github.com/hpdss-group/KVCompBench)
+KVCompBench 在统一的数据布局、帧边界、正确性要求和性能口径下，系统评测无损压缩算法在真实模型 KV Cache 上的表现：
+
+- **数据**：Qwen、DeepSeek 等开源模型的 KV Cache，覆盖 BF16 与 scaled FP8（E4M3FN/E5M2）、K/V 与共享 latent 布局；
+- **算法**：20 余种无损 codec（Zstd、LZ4、Snappy、ZipNN、nvCOMP 系列、LC 系列等）与 17 种可逆预处理方法的组合；
+- **指标**：压缩率与编码/解码吞吐（CPU、GPU 路径分别计量），全部结果逐页逐字节校验解码正确性；
+- **配置优选**：自适应预处理搜索（AutoSelection），给出 Pareto 前沿与膝点配置。
+
+已发布结果：[原始基准](benchmark/output/heatmap.html) · [BF16 AutoSelection 报告](benchmark/output/auto/bf16/report/index.html) · [历次结果快照](history/)（含 RTX 5090 上的 360 项原始测量与 5,703 个 AutoSelection 单元）。
+
+快速开始：
+
+```bash
+python3 kvbench.py --help
+python3 kvbench.py codecs
+python3 kvbench.py setup
+python3 kvbench.py run --output benchmark/output/core_full
+```
+
+下文是完整的安装、配置、测量与维护文档。
 
 ## 统一入口
 
@@ -222,3 +242,7 @@ Input result CSVs, tables and SQLite measurements are unchanged. Baseline and pr
 
 
 A combined display snapshot can be created with `python scripts/merge_autoselection.py`. It copies completed BF16 and FP8 tables into `benchmark/output/auto/full/run`, retaining both source directories. Generate its report with `python benchmark/autoselection/report.py --baseline benchmark/output/raw/full --run-dir benchmark/output/auto/full/run --out benchmark/output`. Website builds prefer this combined snapshot when present, otherwise they use BF16. Benchmark output is HTML-only; archived PNG rendering code and images live under `history/2026-12-04-retired-heatmap-png/`.
+
+## License
+
+KVCompBench is released under the [BSD 3-Clause License](LICENSE).
