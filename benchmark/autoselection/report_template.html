@@ -1,9 +1,10 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KV 缓存无损压缩评测与配置优选</title>
 <style>
-:root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;font-family:Inter,"SF Pro Text","Segoe UI",system-ui,"Microsoft YaHei",sans-serif}
+:root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;font-family:var(--font)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font)}
+button,select,input,table{font-family:inherit;color:inherit}
 main{max-width:1240px;margin:auto;padding:28px 24px 72px}
 .page-head,.section-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}
 .page-head{align-items:center;margin-bottom:6px}
@@ -74,7 +75,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <div class="route-switch" id="route-switch" role="group" aria-label="路径"></div>
 <select id="route" hidden></select>
 </div>
-<div class="tools"><label class="field">数据<select id="dataset"></select></label><label class="field">配置<select id="config"></select></label><label class="check"><input id="gains" type="checkbox" checked>只显示有效预处理</label><span class="pill" id="pareto-count" title="当前显示 / 该路径的全部全切片结果"></span></div>
+<div class="tools"><label class="field">数据<select id="dataset"></select></label><label class="field">预处理方法<select id="config"></select></label><label class="check"><input id="gains" type="checkbox" checked>只显示有效预处理</label><span class="pill" id="pareto-count" title="当前显示 / 该路径的全部全切片结果"></span></div>
 <div class="legend-row" id="pareto-legend"></div>
 <div id="pareto" class="chart"></div>
 <p class="hint">点击图例隐藏或显示 codec，双击只看该 codec。</p>
@@ -143,9 +144,9 @@ mountSwitch('view-switch','auto-view',[['summary','优化摘要'],['small','基�
 mountSwitch('auto-metric-label','auto-metric',[['gain','压缩率变化'],['tp','加权吞吐']]);
 options('config',['全部',...report.configs]);
 const plotConfig={responsive:true,scrollZoom:false,doubleClick:false,displaylogo:false,displayModeBar:false};
-const font='Inter, "SF Pro Text", "Segoe UI", system-ui, sans-serif';
+const font='PingFang SC, Hiragino Sans GB, Noto Sans SC, Microsoft YaHei, sans-serif';
 let shown=[],hidden=new Set();
-function baseLayout(){return {font:{family:font,size:12,color:'#0f172a'},paper_bgcolor:'#fff',plot_bgcolor:'#fff',hovermode:'closest',dragmode:false,showlegend:false,clickmode:'event',hoverlabel:{bgcolor:'#fff',bordercolor:'#e5e7eb',font:{family:font,size:13,color:'#0f172a'},align:'left'},margin:{l:68,r:28,t:12,b:56}};}
+function baseLayout(){return {font:{family:font,size:16,color:'#0f172a'},paper_bgcolor:'#fff',plot_bgcolor:'#fff',hovermode:'closest',dragmode:false,showlegend:false,clickmode:'event',hoverlabel:{bgcolor:'#fff',bordercolor:'#e5e7eb',font:{family:font,size:15,color:'#0f172a'},align:'left'},margin:{l:86,r:28,t:16,b:68}};}
 function shade(t,stops){t=Math.max(0,Math.min(1,t));const x=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),f=x-i;const rgb=stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*f));const L=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;return ['rgb('+rgb.join(',')+')',L<150?'#fff':'#0f172a'];}
 function asColumns(columns){return columns.map(c=>typeof c==='string'?{key:c,label:c,title:c}:c);}
 function mountLegend(node,items,hiddenSet,onChange,withQuadrant){
@@ -168,11 +169,12 @@ function applyLegend(id,mode,set,universe){
 }
 function paretoFront(points,xKey,yKey){let best=-Infinity;const front=points.slice().sort((a,b)=>b[xKey]-a[xKey]||b[yKey]-a[yKey]).filter(p=>{if(p[yKey]>best){best=p[yKey];return true;}return false;});front.sort((a,b)=>a[xKey]-b[xKey]);return front;}
 function geomean(values){const v=values.filter(x=>x>0);return v.length?Math.exp(v.reduce((s,x)=>s+Math.log(x),0)/v.length):1;}
-function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9))),b=Math.ceil(Math.log10(Math.max(xMax,xMin*10)));if(b<=a)b=a+1;const tickvals=[];for(let i=a;i<=b;i++)tickvals.push(Math.pow(10,i));return {type:'log',range:[a,b],fixedrange:true,tickmode:'array',tickvals,ticktext:tickvals.map(v=>v>=1?String(Math.round(v)):String(Number(v.toPrecision(1)))),title:{text:title,font:{size:13,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{size:12,color:'#64748b'}};}
+function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9))),b=Math.ceil(Math.log10(Math.max(xMax,xMin*10)));if(b<=a)b=a+1;const tickvals=[];for(let i=a;i<=b;i++)tickvals.push(Math.pow(10,i));return {type:'log',range:[a,b],fixedrange:true,tickmode:'array',tickvals,ticktext:tickvals.map(v=>v>=1?String(Math.round(v)):String(Number(v.toPrecision(1)))),title:{text:title,font:{family:font,size:16,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{family:font,size:15,color:'#475569'}};}
 function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
 function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 const SEQ=[[248,250,252],[210,219,254],[130,133,244],[123,121,174]];
-const GAIN=[[248,250,252],[226,236,250],[186,210,242],[140,184,228]];
+const GAIN=[[226,146,190],[255,255,255],[132,176,234]];
+function gainT(value,bound){const x=Math.max(-1,Math.min(1,value/(bound||1)));return .5+Math.sign(x)*Math.sqrt(Math.abs(x))/2;}
 function ramp(stops){return 'linear-gradient(90deg,'+stops.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')).join(',')+')';}
 function tableHeat(id,rows,columns,lookup,metric,gain,corner){
  const node=el(id);node.replaceChildren();
@@ -180,7 +182,7 @@ function tableHeat(id,rows,columns,lookup,metric,gain,corner){
  const values=rows.flatMap(row=>cols.map(col=>lookup(row,col.key))).filter(p=>p&&!p.status).map(p=>gain?(p.gain-1)*100:p[metric]);
  const finite=values.filter(v=>Number.isFinite(v));
  const loAll=finite.length?Math.min(...finite):0,hiAll=finite.length?Math.max(...finite):1;
- const positive=values.filter(v=>v>0),lo=positive.length?Math.min(...positive):1,hi=values.length?Math.max(...values):1;
+ const positive=values.filter(v=>v>0),lo=positive.length?Math.min(...positive):1,hi=values.length?Math.max(...values):1,bound=Math.max(1,...finite.map(v=>Math.abs(v)));
  const legend=document.createElement('p');legend.className='hint';
  const bar=document.createElement('span');bar.className='scale';bar.style.background=ramp(gain?GAIN:SEQ);
  legend.append(bar,document.createTextNode('低值到高值'+(finite.length?'，'+(gain?loAll.toFixed(1)+'% – '+hiAll.toFixed(1)+'%':loAll.toFixed(3)+' – '+hiAll.toFixed(3)+(metric==='cr'?' ×':' GB/s')):'')));
@@ -195,7 +197,7 @@ function tableHeat(id,rows,columns,lookup,metric,gain,corner){
    const td=tr.insertCell(),point=lookup(row,col.key);
    if(!point||point.status){td.textContent=point?point.status:'未测';td.className='empty';td.title=(col.title||col.key)+' / '+row+'\n'+(point&&point.error||'此组合尚无实测结果');return;}
    const value=gain?(point.gain-1)*100:point[metric];
-   const t=gain?(hiAll>loAll?Math.sqrt(Math.max(0,Math.min(1,(value-loAll)/(hiAll-loAll)))):.5):(hi>lo&&lo>0?Math.log(Math.max(lo,value)/lo)/Math.log(hi/lo):.5);
+   const t=gain?gainT(value,bound):(hi>lo&&lo>0?Math.log(Math.max(lo,value)/lo)/Math.log(hi/lo):.5);
    const paint=shade(t,gain?GAIN:SEQ);
    td.style.background=paint[0];td.style.color=paint[1];
    td.textContent=gain?(value>=0?'+':'')+value.toFixed(1)+'%':value.toFixed(metric==='cr'?2:3);
@@ -211,7 +213,8 @@ function nativeHeat(){
   if(!groups.length)return;
   const heading=document.createElement('h3');heading.textContent=route;root.appendChild(heading);
   const holder=document.createElement('div');holder.id='native-path-'+index;holder.className='heat-table fixed';root.appendChild(holder);
-  const codecs=[...new Set(groups.flatMap(g=>g.points.filter(p=>p.config==='native').map(p=>p.codec)))].sort();
+  const gpu=el('native-decoder').value==='GPU';
+  const codecs=[...new Set(groups.flatMap(g=>g.points.filter(p=>p.config==='native').map(p=>p.codec)))].sort((a,b)=>(gpu&&/tupl4/i.test(a))-(gpu&&/tupl4/i.test(b))||a.localeCompare(b));
   tableHeat(holder.id,groups.map(g=>g.dataset),codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),(dataset,codec)=>{const point=groups.find(g=>g.dataset===dataset).points.find(p=>p.config==='native'&&p.codec===codec);return point?{...point,route}:null;},el('native-metric').value,false);
  });
 }
@@ -292,7 +295,7 @@ function draw(){
  const tps=visible.map(p=>p.tp),crs=visible.map(p=>p.cr);
  const xMin=Math.min(...tps)/1.45,xMax=Math.max(...tps)*1.55,yMin=Math.min(...crs),yMax=Math.max(...crs);
  const yPad=Math.max(.02,(yMax-yMin)*.14),splitX=geomean(tps),splitY=median(crs);
- const layout={...baseLayout(),xaxis:logAxis('加权吞吐 GB/s',xMin,xMax),yaxis:{range:[yMin-yPad*.35,yMax+yPad],fixedrange:true,title:{text:'压缩率',standoff:10,font:{size:13,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{size:12,color:'#64748b'}},shapes:[{type:'rect',xref:'x',yref:'y',x0:splitX,x1:xMax,y0:splitY,y1:yMax+yPad,fillcolor:'rgba(215,240,220,.75)',line:{color:'rgba(0,0,0,0)',width:0},layer:'below'}],annotations:spacedFront(front,'tp').map(p=>({x:p.tp,y:p.cr,text:codecLabel(p.codec,codecs)+(front.filter(q=>q.codec===p.codec).length>1&&p.config!=='native'?' · '+p.config:''),showarrow:false,xanchor:'left',xshift:8,yshift:8,font:{size:11,color:'#1f2937'}})),margin:{l:72,r:28,t:12,b:52}};
+ const layout={...baseLayout(),xaxis:logAxis('加权吞吐 GB/s',xMin,xMax),yaxis:{range:[yMin-yPad*.35,yMax+yPad],fixedrange:true,title:{text:'压缩率',standoff:12,font:{family:font,size:16,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{family:font,size:15,color:'#475569'}},shapes:[{type:'rect',xref:'x',yref:'y',x0:splitX,x1:xMax,y0:splitY,y1:yMax+yPad,fillcolor:'rgba(215,240,220,.75)',line:{color:'rgba(0,0,0,0)',width:0},layer:'below'}],annotations:spacedFront(front,'tp').map(p=>({x:p.tp,y:p.cr,text:codecLabel(p.codec,codecs)+(front.filter(q=>q.codec===p.codec).length>1&&p.config!=='native'?' · '+p.config:''),showarrow:false,xanchor:'left',xshift:8,yshift:8,font:{family:font,size:14,color:'#1f2937'}})),margin:{l:88,r:28,t:16,b:72}};
  Plotly.react('pareto',traces,layout,plotConfig);
 }
 function fmtRate(value){return (value>=100?value.toFixed(0):value>=10?value.toFixed(1):value.toFixed(3))+' GB/s';}
@@ -303,7 +306,7 @@ function showTip(event){
  if(!point||!point.customdata||!mouse){hideTip();return;}
  const data=point.customdata;
  const tip=el('tip');
- const rows=[['配置',data.config==='native'?'原生':data.config],['压缩率',data.cr.toFixed(3)+'×'],['加权吞吐',fmtRate(data.tp)],['编码',fmtRate(data.enc)],['解码',fmtRate(data.dec)]];
+ const rows=[['预处理方法',data.config==='native'?'原生':data.config],['压缩率',data.cr.toFixed(3)+'×'],['加权吞吐',fmtRate(data.tp)],['编码',fmtRate(data.enc)],['解码',fmtRate(data.dec)]];
  tip.innerHTML='<div class="aa-tip-title">'+escapeText(data.label)+'</div><div class="aa-tip-sub">'+escapeText(data.codec)+'</div>'+rows.map(([name,value])=>'<div class="aa-tip-row"><span>'+escapeText(name)+'</span><b>'+escapeText(value)+'</b></div>').join('');
  tip.hidden=false;
  const width=tip.offsetWidth,height=tip.offsetHeight;
