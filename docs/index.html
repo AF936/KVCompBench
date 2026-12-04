@@ -59,7 +59,7 @@ details.fold .sheet{background:#fff;border:1px solid var(--line);border-radius:1
 .heat-table thead th{color:#475569;font-weight:600}
 .fixed table{table-layout:fixed;width:max-content;border-spacing:3px}
 .fixed th,.fixed td{width:92px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px;padding:6px 5px}
-.fixed thead th:first-child,.fixed tbody th{width:196px;max-width:196px;text-align:left;background:#fff;position:sticky;left:0;z-index:1}
+.fixed thead th:first-child,.fixed tbody th{width:248px;max-width:248px;text-align:left;background:#fff;position:sticky;left:0;z-index:1}
 .heat-table .empty{background:#f1f5f9;color:#64748b}
 .sheet td,.sheet th{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;border-bottom:1px solid #eef0f4;text-align:left;font-size:13px}
 .scale{display:inline-block;width:72px;height:8px;border-radius:99px;margin-right:8px;vertical-align:middle}
@@ -4009,7 +4009,7 @@ function prettyStem(stem){
 function variantMark(name){if(/^loomkv(?:-|$)/i.test(name))return '';if(/-cpu-gpu$/.test(name))return '·双';if(/-gpu$/.test(name))return '·G';if(/-cpu$/.test(name))return '·C';return '';}
 function codecLabel(name,peers){const stem=prettyStem(codecStem(name));if(!peers)return stem;const group=peers.filter(n=>prettyStem(codecStem(n))===stem);if(group.length<2)return stem;const mark=variantMark(name);return mark?stem+mark:stem;}
 const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Option(value,value)));};
-function datasetLabel(name){return String(name).replace(/^common_/,'');}
+function datasetLabel(name){const raw=String(name).replace(/^common_/,'');const model=raw.startsWith('qwen')?'Qwen-3.8-27B':raw.startsWith('deepseek')?'DeepSeek-v4.1-flash':'';if(!model)return raw;const dtype=raw.endsWith('_bf16')?'bf16':raw.includes('e4m3')?'FP8 E4M3':raw.includes('e5m2')?'FP8 E5M2':'';return dtype&&!(model.startsWith('DeepSeek')&&dtype==='bf16')?model+' ('+dtype+')':model;}
 function rowLabel(row){return codecIndex.has(row)?codecLabel(row,[...codecIndex.keys()]):datasetLabel(row);}
 const datasetValues=[...new Set(report.groups.map(g=>g.dataset))];
 el('dataset').replaceChildren(...datasetValues.map(value=>new Option(datasetLabel(value),value)));
@@ -4055,7 +4055,7 @@ function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9
 function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
 function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 const SEQ=[[248,250,252],[210,219,254],[130,133,244],[123,121,174]];
-const GAIN=[[238,116,146],[255,255,255],[64,152,236]];
+const GAIN=[[238,116,146],[255,255,255],[88,148,242]];
 function gainT(value,bound){const x=Math.max(-1,Math.min(1,value/(bound||1)));return .5+Math.sign(x)*Math.sqrt(Math.abs(x))/2;}
 function ramp(stops){return 'linear-gradient(90deg,'+stops.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')).join(',')+')';}
 function tableHeat(id,rows,columns,lookup,metric,gain,corner){
