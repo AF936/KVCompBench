@@ -28,8 +28,10 @@ See the [branch README](https://github.com/AF936/KVCompBench/blob/KVCompBench-lo
 python3 kvbench.py --help
 python3 kvbench.py codecs
 python3 kvbench.py setup
-python3 kvbench.py run --output benchmark/output/core_full
+python3 kvbench.py run --cpu-only --codecs identity,gzip,zlib,bz2,lzma --output benchmark/output/core_full
 ```
+
+Supply compatible input tensors and review `benchmark/settings.txt` before running. The quick-start command explicitly selects the installed CPU codecs; the shipped experiment settings target the broader CPU/GPU suite.
 
 ## Roadmap
 
