@@ -24,6 +24,9 @@ def build(output, sync_docs=False):
     output.mkdir(parents=True, exist_ok=True)
     for source, name in [(auto / 'report/index.html', 'index.html'),
                          (raw / 'heatmap.html', 'heatmap.html')]:
+        # Keep generated output and published pages byte-identical across platforms.
+        canonical = source.read_bytes().replace(b"\r\n", b"\n")
+        source.write_bytes(canonical)
         shutil.copyfile(source, output / name)
         if sync_docs:
             (ROOT / 'docs').mkdir(exist_ok=True)
@@ -36,7 +39,7 @@ def build(output, sync_docs=False):
             path = manifest.parent / relative
             if path.is_file():
                 record['sha256'][relative] = hashlib.sha256(path.read_bytes()).hexdigest()
-        manifest.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+        manifest.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
     print('Built two pages from output data using current templates:', output)
 
 
