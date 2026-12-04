@@ -1,6 +1,8 @@
 # KVCompBench
 
-**可视化benchmark报告：** [https://hpdss-group.github.io/KVCompBench/](https://hpdss-group.github.io/KVCompBench/)
+<!-- report-site-link:start -->
+**可视化benchmark报告：** [打开在线报告](https://af936.github.io/KVCompBench/)
+<!-- report-site-link:end -->
 
 面向 BF16 和 scaled FP8 KV Cache 的无损压缩基准，比较压缩比、编码和解码吞吐量，并逐页校验解码结果。
 
