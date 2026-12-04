@@ -6,6 +6,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}
 main{max-width:1240px;margin:auto;padding:28px 24px 72px}
 .page-head,.section-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.page-head{align-items:center;margin-bottom:6px}
 h1{font-size:30px;line-height:1.15;letter-spacing:-.035em;font-weight:640;margin:0}
 h2{font-size:20px;letter-spacing:-.03em;font-weight:640;margin:0}
 h3{font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin:18px 0 8px}
@@ -13,10 +14,16 @@ h3{font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;
 .sub,.hint{color:var(--muted);line-height:1.55;margin:6px 0 0;font-size:13px}
 .sub{max-width:680px}
 section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 20px 16px;margin-top:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-.tools{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.tools{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap}
+.route-switch{display:flex;gap:4px;padding:4px;background:#fff;border:1px solid #e4e7f2;border-radius:14px;box-shadow:0 10px 28px rgba(90,88,154,.12)}
+.route-switch button{border:0;background:transparent;color:#475569;font:650 14px/1 inherit;letter-spacing:-.01em;padding:11px 16px;border-radius:10px;cursor:pointer}
+.route-switch button:hover{background:#f4f5fb;color:#312e81}
+.route-switch button.on{background:#5a589a;color:#fff;box-shadow:0 6px 16px rgba(90,88,154,.32)}
 label{display:inline-flex;gap:8px;align-items:center;color:#334155}
-select{appearance:none;border:1px solid #e5e7eb;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.2 6 6.2 11 1.2' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 10px center;border-radius:10px;padding:8px 32px 8px 12px;font:inherit;color:var(--ink)}
-.pill{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;color:#334155;background:#fff;font-variant-numeric:tabular-nums}
+.field{background:#f8fafc;border:1px solid #e6e8ee;border-radius:12px;padding:4px 6px 4px 12px;color:#64748b;font-size:13px;font-weight:640}
+select{appearance:none;border:0;background:transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.2 6 6.2 11 1.2' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 8px center;border-radius:8px;padding:8px 28px 8px 4px;font:650 14px/1 inherit;color:var(--ink);cursor:pointer}
+.check{background:#f8fafc;border:1px solid #e6e8ee;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;color:#334155}
+.pill{border:1px solid #e0e4f4;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:650;color:#4338ca;background:#eef2ff;font-variant-numeric:tabular-nums}
 .chart{height:420px}
 #pareto .hoverlayer{display:none!important}
 .aa-tip{position:fixed;z-index:40;pointer-events:none;min-width:232px;max-width:320px;padding:12px 14px 10px;background:#fff;border-radius:12px;box-shadow:0 10px 28px rgba(15,23,42,.14),0 0 0 1px rgba(15,23,42,.06)}
@@ -60,12 +67,13 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <main>
 <header class="page-head">
 <div><p class="eyebrow">KVCompBench</p><h1>KV 缓存无损压缩评测与配置优选</h1></div>
-<div class="tools"><label>路径<select id="route"></select></label><label>数据<select id="dataset"></select></label></div>
+<div class="route-switch" id="route-switch" role="group" aria-label="路径"></div>
+<select id="route" hidden></select>
 </header>
 <section>
 <div class="section-head">
 <div><h2>压缩率与吞吐量</h2><p class="sub">纵轴是压缩率，越高越好。横轴是加权编解码吞吐，对数坐标，越靠右越快。浅绿色是更优象限：吞吐高于当前点的几何平均，且压缩率高于中位数。</p></div>
-<div class="tools"><label>配置<select id="config"></select></label><label><input id="gains" type="checkbox" checked>只显示有效预处理</label><span class="pill" id="pareto-count" title="当前显示 / 该路径的全部全切片结果"></span></div>
+<div class="tools"><label class="field">数据<select id="dataset"></select></label><label class="field">配置<select id="config"></select></label><label class="check"><input id="gains" type="checkbox" checked>只显示有效预处理</label><span class="pill" id="pareto-count" title="当前显示 / 该路径的全部全切片结果"></span></div>
 </div>
 <div class="legend-row" id="pareto-legend"></div>
 <div id="pareto" class="chart"></div>
@@ -75,19 +83,19 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <section>
 <div class="section-head">
 <div><h2>详细数据</h2><p class="sub">列名是简称。格子宽度固定，放不下的字会隐藏，悬停表头可以看到完整 codec 名。</p></div>
-<div class="tools"><label>解码设备<select id="native-decoder"><option value="GPU">GPU</option><option value="CPU">CPU</option></select></label><label>指标<select id="native-metric"><option value="cr">压缩率</option><option value="enc">编码吞吐 GB/s</option><option value="dec">解码吞吐 GB/s</option><option value="tp">加权吞吐 GB/s</option></select></label></div>
+<div class="tools"><label class="field">解码设备<select id="native-decoder"><option value="GPU">GPU</option><option value="CPU">CPU</option></select></label><label class="field">指标<select id="native-metric"><option value="cr">压缩率</option><option value="enc">编码吞吐 GB/s</option><option value="dec">解码吞吐 GB/s</option><option value="tp">加权吞吐 GB/s</option></select></label></div>
 </div>
 <div id="native-heat"></div>
 </section>
 <section>
 <div class="section-head">
-<div><h2>预处理效果</h2><p class="sub">全切片和小切片放在一起，颜色是相对原生的压缩率变化。绿色是提升，红色是下降。悬停表头查看完整名称。</p></div>
+<div><h2>预处理效果</h2><p class="sub">全切片和小切片放在一起。颜色和上面同一套：相对原生的压缩率变化越高，颜色越深。悬停表头查看完整名称。</p></div>
 </div>
 <div id="prep-heat" class="heat-table fixed viz-heat"></div>
 <details class="fold">
 <summary>原始表格</summary>
 <div class="fold-body">
-<div class="tools"><label>视图<select id="auto-view"><option value="summary">优化摘要</option><option value="small">基础探索</option><option value="full">全切片验证</option></select></label><label id="auto-metric-label">指标<select id="auto-metric"><option value="gain">相对压缩率变化 %</option><option value="tp">加权吞吐 GB/s</option></select></label></div>
+<div class="tools"><label class="field">视图<select id="auto-view"><option value="summary">优化摘要</option><option value="small">基础探索</option><option value="full">全切片验证</option></select></label><label class="field" id="auto-metric-label">指标<select id="auto-metric"><option value="gain">相对压缩率变化 %</option><option value="tp">加权吞吐 GB/s</option></select></label></div>
 <p class="hint" id="auto-note"></p>
 <div id="auto-summary" class="heat-table sheet"></div>
 <div id="heat" class="heat-table"></div>
@@ -122,8 +130,11 @@ function datasetLabel(name){return String(name).replace(/^common_/,'');}
 function rowLabel(row){return codecIndex.has(row)?codecLabel(row,[...codecIndex.keys()]):datasetLabel(row);}
 const datasetValues=[...new Set(report.groups.map(g=>g.dataset))];
 el('dataset').replaceChildren(...datasetValues.map(value=>new Option(datasetLabel(value),value)));
-options('route',['GPU-GPU','CPU-GPU','CPU-CPU']);
+const routeValues=['CPU-CPU','CPU-GPU','GPU-GPU'];
+el('route').replaceChildren(...routeValues.map(value=>new Option(value,value)));
 el('route').value='CPU-CPU';
+el('route-switch').replaceChildren(...routeValues.map(value=>{const button=document.createElement('button');button.type='button';button.dataset.route=value;button.textContent=value;button.onclick=()=>{if(el('route').value===value)return;el('route').value=value;[...el('route-switch').children].forEach(node=>node.classList.toggle('on',node===button));el('route').dispatchEvent(new Event('change'));};return button;}));
+[...el('route-switch').children].forEach(node=>node.classList.toggle('on',node.dataset.route===el('route').value));
 if(datasetValues.includes('common_qwen_bf16'))el('dataset').value='common_qwen_bf16';
 el('native-decoder').value='CPU';
 options('config',['全部',...report.configs]);
@@ -157,16 +168,18 @@ function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9
 function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
 function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 const SEQ=[[248,250,252],[210,219,254],[130,133,244],[90,88,154]];
-const DIV=[[210,76,127],[255,255,255],[52,158,132]];
-function gainT(value,bound){const x=Math.max(-1,Math.min(1,value/(bound||1)));return .5+Math.sign(x)*Math.sqrt(Math.abs(x))/2;}
+const GAIN=[[248,250,252],[186,214,246],[92,146,224],[42,84,150]];
+function ramp(stops){return 'linear-gradient(90deg,'+stops.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')).join(',')+')';}
 function tableHeat(id,rows,columns,lookup,metric,gain,corner){
  const node=el(id);node.replaceChildren();
  const cols=asColumns(columns);
  const values=rows.flatMap(row=>cols.map(col=>lookup(row,col.key))).filter(p=>p&&!p.status).map(p=>gain?(p.gain-1)*100:p[metric]);
- const bound=Math.max(1,...values.map(Math.abs)),positive=values.filter(v=>v>0),lo=positive.length?Math.min(...positive):1,hi=values.length?Math.max(...values):1;
+ const finite=values.filter(v=>Number.isFinite(v));
+ const loAll=finite.length?Math.min(...finite):0,hiAll=finite.length?Math.max(...finite):1;
+ const positive=values.filter(v=>v>0),lo=positive.length?Math.min(...positive):1,hi=values.length?Math.max(...values):1;
  const legend=document.createElement('p');legend.className='hint';
- const bar=document.createElement('span');bar.className='scale';bar.style.background=gain?'linear-gradient(90deg,#d24c7f,#fff,#349e84)':'linear-gradient(90deg,#f8fafc,#d4dbfe,#5a589a)';
- legend.append(bar,document.createTextNode(gain?'负收益到正收益，最深 ±'+bound.toFixed(0)+'%':'低值到高值'+(values.length?'，'+Math.min(...values).toFixed(3)+' – '+hi.toFixed(3):'')+(metric==='cr'?' ×':' GB/s')));
+ const bar=document.createElement('span');bar.className='scale';bar.style.background=ramp(gain?GAIN:SEQ);
+ legend.append(bar,document.createTextNode('低值到高值'+(finite.length?'，'+(gain?loAll.toFixed(1)+'% – '+hiAll.toFixed(1)+'%':loAll.toFixed(3)+' – '+hiAll.toFixed(3)+(metric==='cr'?' ×':' GB/s')):'')));
  node.appendChild(legend);
  const table=document.createElement('table');node.appendChild(table);
  const header=table.createTHead().insertRow();
@@ -178,8 +191,8 @@ function tableHeat(id,rows,columns,lookup,metric,gain,corner){
    const td=tr.insertCell(),point=lookup(row,col.key);
    if(!point||point.status){td.textContent=point?point.status:'未测';td.className='empty';td.title=(col.title||col.key)+' / '+row+'\n'+(point&&point.error||'此组合尚无实测结果');return;}
    const value=gain?(point.gain-1)*100:point[metric];
-   const t=gain?gainT(value,bound):(hi>lo&&lo>0?Math.log(Math.max(lo,value)/lo)/Math.log(hi/lo):.5);
-   const paint=shade(t,gain?DIV:SEQ);
+   const t=gain?(hiAll>loAll?Math.sqrt(Math.max(0,Math.min(1,(value-loAll)/(hiAll-loAll)))):.5):(hi>lo&&lo>0?Math.log(Math.max(lo,value)/lo)/Math.log(hi/lo):.5);
+   const paint=shade(t,gain?GAIN:SEQ);
    td.style.background=paint[0];td.style.color=paint[1];
    td.textContent=gain?(value>=0?'+':'')+value.toFixed(1)+'%':value.toFixed(metric==='cr'?2:3);
    td.title=(point.codec||col.title||col.key)+' / '+row+' / '+(point.route||el('route').value)+'\n压缩率 '+point.cr.toFixed(5)+'\n编码 '+point.enc.toFixed(4)+' GB/s\n解码 '+point.dec.toFixed(4)+' GB/s\n加权吞吐 '+point.tp.toFixed(4)+' GB/s\n'+(point.scope==='small'?'小切片':'全切片');
