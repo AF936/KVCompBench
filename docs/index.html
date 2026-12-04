@@ -4009,7 +4009,7 @@ function prettyStem(stem){
 function variantMark(name){if(/^loomkv(?:-|$)/i.test(name))return '';if(/-cpu-gpu$/.test(name))return '·双';if(/-gpu$/.test(name))return '·G';if(/-cpu$/.test(name))return '·C';return '';}
 function codecLabel(name,peers){const stem=prettyStem(codecStem(name));if(!peers)return stem;const group=peers.filter(n=>prettyStem(codecStem(n))===stem);if(group.length<2)return stem;const mark=variantMark(name);return mark?stem+mark:stem;}
 const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Option(value,value)));};
-function datasetLabel(name){const raw=String(name).replace(/^common_/,'');const model=raw.startsWith('qwen')?'Qwen-3.8-27B':raw.startsWith('deepseek')?'DeepSeek-v4.1-flash':'';if(!model)return raw;const dtype=raw.endsWith('_bf16')?'bf16':raw.includes('e4m3')?'FP8 E4M3':raw.includes('e5m2')?'FP8 E5M2':'';return dtype&&!(model.startsWith('DeepSeek')&&dtype==='bf16')?model+' ('+dtype+')':model;}
+function datasetLabel(name){const raw=String(name).replace(/^common_/,'');const model=raw.startsWith('qwen')?'Qwen-3.8-27B':raw.startsWith('deepseek')?'DeepSeek-v4.1-flash':'';if(!model)return raw;const dtype=raw.endsWith('_bf16')?'BF16':raw.includes('e4m3')?'FP8 E4M3':raw.includes('e5m2')?'FP8 E5M2':'';return dtype&&!(model.startsWith('DeepSeek')&&dtype==='BF16')?model+' ('+dtype+')':model;}
 function rowLabel(row){return codecIndex.has(row)?codecLabel(row,[...codecIndex.keys()]):datasetLabel(row);}
 const datasetValues=[...new Set(report.groups.map(g=>g.dataset))];
 el('dataset').replaceChildren(...datasetValues.map(value=>new Option(datasetLabel(value),value)));
