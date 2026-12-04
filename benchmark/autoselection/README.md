@@ -17,3 +17,6 @@ A new round reuses compatible small-slice history for stage A. Historical full-s
 Independent tables may run concurrently, but each table's adaptive A/B/C decisions remain sequential. One table per GPU; CPU affinity is separate. Serial and parallel contexts are validated per cell.
 
 Results live in output/raw/<baseline_id> and output/auto/<experiment_id>. Regenerate the single HTML report with `python benchmark/autoselection/report.py --baseline benchmark/output/raw/BASELINE --run-dir benchmark/output/auto/EXPERIMENT/run --out benchmark/output/auto/EXPERIMENT/report`.
+
+
+Stage A samples every valid codec/configuration pair, retaining the existing sampling positions and compatible small-slice reuse. Stages B and C retain their existing base-codec classification, adaptive candidate selection, and stopping rules. The published 2026-12-04 round contains 1,700 small-slice and 230 full-slice successful records across six BF16 model/path tables. LC Search page-contract mismatches and unsupported routes remain explicitly omitted.

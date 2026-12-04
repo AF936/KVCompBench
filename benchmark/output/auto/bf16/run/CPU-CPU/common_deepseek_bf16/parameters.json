@@ -22,20 +22,24 @@
   "dataset": "common_deepseek_bf16",
   "benchmark": "/data/lxy/benchmark_5090",
   "input": "/data/lxy/benchmark_5090/benchmark/input",
-  "baseline": "/data/lxy/benchmark_5090/benchmark/output/full",
+  "baseline": "/data/lxy/benchmark_5090/benchmark/output/raw/full",
   "small_per_file": 8,
   "encode_weight": 0.5,
-  "round_id": "1e35bf94f3c14aea9d57290e28268254",
+  "round_id": "0d3c1933424a40588a5966c42085519c",
   "scheduling": {
     "policy": "autoselection-table-v1",
-    "phase_order": "gpu-first",
+    "phase_order": "simultaneous",
     "phase": "cpu",
     "cpu_affinity": [
-      0
+      3
     ],
     "gpu_uuid": null,
     "measurement_threads": 1,
-    "phase_workers": 2
+    "phase_workers": 2,
+    "concurrency_limits": {
+      "cpu": 2,
+      "gpu": 3
+    }
   },
   "cuda_visible_devices": ""
 }

@@ -83,8 +83,8 @@ def run_schedule(db, rows, base, configs, stage, get_points, measure,
         return {r[0] for r in db.execute(
             "SELECT DISTINCT config FROM results WHERE codec=? AND scope='full'", (codec,))}
 
-    # Each family receives the same five distinct codec representatives.
-    for codec in base:
+    # Cover every valid codec/configuration pair with the existing small-slice policy.
+    for codec in sorted({codec for _, codec in rows}):
         for config in configs:
             measure(codec, config, "small")
     if stage == "A":
