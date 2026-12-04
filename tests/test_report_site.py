@@ -17,6 +17,26 @@ spec.loader.exec_module(site)
 
 
 class WebsiteSource(unittest.TestCase):
+    def test_top_level_blog_is_published_with_site_relative_report_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            reports = root / 'benchmark/output'
+            reports.mkdir(parents=True)
+            (reports / 'index.html').write_text('current auto')
+            (reports / 'heatmap.html').write_text('current raw')
+            article = root / 'blog/fp8-lossless-2026'
+            (article / 'figures').mkdir(parents=True)
+            source = '<a href="../../benchmark/output/index.html">Auto</a><a href="../../benchmark/output/heatmap.html">Raw</a><img src="figures/example.svg">'
+            (article / 'index.html').write_text(source)
+            (article / 'figures/example.svg').write_text('<svg/>')
+            with patch.object(site, 'ROOT', root), patch.object(site.subprocess, 'run'):
+                site.build(root / 'site')
+            published = root / 'site/blog/fp8-lossless-2026'
+            self.assertIn('href="../../index.html"', (published / 'index.html').read_text())
+            self.assertIn('href="../../heatmap.html"', (published / 'index.html').read_text())
+            self.assertEqual((published / 'figures/example.svg').read_text(), '<svg/>')
+            self.assertEqual((article / 'index.html').read_text(), source)
+
     def test_historical_research_is_excluded_from_current_website(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
