@@ -1,4 +1,4 @@
-"""Build the two current benchmark report pages from output data."""
+"""Build current benchmark reports and the maintained research blog."""
 import argparse
 import hashlib
 import json
@@ -8,6 +8,20 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def copy_blog(output):
+    source = ROOT / 'blog'
+    if not source.is_dir():
+        return
+    target = output / 'blog'
+    shutil.copytree(source, target)
+    # Article source links work in the checkout; published reports live at the site root.
+    for page in target.rglob('*.html'):
+        text = page.read_text(encoding='utf-8')
+        text = text.replace('../../benchmark/output/index.html', '../../index.html')
+        text = text.replace('../../benchmark/output/heatmap.html', '../../heatmap.html')
+        page.write_text(text, encoding='utf-8', newline='\n')
 
 
 def build(output):
@@ -31,6 +45,7 @@ def build(output):
         canonical = source.read_bytes().replace(b"\r\n", b"\n")
         source.write_bytes(canonical)
         shutil.copyfile(source, output / name)
+    copy_blog(output)
     (output / '.nojekyll').touch()
     manifest = ROOT / 'benchmark/output/publication-manifest.json'
     if manifest.exists():
@@ -42,7 +57,7 @@ def build(output):
         for name in ('index.html', 'heatmap.html'):
             record.setdefault('sha256', {})[name] = hashlib.sha256((reports / name).read_bytes()).hexdigest()
         manifest.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
-    print('Built two current reports from output data:', output)
+    print('Built current reports and research blog:', output)
 
 
 if __name__ == '__main__':
