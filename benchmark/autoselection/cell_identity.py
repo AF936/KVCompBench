@@ -1,5 +1,6 @@
 """Per-cell measurement contracts, installation provenance and audit-preserving invalidation."""
 import ast
+from contextlib import closing
 import copy
 import hashlib
 import json
@@ -16,12 +17,19 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def method_contract(folder, config):
+def method_contract(folder, config, legacy_ast=False):
     from preprocessing_configs import COMPOSITIONS
     tree = ast.parse((Path(folder) / "autoselect.py").read_text(encoding="utf-8"))
     transform = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "transform")
+    if legacy_ast:
+        # Python 3.12 adds empty type_params; 3.13 omits empty fields in dumps.
+        # Reproduce the saved Python 3.10 representation without dropping type parameters.
+        for node in ast.walk(transform):
+            if "type_params" in node._fields and not node.type_params:
+                node._fields = tuple(name for name in node._fields if name != "type_params")
+    dump_options = {"show_empty": True} if legacy_ast and sys.version_info >= (3, 13) else {}
     return dict(config=config, composition=list(COMPOSITIONS[config]) if config in COMPOSITIONS else None,
-                implementation=hashlib.sha256(ast.dump(transform, include_attributes=False).encode()).hexdigest())
+                implementation=hashlib.sha256(ast.dump(transform, include_attributes=False, **dump_options).encode()).hexdigest())
 
 
 
@@ -184,7 +192,7 @@ def check_report(run_dir, baseline):
     for table in Path(run_dir).glob("*/*/table.json"):
         route, dataset = table.parent.parent.name, table.parent.name
         path = table.with_name("progress.sqlite")
-        with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as database:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as database:
             try:
                 identities = {tuple(r[:4]): json.loads(r[4]) for r in database.execute("SELECT * FROM cell_identity")}
             except sqlite3.OperationalError as error:
@@ -197,5 +205,8 @@ def check_report(run_dir, baseline):
             saved = identities.get(key)
             if row is None or saved is None or saved["baseline"] != baseline_contract(baseline, row):
                 raise ValueError(f"Baseline changed for {key}; run autoselect to validate and supplement")
-            if saved["preprocessing"] != method_contract(Path(__file__).parent, item["config"]):
-                raise ValueError(f"Preprocessing changed for {key}; run autoselect first")
+            current = method_contract(Path(__file__).parent, item["config"])
+            if saved["preprocessing"] != current:
+                legacy = method_contract(Path(__file__).parent, item["config"], legacy_ast=True)
+                if saved["preprocessing"] != legacy:
+                    raise ValueError(f"Preprocessing changed for {key}; run autoselect first")
