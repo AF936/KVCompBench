@@ -29,6 +29,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/build_report_site.py
+      - name: Publish the synchronized report pages
+        run: cp docs/index.html docs/heatmap.html _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
