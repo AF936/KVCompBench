@@ -1,7 +1,8 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KV 缓存无损压缩评测与配置优选</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;font-family:var(--font)}
+:root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"Noto Sans SC",sans-serif;font-family:var(--font)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font)}
 button,select,input,table{font-family:inherit;color:inherit}
@@ -90,7 +91,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 </section>
 <section>
 <div class="section-head">
-<div><h2>预处理效果</h2><p class="sub">全切片和小切片放在一起。颜色和上面同一套：相对原生的压缩率变化越高，颜色越深。悬停表头查看完整名称。</p></div>
+<div><h2>预处理效果</h2><p class="sub">全切片和小切片放在一起。悬停表头查看完整名称。</p></div>
 </div>
 <div id="prep-heat" class="heat-table fixed viz-heat"></div>
 <details class="fold">
@@ -144,7 +145,7 @@ mountSwitch('view-switch','auto-view',[['summary','优化摘要'],['small','基�
 mountSwitch('auto-metric-label','auto-metric',[['gain','压缩率变化'],['tp','加权吞吐']]);
 options('config',['全部',...report.configs]);
 const plotConfig={responsive:true,scrollZoom:false,doubleClick:false,displaylogo:false,displayModeBar:false};
-const font='PingFang SC, Hiragino Sans GB, Noto Sans SC, Microsoft YaHei, sans-serif';
+const font='Noto Sans SC, sans-serif';
 let shown=[],hidden=new Set();
 function baseLayout(){return {font:{family:font,size:16,color:'#0f172a'},paper_bgcolor:'#fff',plot_bgcolor:'#fff',hovermode:'closest',dragmode:false,showlegend:false,clickmode:'event',hoverlabel:{bgcolor:'#fff',bordercolor:'#e5e7eb',font:{family:font,size:15,color:'#0f172a'},align:'left'},margin:{l:86,r:28,t:16,b:68}};}
 function shade(t,stops){t=Math.max(0,Math.min(1,t));const x=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),f=x-i;const rgb=stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*f));const L=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;return ['rgb('+rgb.join(',')+')',L<150?'#fff':'#0f172a'];}
