@@ -1,6 +1,8 @@
 # KVCompBench
 
-**在线报告：[个人仓库网站](https://af936.github.io/KVCompBench/) · [组织仓库网站](https://hpdss-group.github.io/KVCompBench/)**
+<!-- report-site-link:start -->
+**可视化benchmark报告：** [打开在线报告](https://af936.github.io/KVCompBench/)
+<!-- report-site-link:end -->
 
 **KV Cache Compression Benchmark**
 
