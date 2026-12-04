@@ -28,8 +28,8 @@ def update(readme, repository):
         updated, count = re.subn(pattern, lambda _: block, original, count=1, flags=re.S)
         if count != 1:
             raise ValueError('Incomplete managed report link block')
-    elif re.search(r'^\*\*可视化benchmark报告：\*\*.*$', original, flags=re.M):
-        updated = re.sub(r'^\*\*可视化benchmark报告：\*\*.*$', lambda _: block,
+    elif re.search(r'^\*\*(?:可视化benchmark报告|在线报告)：.*$', original, flags=re.M):
+        updated = re.sub(r'^\*\*(?:可视化benchmark报告|在线报告)：.*$', lambda _: block,
                          original, count=1, flags=re.M)
     else:
         first, separator, rest = original.partition('\n')
@@ -42,7 +42,7 @@ def update(readme, repository):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository', default=os.environ.get('GITHUB_REPOSITORY'))
-    parser.add_argument('--readme', type=Path, default=ROOT / 'ReadMe.md')
+    parser.add_argument('--readme', type=Path, default=ROOT / ('ReadMe.md' if (ROOT / 'ReadMe.md').exists() else 'README.md'))
     args = parser.parse_args()
     if not args.repository:
         parser.error('Set --repository or GITHUB_REPOSITORY')
