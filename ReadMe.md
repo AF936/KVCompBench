@@ -21,20 +21,22 @@ Use the root-level `kvbench.py` entry point with 64-bit Python 3.10 or later. On
 python3 kvbench.py --help
 python3 kvbench.py codecs
 python3 kvbench.py setup
-python3 kvbench.py run --validate-only --output benchmark/output/core_validation
-python3 kvbench.py run --output benchmark/output/core_full
+python3 kvbench.py run --cpu-only --codecs identity,gzip,zlib,bz2,lzma --validate-only --output benchmark/output/core_validation
+python3 kvbench.py run --cpu-only --codecs identity,gzip,zlib,bz2,lzma --output benchmark/output/core_full
 python3 kvbench.py cli list
 ```
+
+Place compatible input tensors in `benchmark/input/` and edit the dataset sections of `benchmark/settings.txt` before validation. The CPU commands above explicitly restrict codec selection and execution paths. Adjust scheduler worker counts to the available resources.
 
 The basic setup creates a project-local CPU environment with CPU PyTorch and core dependencies. Optional codecs are installed separately. Setup records the environment in `benchmark/settings.txt`; an existing interpreter can be selected through `environment.python`.
 
 ## Core and optional codecs
 
-The default CPU baselines are identity, gzip, zlib, bz2, and lzma. Additional zlib and lzma parameter variants bring the core group to nine codec names. To select the entire core group, leave `codecs` empty and set `codec_set = core`.
+`setup` without `--codecs` installs identity, gzip, zlib, bz2, and lzma in the CPU profile. Installation selection and measurement selection are separate: setup preserves existing benchmark settings, and a run uses the settings file unless overridden. Additional zlib and lzma parameter variants bring the core group to nine codec names. To select the entire core group, leave `codecs` empty and set `codec_set = core`.
 
 Optional plugins are registered under `benchmark/compressors/`. Each plugin declares its category and supported data types in `package.json`; an unclassified plugin is optional. Selecting all codecs does not imply that every codec supports every stored format.
 
-The default run reads the Git-ignored `benchmark/settings.txt`, initialized from [settings.example.txt](benchmark/settings.example.txt) when absent.
+Runs read the Git-ignored `benchmark/settings.txt`. Setup creates it from [settings.example.txt](benchmark/settings.example.txt) when absent. The shipped example is a full experiment configuration: all compatible codecs, declared CPU/GPU routes, automatic GPU selection, and concurrent scheduling with 20 CPU workers. A basic CPU installation does not install all dependencies requested by that example. For CPU-only experiments, use the explicit quick-start flags or configure the following core selection:
 
 ```ini
 [benchmark]
@@ -86,7 +88,7 @@ Settings can include two BF16 datasets and four FP8 E4M3FN/E5M2 datasets. Each d
 
 Scaled FP8 inputs contain a `data` tensor and FP32 `scale`. Top-level `scale` and DeepSeek's `quantization.scale` are supported, with per-vector scaling along the last dimension. KV pages slice data and scales together. Page payloads contain data bytes followed by scale bytes; offsets, sizes, shapes, and quantization provenance are recorded in job manifests and resume logs.
 
-A 128-token DeepSeek FP8 page can contain 64 KiB of data plus 512 B of scales; a 256-token Qwen FP8 page can contain 512 KiB of data plus 8 KiB of scales. Tail pages retain their actual token counts. Flat mode chunks the complete data byte stream followed by the scale byte stream.
+A 128-token DeepSeek FP8 page can contain 64 KiB of data plus 512 B of scales; a 256-token Qwen FP8 page can contain 512 KiB of data plus 16 KiB of scales. Tail pages retain their actual token counts. Flat mode chunks the complete data byte stream followed by the scale byte stream.
 
 Compression ratios and throughput denominators include both data and scales, and byte-exact verification covers both. Quantization error metadata is recorded separately. The four current FP8 inputs are requantized from BF16 and marked `requantized_bf16`; earlier source conversions remain in their provenance chain.
 
@@ -98,7 +100,7 @@ Install selected codecs with `python3 kvbench.py setup --codecs ...`. Plugin `in
 
 When `environment.wsl_distribution` is configured, the Windows entry point uses that WSL environment. Updating project code does not automatically reinstall an existing CUDA environment.
 
-Data, encoding, and decoding use layered fingerprints. Report-only or ordinary log changes do not trigger remeasurement; compatible encoding records and frames can be reused after decoder changes. Frames are retained by default; set `retain_frames = false` under `[benchmark]` to reduce storage. Legacy fingerprints are not automatically migrated.
+Data, encoding, and decoding use layered fingerprints. Report-only or ordinary log changes do not trigger remeasurement; compatible encoding records and frames can be reused after decoder changes. The runner defaults to retaining frames when the key is absent, but the shipped experiment example sets `retain_frames = false` to reduce storage. Legacy fingerprints are not automatically migrated.
 
 See [installation management](benchmark/compression_framework/INSTALLATION.md) and [measurement caching](benchmark/compression_framework/MEASUREMENT_CACHE.md).
 
@@ -126,7 +128,8 @@ divided by an eightfold working-memory allowance. It finds a sampled capacity
 limit, not the throughput optimum. Calibration, transfers and correctness checks
 are excluded from codec timing. Actual selected sizes participate in layered
 fingerprints and are recorded in logs, CSV and offline HTML. Heatmap cells show
-regular and final-call sizes; units appear in codec headers.
+regular and final-call sizes. Reports display throughput in decimal GB/s; CSV
+fields ending in `_mib_s` retain MiB/s units.
 
 A complete portable GPU configuration is available in
 [settings.example.txt](benchmark/settings.example.txt). Install the selected
@@ -155,8 +158,8 @@ setting remains a fallback when a format-specific setting is absent.
 
 For the supplied DeepSeek/Qwen data, BF16 token payloads are 1,024/4,096 bytes,
 so multiplier 32 selects 128 KiB pages (128/32 tokens). FP8 token payloads,
-including scales, are 516/2,080 bytes, so multiplier 1 selects 268,320-byte pages
-(520/129 tokens). These values depend on the selected tensors: selecting only
+including scales, are 516/2,112 bytes, so multiplier 1 selects 90,816-byte pages
+(176/43 tokens), matching the current FP8 raw benchmark. These values depend on the selected tensors: selecting only
 one dataset can change its group's least common multiple. Alignment is a
 comparability rule, not an automatic throughput optimization.
 
@@ -173,23 +176,29 @@ Reports expose component and source views, actual batch sizes, byte-weighted thr
 
 ## Adaptive preprocessing selection
 
-`python kvbench.py autoselect --baseline benchmark/output/raw/full --gpu GPU-UUID`
-uses the managed codec environment and validates reusable results per cell. It
+`python3 kvbench.py autoselect --baseline benchmark/output/raw/full --gpu GPU-UUID`
+uses the managed codec environment and validates results against the raw input
+hashes, page geometry, codec parameters, batch/thread policies, and timing rules.
+Preprocessing and inverse-preprocessing costs are included in adaptive results. It
 keeps model, dtype and execution-path tables separate. Stage A measures all
 17 reversible preprocessing configurations against all available codecs on small
 slices; stages B and C adaptively validate promising full-slice combinations. CPU and GPU tables can run simultaneously, controlled by the unified settings. Existing raw
 benchmark entry points remain independent.
 
+The shipped AutoSelection settings select BF16. FP8 requires explicit dataset selection and a separate `auto_output` such as `benchmark/output/auto/fp8`. Output directory names do not select precision.
+
+`round_mode = new` starts a fresh adaptive round. Compatible small-slice history may be reused for stage A; historical full-slice results are prediction priors, and selected B/C cells are measured in the new round. `round_mode = resume` continues the active round and retains its completed cells and stopping state. Raw benchmark resume and AutoSelection round reuse follow different rules. Input changes require a matching new raw baseline and experiment tables.
+
 See [AutoSelection usage and reuse rules](benchmark/autoselection/README.md).
 
 ## Unified experiment layout
 
-Active settings live in `benchmark/settings.txt`. `[paths]` selects input, raw_output and auto_output; `[autoselection].baseline` explicitly binds the raw experiment. Relative paths resolve from the project root. Run raw benchmarks with `python kvbench.py run` and adaptive experiments with `python kvbench.py autoselect`. `--plan` previews the latter without measurements.
+Active settings live in `benchmark/settings.txt`. `[paths]` selects input, raw_output and auto_output; `[autoselection].baseline` explicitly binds the raw experiment. Relative paths resolve from the project root. Run raw benchmarks with `python3 kvbench.py run` and adaptive experiments with `python3 kvbench.py autoselect`. `--plan` previews the latter without measurements.
 
 Code is split between `benchmark/autoselection` and shared `benchmark/compression_framework`. Raw results live in `benchmark/output/raw/full`; original AutoSelection measurements remain in `benchmark/output/auto/bf16` and `benchmark/output/auto/fp8`, with their combined report data in `benchmark/output/auto/full`.
 
 
-The published source mirrors the active 3060 benchmark layout, including fixed LC and LC Search plugins. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).
+Fixed LC and LC Search plugins use the shared codec framework. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).
 
 
 ## Report website data source
@@ -197,13 +206,15 @@ The published source mirrors the active 3060 benchmark layout, including fixed L
 The website is generated from `benchmark/output/raw/full` and `benchmark/output/auto/full/run` (BF16 fallback when absent), using the current `benchmark/templates/` and `benchmark/autoselection/report_template.html`. The build regenerates `output/index.html` and `output/heatmap.html` before copying them into the two-page website.
 
 ```bash
-python scripts/build_report_site.py --output _site
+python3 scripts/build_report_site.py --output _site
 ```
 
-Input result CSVs, tables and SQLite measurements are unchanged. Baseline and preprocessing compatibility are checked before rendering. Personal-repository Pages builds automatically when output results or report templates change; organization publication remains a separate reviewed step.
+Input result CSVs, tables and SQLite measurements are unchanged. Baseline and preprocessing compatibility are checked before rendering. On a repository configured for GitHub Actions Pages publishing, pushing changes to `benchmark/output/` or the watched report sources on `KVCompBench-lossless` triggers the report workflow. A successful build and deployment update that repository's website. Changes kept only on a local machine or server do not publish. `main` contains the project overview; it is not the report-data branch.
 
 
-A combined display snapshot can be created with `python scripts/merge_autoselection.py`. It copies completed BF16 and FP8 tables into `benchmark/output/auto/full/run`, retaining both source directories. Generate its report with `python benchmark/autoselection/report.py --baseline benchmark/output/raw/full --run-dir benchmark/output/auto/full/run --out benchmark/output`. Website builds prefer this combined snapshot when present, otherwise they use BF16. Benchmark output is HTML-only.
+Create the combined display dataset with `python3 scripts/merge_autoselection.py`. It copies completed BF16 and FP8 tables into `benchmark/output/auto/full/run`, retaining both source directories. Generate its report with `python3 benchmark/autoselection/report.py --baseline benchmark/output/raw/full --run-dir benchmark/output/auto/full/run --out benchmark/output`. Website builds prefer this combined snapshot when present, otherwise they use BF16. Benchmark output is HTML-only.
+
+The combined directory is an independent copy, not a live view or a measurement-resume directory. Updating `auto/bf16` or `auto/fp8` alone does not refresh an existing `auto/full`. Prepare a refreshed combined copy before publishing updated results. The merge helper requires completed source rounds, verifies checksums and SQLite integrity, and refuses an existing destination; use `--output` with a new destination when preparing a replacement. The website build requires an empty site-output directory, and rendering rejects incompatible baseline or preprocessing identities.
 
 ## License
 
