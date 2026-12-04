@@ -22,9 +22,10 @@ section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:
 .route-switch button:hover{background:#fff;color:#312e81}
 .route-switch button.on{background:#6e6caf;color:#fff;box-shadow:0 4px 12px rgba(110,108,175,.28)}
 label{display:inline-flex;gap:8px;align-items:center;color:#334155}
-.field{background:#f8fafc;border:1px solid #e6e8ee;border-radius:12px;padding:4px 6px 4px 12px;color:#64748b;font-size:13px;font-weight:640}
+.field{background:#fff;border:1px solid #e6e8ee;border-radius:12px;padding:4px 6px 4px 12px;color:#64748b;font-size:13px;font-weight:640}
 select{appearance:none;border:0;background:transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.2 6 6.2 11 1.2' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 8px center;border-radius:8px;padding:8px 28px 8px 4px;font:650 14px/1 inherit;color:var(--ink);cursor:pointer}
 .check{background:#f8fafc;border:1px solid #e6e8ee;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;color:#334155}
+.check input{accent-color:#6e6caf;width:15px;height:15px;margin:0}
 .pill{border:1px solid #e0e4f4;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:650;color:#4338ca;background:#eef2ff;font-variant-numeric:tabular-nums}
 .chart{height:420px}
 #pareto .hoverlayer{display:none!important}
@@ -54,6 +55,12 @@ details.fold .sheet{background:#fff;border:1px solid var(--line);border-radius:1
 .details th,.details td{padding:7px 10px;text-align:left;border-bottom:1px solid #eef0f4;font-size:13px;white-space:nowrap}
 .details th{color:#64748b;font-weight:600}
 .heat-table{overflow:auto}
+.heat-table thead th{position:sticky;top:0;background:#fff;z-index:2}
+.fixed thead th:first-child{z-index:3}
+.switch-label{font-size:12px;font-weight:650;color:#64748b}
+footer{margin-top:22px;color:#64748b;font-size:12.5px;display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+footer a{color:#4338ca;text-decoration:none}
+footer a:hover{text-decoration:underline}
 .heat-table table{font-size:12.5px}
 .heat-table th,.heat-table td{padding:7px 8px;text-align:center;border:0}
 .heat-table thead th{color:#475569;font-weight:600}
@@ -62,13 +69,14 @@ details.fold .sheet{background:#fff;border:1px solid var(--line);border-radius:1
 .fixed thead th:first-child,.fixed tbody th{width:248px;max-width:248px;text-align:left;background:#fff;position:sticky;left:0;z-index:1}
 .heat-table .empty{background:#f1f5f9;color:#64748b}
 .sheet td,.sheet th{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;border-bottom:1px solid #eef0f4;text-align:left;font-size:13px}
-.scale{display:inline-block;width:72px;height:8px;border-radius:99px;margin-right:8px;vertical-align:middle}
+.scale{display:inline-block;width:120px;height:8px;border-radius:99px;margin-right:8px;vertical-align:middle}
 details summary{cursor:pointer;color:#3730a3;font-weight:600}
-@media(max-width:720px){main{padding:16px}h1{font-size:24px}.chart{height:360px}}
+@media(max-width:900px){.section-head{flex-direction:column;align-items:flex-start}.page-head{flex-direction:column;align-items:flex-start}}
+@media(max-width:720px){main{padding:16px}h1{font-size:24px}.chart{height:360px}.legend-row{max-height:96px;overflow:auto}}
 </style>
 <main>
 <header class="page-head">
-<div><p class="eyebrow">KVCompBench</p><h1>KV 缓存无损压缩评测与配置优选</h1></div>
+<div><p class="eyebrow">KVCompBench</p><h1>KV 缓存无损压缩评测与配置优选</h1><p class="sub">覆盖主流无损 codec 与预处理组合在真实模型 KV 缓存数据上的压缩率与编解码吞吐，支持按数据、路径与预处理方法筛选，并标出 Pareto 前沿与更优象限。</p></div><a class="pill" href="https://github.com/hpdss-group/KVCompBench" target="_blank" rel="noopener">GitHub 仓库</a>
 </header>
 <section>
 <div class="section-head">
@@ -85,7 +93,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <section>
 <div class="section-head">
 <div><h2>详细数据</h2><p class="sub">列名是简称。格子宽度固定，放不下的字会隐藏，悬停表头可以看到完整 codec 名。</p></div>
-<div class="tools"><div class="route-switch" id="decoder-switch" role="group" aria-label="解码设备"></div><select id="native-decoder" hidden><option value="CPU">CPU</option><option value="GPU">GPU</option></select><div class="route-switch" id="metric-switch" role="group" aria-label="指标"></div><select id="native-metric" hidden><option value="cr">压缩率</option><option value="enc">编码</option><option value="dec">解码</option><option value="tp">加权</option></select></div>
+<div class="tools"><span class="switch-label">解码设备</span><div class="route-switch" id="decoder-switch" role="group" aria-label="解码设备"></div><select id="native-decoder" hidden><option value="CPU">CPU</option><option value="GPU">GPU</option></select><span class="switch-label">指标</span><div class="route-switch" id="metric-switch" role="group" aria-label="指标"></div><select id="native-metric" hidden><option value="cr">压缩率</option><option value="enc">编码</option><option value="dec">解码</option><option value="tp">加权</option></select></div>
 </div>
 <div id="native-heat"></div>
 </section>
@@ -105,6 +113,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 </div>
 </details>
 </section>
+<footer><span>KVCompBench · 高性能数据系统与软件课题组（HPDSS）</span><span>页面由评测流水线自动生成 · <a href="https://github.com/hpdss-group/KVCompBench" target="_blank" rel="noopener">github.com/hpdss-group/KVCompBench</a></span></footer>
 </main>
 <script src="plotly.min.js"></script><script>
 const report=__REPORT_DATA__;
@@ -186,7 +195,7 @@ function tableHeat(id,rows,columns,lookup,metric,gain,corner){
  const positive=values.filter(v=>v>0),lo=positive.length?Math.min(...positive):1,hi=values.length?Math.max(...values):1,bound=Math.max(1,...finite.map(v=>Math.abs(v)));
  const legend=document.createElement('p');legend.className='hint';
  const bar=document.createElement('span');bar.className='scale';bar.style.background=ramp(gain?GAIN:SEQ);
- legend.append(bar,document.createTextNode('低值到高值'+(finite.length?'，'+(gain?loAll.toFixed(1)+'% – '+hiAll.toFixed(1)+'%':loAll.toFixed(3)+' – '+hiAll.toFixed(3)+(metric==='cr'?' ×':' GB/s')):'')));
+ const midAll=(loAll+hiAll)/2;legend.append(bar,document.createTextNode('低值到高值'+(finite.length?'，'+(gain?loAll.toFixed(1)+'% – '+midAll.toFixed(1)+'% – '+hiAll.toFixed(1)+'%':loAll.toFixed(3)+' – '+midAll.toFixed(3)+' – '+hiAll.toFixed(3)+(metric==='cr'?' ×':' GB/s')):'')));
  node.appendChild(legend);
  const table=document.createElement('table');node.appendChild(table);
  const header=table.createTHead().insertRow();
@@ -291,15 +300,16 @@ function draw(){
  const visible=shown.filter(p=>!hidden.has(p.codec)&&p.tp>0);
  el('pareto-count').textContent=visible.length+' / '+all.length;
  mountLegend(el('pareto-legend'),codecs.map(codec=>({id:codec,label:codecLabel(codec,codecs),color:colorFor(codec),title:codec})),hidden,(id,mode)=>{applyLegend(id,mode,hidden,codecs);draw();},true);
+ if(hidden.size){const resetBtn=document.createElement('button');resetBtn.type='button';resetBtn.className='key';resetBtn.innerHTML='<span style="font-weight:650;color:#4338ca">显示全部</span>';resetBtn.onclick=()=>{hidden.clear();draw();};el('pareto-legend').append(resetBtn);}
  if(!visible.length){emptyChart('pareto','当前筛选没有可显示的点');hideTip();return;}
  const active=codecs.filter(c=>visible.some(p=>p.codec===c));
  const traces=active.map(codec=>{const points=visible.filter(p=>p.codec===codec);return {type:'scatter',mode:'markers',name:codec,x:points.map(p=>p.tp),y:points.map(p=>p.cr),customdata:points.map(p=>({...p,label:codecLabel(p.codec,codecs)})),marker:{size:16,color:colorFor(codec),line:{width:1.5,color:'#fff'}}};});
  const front=paretoFront(visible,'tp','cr');
- traces.unshift({type:'scatter',mode:'lines',name:'Pareto 前沿',x:front.map(p=>p.tp),y:front.map(p=>p.cr),line:{color:'#111827',width:1.7,dash:'dot'},hoverinfo:'skip'});
+ traces.unshift({type:'scatter',mode:'lines',name:'Pareto 前沿',x:front.map(p=>p.tp),y:front.map(p=>p.cr),line:{color:'rgba(17,24,39,.5)',width:1.2,dash:'dot'},hoverinfo:'skip'});
  const tps=visible.map(p=>p.tp),crs=visible.map(p=>p.cr);
- const xMin=Math.min(...tps)/1.45,xMax=Math.max(...tps)*1.55,yMin=Math.min(...crs),yMax=Math.max(...crs);
+ const xMin=Math.min(...tps)/1.3,xMax=Math.max(...tps)*1.35,yMin=Math.min(...crs),yMax=Math.max(...crs);
  const yPad=Math.max(.02,(yMax-yMin)*.14),splitX=geomean(tps),splitY=median(crs);
- const layout={...baseLayout(),xaxis:logAxis('加权吞吐 GB/s',xMin,xMax),yaxis:{range:[yMin-yPad*.35,yMax+yPad],fixedrange:true,title:{text:'压缩率',standoff:12,font:{family:font,size:16,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{family:font,size:15,color:'#475569'}},shapes:[{type:'rect',xref:'x',yref:'y',x0:splitX,x1:xMax,y0:splitY,y1:yMax+yPad,fillcolor:'rgba(215,240,220,.75)',line:{color:'rgba(0,0,0,0)',width:0},layer:'below'}],annotations:spacedFront(front,'tp').map(p=>({x:p.tp,y:p.cr,text:codecLabel(p.codec,codecs)+(front.filter(q=>q.codec===p.codec).length>1&&p.config!=='native'?' · '+p.config:''),showarrow:false,xanchor:'left',xshift:8,yshift:8,font:{family:font,size:14,color:'#1f2937'}})),margin:{l:88,r:28,t:16,b:72}};
+ const layout={...baseLayout(),xaxis:logAxis('加权吞吐 GB/s（对数坐标）',xMin,xMax),yaxis:{range:[yMin-yPad*.35,yMax+yPad],fixedrange:true,title:{text:'压缩率',standoff:12,font:{family:font,size:16,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{family:font,size:15,color:'#475569'}},shapes:[{type:'rect',xref:'x',yref:'y',x0:splitX,x1:xMax,y0:splitY,y1:yMax+yPad,fillcolor:'rgba(215,240,220,.75)',line:{color:'rgba(0,0,0,0)',width:0},layer:'below'}],annotations:spacedFront(front,'tp').map(p=>({x:p.tp,y:p.cr,text:codecLabel(p.codec,codecs)+(front.filter(q=>q.codec===p.codec).length>1&&p.config!=='native'?' · '+p.config:''),showarrow:false,xanchor:'left',xshift:8,yshift:8,bgcolor:'rgba(255,255,255,.8)',bordercolor:'rgba(15,23,42,.08)',borderwidth:1,borderpad:3,font:{family:font,size:14,color:'#1f2937'}})),margin:{l:88,r:28,t:16,b:72}};
  Plotly.react('pareto',traces,layout,plotConfig);
 }
 function fmtRate(value){return (value>=100?value.toFixed(0):value>=10?value.toFixed(1):value.toFixed(3))+' GB/s';}
