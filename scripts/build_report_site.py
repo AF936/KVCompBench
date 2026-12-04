@@ -1,4 +1,4 @@
-"""Generate the current report templates from output data and build a two-page site."""
+"""Build the two current benchmark report pages from output data."""
 import argparse
 import hashlib
 import json
@@ -42,7 +42,7 @@ def build(output):
         for name in ('index.html', 'heatmap.html'):
             record.setdefault('sha256', {})[name] = hashlib.sha256((reports / name).read_bytes()).hexdigest()
         manifest.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
-    print('Built two pages from output data using current templates:', output)
+    print('Built two current reports from output data:', output)
 
 
 if __name__ == '__main__':

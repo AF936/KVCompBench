@@ -1,55 +1,42 @@
 # KVCompBench
 
-**面向大模型 KV Cache 的无损压缩评测与配置优选基准**
+**Lossless compression benchmarking and configuration selection for LLM KV caches**
 
 <!-- report-site-link:start -->
-**可视化benchmark报告：** [打开在线报告](https://hpdss-group.github.io/KVCompBench/)
+**Interactive benchmark report:** [Open online report](https://af936.github.io/KVCompBench/)
 <!-- report-site-link:end -->
 
-📝 **研究报告：** [Lossless Compression of FP8 KV Caches: What Actually Helps?](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
+KVCompBench evaluates lossless codecs on model KV caches using consistent data layouts, frame boundaries, correctness checks, and timing rules.
 
-KVCompBench 在统一的数据布局、帧边界、正确性要求和性能口径下，系统评测无损压缩算法在真实模型 KV Cache 上的表现：
+- **Data:** Qwen and DeepSeek KV caches, including BF16 and scaled FP8 E4M3FN/E5M2, with K/V and shared-latent layouts.
+- **Codecs:** CPU and GPU codecs, including Zstd, LZ4, Snappy, ZipNN, nvCOMP, and LC, combined with 17 reversible preprocessing configurations.
+- **Metrics:** compression ratio and encode/decode throughput, with byte-exact verification of every measured page.
+- **AutoSelection:** adaptive preprocessing search with Pareto-frontier and knee-point analysis.
 
-- **数据**：Qwen、DeepSeek 等开源模型的 KV Cache，覆盖 BF16 与 scaled FP8（E4M3FN/E5M2）、K/V 与共享 latent 布局；
-- **算法**：20 余种无损 codec（Zstd、LZ4、Snappy、ZipNN、nvCOMP 系列、LC 系列等）与 17 种可逆预处理方法的组合；
-- **指标**：压缩率与编码/解码吞吐（CPU、GPU 路径分别计量），全部结果逐页逐字节校验解码正确性；
-- **配置优选**：自适应预处理搜索（AutoSelection），给出 Pareto 前沿与膝点配置。
+## Quick start
 
-已发布结果：[原始基准](benchmark/output/heatmap.html) · [BF16 AutoSelection 报告](benchmark/output/auto/bf16/report/index.html) · [历次结果快照](history/)（含 RTX 5090 上的 360 项原始测量与 5,703 个 AutoSelection 单元）。
-
-快速开始：
+Use the root-level `kvbench.py` entry point with 64-bit Python 3.10 or later. On Linux, use `python3`; on Windows, use `python` or `py -3`.
 
 ```bash
 python3 kvbench.py --help
 python3 kvbench.py codecs
 python3 kvbench.py setup
-python3 kvbench.py run --output benchmark/output/core_full
-```
-
-下文是完整的安装、配置、测量与维护文档。
-
-## 统一入口
-
-根目录只使用 `kvbench.py`，要求 64 位 Python 3.10+。Linux 使用 `python3`，Windows 可使用 `python` 或 `py -3`。
-
-```bash
-python3 kvbench.py --help
-python3 kvbench.py codecs
-python3 kvbench.py setup
-python3 kvbench.py run --validate-only --output benchmark/output/core_validation
-python3 kvbench.py run --output benchmark/output/core_full
+python3 kvbench.py run --cpu-only --codecs identity,gzip,zlib,bz2,lzma --validate-only --output benchmark/output/core_validation
+python3 kvbench.py run --cpu-only --codecs identity,gzip,zlib,bz2,lzma --output benchmark/output/core_full
 python3 kvbench.py cli list
 ```
 
-基础安装创建项目内 CPU 虚拟环境，仅安装 CPU PyTorch 和核心依赖，不安装可选编解码器。安装会写入 `benchmark/settings.txt`；已有环境可通过该配置的 `environment.python` 指定解释器绝对路径。
+Place compatible input tensors in `benchmark/input/` and edit the dataset sections of `benchmark/settings.txt` before validation. The CPU commands above explicitly restrict codec selection and execution paths. Adjust scheduler worker counts to the available resources.
 
-## 默认与可选 codec
+The basic setup creates a project-local CPU environment with CPU PyTorch and core dependencies. Optional codecs are installed separately. Setup records the environment in `benchmark/settings.txt`; an existing interpreter can be selected through `environment.python`.
 
-默认仅运行五个经典 CPU 基线：identity、gzip、zlib、bz2、lzma。zlib 和 lzma 包另有参数变体；留空 `codecs` 并设置 `codec_set = core` 时选择核心组的全部九个名称。
+## Core and optional codecs
 
-LZ4、Zstd、Snappy、FSE/Huff0、OpenZL、ZipNN、SplitZip、nvCOMP、StreamVByte、delta-zstd 及其他扩展继续保存在 `benchmark/compressors/`，默认不选中。插件由自己的 `package.json` 声明 `core` 或 `optional`；没有分类声明的插件视为 optional。支持数据类型也参与筛选，选择 all 不代表所有插件都支持 BF16。
+`setup` without `--codecs` installs identity, gzip, zlib, bz2, and lzma in the CPU profile. Installation selection and measurement selection are separate: setup preserves existing benchmark settings, and a run uses the settings file unless overridden. Additional zlib and lzma parameter variants bring the core group to nine codec names. To select the entire core group, leave `codecs` empty and set `codec_set = core`.
 
-`benchmark/settings.example.txt` 为基础配置示例。默认运行读取被 Git 忽略的 `benchmark/settings.txt`，使用精确的 `codecs` 名单和 `execution_device = cpu`。首次运行会从示例创建配置。可选扩展配置不预置；需要时复制示例为 `benchmark/settings.optional.local.txt` 并按需编辑。
+Optional plugins are registered under `benchmark/compressors/`. Each plugin declares its category and supported data types in `package.json`; an unclassified plugin is optional. Selecting all codecs does not imply that every codec supports every stored format.
+
+Runs read the Git-ignored `benchmark/settings.txt`. Setup creates it from [settings.example.txt](benchmark/settings.example.txt) when absent. The shipped example is a full experiment configuration: all compatible codecs, declared CPU/GPU routes, automatic GPU selection, and concurrent scheduling with 20 CPU workers. A basic CPU installation does not install all dependencies requested by that example. For CPU-only experiments, use the explicit quick-start flags or configure the following core selection:
 
 ```ini
 [benchmark]
@@ -58,68 +45,64 @@ codec_set = core
 execution_device = cpu
 ```
 
-非空 `codecs` 优先于 `codec_set`，可直接包含 `lz4`、`zstd:3` 等 optional 名称，无需修改插件分类。用 `python3 kvbench.py codecs` 查询精确名称。重复、空名称或当前数据类型/设备不支持的名称会报错。命令行 `--codecs` 覆盖配置名单；依赖仍需安装，显式选择的算法不会因 `skip_unavailable_codecs` 而静默消失。
+An explicit `codecs` list overrides `codec_set` and can include optional names such as `lz4` or `zstd:3`. Use `python3 kvbench.py codecs` to list exact names. The command-line `--codecs` option overrides the settings file. Explicitly requested codecs require their dependencies and are not silently omitted by `skip_unavailable_codecs`.
 
-将 `execution_device` 改为 `declared` 可使用插件声明的 CPU/GPU 路径：基础名单中的 gzip、zlib 同时测量兼容 CPU 与 GPU 解码并共享编码；identity、bz2、lzma 保留 CPU 解码。不同帧格式仍为不同配置。GPU 解码需要相应 CUDA PyTorch、nvCOMP 依赖和已分配的 GPU；纯 CPU 安装不包含 GPU 依赖。
+Set `execution_device = declared` to use the CPU/GPU paths declared by each plugin. Compatible gzip and zlib CPU/GPU decoding paths share encoding; identity, bz2, and lzma retain CPU decoding. Different frame formats remain separate configurations. GPU decoding requires compatible CUDA PyTorch, codec dependencies, and an allocated GPU.
 
-完整扩展安装目前面向 Linux x86-64/CUDA 13，按需执行：
+The full optional installation targets Linux x86-64 with CUDA 13:
 
 ```bash
 python3 kvbench.py setup --optional
 python3 kvbench.py run --settings benchmark/settings.optional.local.txt --output benchmark/output/optional_full
 ```
 
-扩展运行前，填写所需 `codecs` 名单；如需整个扩展组，留空 `codecs` 并设置 `codec_set = all`。按需使用 `execution_device = declared`，并安装相应依赖。GPU 使用必须先获得分配，设置 `CUDA_VISIBLE_DEVICES` 为已分配的 UUID。缺失依赖默认报错；分组选择时仅显式启用 `skip_unavailable_codecs` 才跳过并记录原因。
+Create the optional settings file from the example and select the required codecs. For the complete group, leave `codecs` empty and set `codec_set = all`. Set `CUDA_VISIBLE_DEVICES` to allocated GPU UUIDs. Missing dependencies are errors unless group selection explicitly enables `skip_unavailable_codecs`, which records the omission reason.
 
-## 数据与页面
+## Input data and pages
 
-数据位于 `benchmark/input/`，配置中的 dataset 节明确张量轴。KV 模式按 layer/batch 与 token 范围切片，保留完整 K/V、head 和特征维；末页使用真实长度。Qwen 的 256-token 页为 1 MiB，DeepSeek 共享 latent 的 128-token 页为 128 KiB。具体大小取决于实际张量形状。flat 模式保留通用字节块基线。
+Inputs live in `benchmark/input/`. Dataset sections declare tensor axes. KV mode slices layer/batch and token ranges while preserving complete K/V, head, and feature dimensions; tail pages use their actual lengths. Page sizes depend on tensor shape: a 256-token Qwen BF16 page can be 1 MiB, while a 128-token DeepSeek shared-latent page can be 128 KiB. Flat mode provides a generic byte-block baseline.
 
-由量化数据转换得到的 BF16 应保留来源元数据，不能称为原始量化前 BF16。
+BF16 tensors reconstructed from quantized data must retain provenance and must not be described as original, pre-quantization BF16 captures.
 
-## 测量与续跑
+## Measurement and resume
 
-初始化、校准、预热、传输和校验排除在 codec 吞吐之外；页面吞吐单独计入准备、封装和传输。CPU 使用调用边界计时，GPU 使用执行流上的 CUDA Event。SplitZip 使用首个页面校准后冻结的码本，并合并批次解码；小页面结果不能直接与大块 GPU 驻留输入结果比较。
+Codec throughput excludes initialization, calibration, warmup, transfers, and verification. Page throughput separately accounts for preparation, framing, and transfers. CPU timing uses API call boundaries; GPU timing uses CUDA events on the execution stream. SplitZip freezes a codebook after first-page calibration and decodes batches together. Small-page measurements should not be directly compared with large GPU-resident block measurements.
 
-同一编码配置的测量和帧由兼容 CPU/GPU 解码路径共享；不同帧格式是不同配置。复用相同输出目录可续跑，依据仅为指纹匹配且验证通过的 `progress.jsonl` 记录，CSV 不用于判断续跑。数据、依赖、源码或硬件改变可能导致指纹变化。
+Compatible CPU/GPU decoding paths share measurements and frames from the same encoding configuration. Different frame formats are separate configurations. Raw benchmark resume uses verified, fingerprint-matching `progress.jsonl` records rather than CSV rows. Changes to inputs, dependencies, source code, or hardware can invalidate fingerprints. AutoSelection has its own per-cell and per-round measurement rules.
 
-## 输出与维护
+## Output and maintenance
 
-输出目录包含 `result.csv`、`progress.jsonl`、任务元数据及完成后生成的 `heatmap.html`、`heatmap.png`。HTML 内嵌数据、CSS 和 JavaScript，可离线打开。模板源文件位于 `benchmark/templates/`。
+Raw result directories contain `result.csv`, `progress.jsonl`, and job metadata. Reports are HTML-only; PNG generation is retired. The HTML embeds its data, CSS, and JavaScript and can be opened offline. Templates live in `benchmark/templates/`.
 
 ```bash
-python3 benchmark/html_report.py benchmark/output/core_full
+python3 benchmark/html_report.py benchmark/output/raw/full --out benchmark/output
 ```
 
-输入数据、虚拟环境和本机配置不随仓库发布；当前结果与报告保存在 `benchmark/output/`，历次已发布结果保存在 `history/`。根目录的安装与运行统一使用 `kvbench.py`，不再提供独立平台包装脚本。
+Current report pages are `benchmark/output/index.html` and `benchmark/output/heatmap.html`. Inputs, virtual environments, and machine-local settings are not published.
 
-新增 codec 在自己的目录声明 API、设备、帧格式、批量能力和依赖；兼容 CPU 解码声明使用 `decode_backends.json`，共享帧提供者使用 `frame_provider.json`。公共 runner 负责选择、调度、计时和正确性校验。
+New codecs declare their API, devices, frame format, batching capabilities, and dependencies in their plugin directory. Compatible CPU decoding uses `decode_backends.json`; shared frame providers use `frame_provider.json`. The common runner handles selection, scheduling, timing, and verification.
 
+## BF16 and scaled FP8 inputs
 
-## BF16 与 scaled FP8 输入
+Settings can include two BF16 datasets and four FP8 E4M3FN/E5M2 datasets. Each dataset supports `dtype = auto` or an explicit `bf16`, `fp8_e4m3fn`, or `fp8_e5m2` declaration that must match the stored tensor.
 
-`settings.txt` 可同时列出两份 BF16 和四份 E4M3FN/E5M2 数据。每个 dataset 节支持 `dtype = auto` 或明确的 `bf16`、`fp8_e4m3fn`、`fp8_e5m2`，声明值必须与存储张量一致。
+Scaled FP8 inputs contain a `data` tensor and FP32 `scale`. Top-level `scale` and DeepSeek's `quantization.scale` are supported, with per-vector scaling along the last dimension. KV pages slice data and scales together. Page payloads contain data bytes followed by scale bytes; offsets, sizes, shapes, and quantization provenance are recorded in job manifests and resume logs.
 
-FP8 输入采用 `data` 张量和 FP32 `scale`。支持顶层 `scale` 及 DeepSeek 的 `quantization.scale`，当前要求最后一维逐向量缩放。KV 页按原有 layer/batch/token 范围同步切片 data 与 scale。页面负载依次存放 data 字节和 scale 字节，区段偏移、字节数、形状和量化来源保存在任务清单及续跑日志中。
+A 128-token DeepSeek FP8 page can contain 64 KiB of data plus 512 B of scales; a 256-token Qwen FP8 page can contain 512 KiB of data plus 16 KiB of scales. Tail pages retain their actual token counts. Flat mode chunks the complete data byte stream followed by the scale byte stream.
 
-DeepSeek 的 128-token FP8 页为 64 KiB data 加 512 B scale，共 64.5 KiB。Qwen 的 256-token FP8 页为 512 KiB data 加 8 KiB scale，共 520 KiB。尾页使用真实 token 数。flat 基线按完整 data 字节流随后接 scale 字节流进行分块。
+Compression ratios and throughput denominators include both data and scales, and byte-exact verification covers both. Quantization error metadata is recorded separately. The four current FP8 inputs are requantized from BF16 and marked `requantized_bf16`; earlier source conversions remain in their provenance chain.
 
-压缩率与吞吐分母包含 data 和 scale。逐字节校验覆盖两部分，量化误差元数据单独记录。当前四份 FP8 文件由 BF16 再量化得到，结果标记 `requantized_bf16`。DeepSeek 的原始 NoPE/RoPE 转换说明作为来源链保留。
+Each plugin's `benchmark_dtypes` declares supported page formats. SplitZip provides separate BF16 and FP8 GPU implementations. Unsupported combinations are filtered and recorded. Reports expose `storage_dtype`, `page_format`, `data_bytes`, `scale_bytes`, and `quantization_origin`; format and scale metadata participate in resume fingerprints. Use `--validate-only` for a short correctness check before a complete run.
 
-包级 `package.json` 中的 `benchmark_dtypes` 声明完整页面负载支持的精度。字节流 Codec 可声明 BF16 和两种 FP8。SplitZip 提供独立的 BF16 与 FP8 GPU 实现，FP8 编码支持 2/3 位 E4M3 与 2/3/4 位 E5M2。兼容性按各插件的数据类型声明筛选，并在报告中记录不支持的组合。FP8 页协议同时覆盖 data 和 scale。
+## Installation management and layered caching
 
-报告支持存储精度筛选，并展示 `storage_dtype`、`page_format`、`data_bytes`、`scale_bytes`、`quantization_origin`。格式和缩放信息参与续跑指纹。默认结果目录为 `benchmark/output/kv_pages_v4_fp8`。使用 `--validate-only` 可先检查每份输入的首个、第二个和首层尾页。
+Install selected codecs with `python3 kvbench.py setup --codecs ...`. Plugin `install.json` manifests pin third-party versions. Use `codecs --status` to inspect installation status and `doctor` to check basic lossless correctness. Existing installations can be selected and validated through `setup --python` or `setup --external`. GPU checks require `doctor --gpu`.
 
+When `environment.wsl_distribution` is configured, the Windows entry point uses that WSL environment. Updating project code does not automatically reinstall an existing CUDA environment.
 
-## 安装管理与分层缓存
+Data, encoding, and decoding use layered fingerprints. Report-only or ordinary log changes do not trigger remeasurement; compatible encoding records and frames can be reused after decoder changes. The runner defaults to retaining frames when the key is absent, but the shipped experiment example sets `retain_frames = false` to reduce storage. Legacy fingerprints are not automatically migrated.
 
-通过 `python kvbench.py setup --codecs ...` 按插件 `install.json` 安装固定版本，使用 `codecs --status` 查看安装状态，使用 `doctor` 检查基本无损正确性。已有安装可通过 `setup --python` 或 `setup --external` 显式选择并验证。GPU 检查需显式传入 `doctor --gpu`。
-
-配置了 `environment.wsl_distribution` 时，Windows 入口自动调用配置的 WSL 环境；安装后保留 WSL 路由配置。现有 CUDA13 环境不会因代码更新而自动重新安装。
-
-数据、编码和解码采用分层任务指纹。仅修改报告或普通日志不触发重测；修改解码时可复用编码记录和压缩帧。默认 `retain_frames = true`，需要节省空间时可在 `[benchmark]` 中设为 `false`。旧任务指纹不会自动迁移。
-
-详见 [INSTALLATION.md](benchmark/compression_framework/INSTALLATION.md) 和 [MEASUREMENT_CACHE.md](benchmark/compression_framework/MEASUREMENT_CACHE.md)。
+See [installation management](benchmark/compression_framework/INSTALLATION.md) and [measurement caching](benchmark/compression_framework/MEASUREMENT_CACHE.md).
 
 
 ## GPU batch configuration
@@ -145,7 +128,8 @@ divided by an eightfold working-memory allowance. It finds a sampled capacity
 limit, not the throughput optimum. Calibration, transfers and correctness checks
 are excluded from codec timing. Actual selected sizes participate in layered
 fingerprints and are recorded in logs, CSV and offline HTML. Heatmap cells show
-regular and final-call sizes; units appear in codec headers.
+regular and final-call sizes. Reports display throughput in decimal GB/s; CSV
+fields ending in `_mib_s` retain MiB/s units.
 
 A complete portable GPU configuration is available in
 [settings.example.txt](benchmark/settings.example.txt). Install the selected
@@ -153,16 +137,6 @@ codecs through `setup`, then copy its dataset and batch sections into the manage
 `settings.txt`; retain the environment selected by setup. Large SplitZip frames
 validate each buffer against the expected output dimensions instead of the legacy
 64 MiB segment cap.
-
-## Verified RTX 5090 batch experiments
-
-[Eight full batch experiments](history/2026-11-27-5090-batch-sweep/README.md)
-contain 1,888 byte-verified results covering six BF16/FP8 datasets. Published CSV,
-HTML, plots, portable configurations and checksums exclude input tensors, virtual
-environments, compressed-frame caches and checkpoint journals. Historical numeric
-experiments retain their measured frame limits; their directory names are requests,
-not guaranteed actual batch sizes. Codec throughput and page throughput must be
-interpreted separately.
 
 ## Automatic byte-aligned KV pages
 
@@ -184,8 +158,8 @@ setting remains a fallback when a format-specific setting is absent.
 
 For the supplied DeepSeek/Qwen data, BF16 token payloads are 1,024/4,096 bytes,
 so multiplier 32 selects 128 KiB pages (128/32 tokens). FP8 token payloads,
-including scales, are 516/2,080 bytes, so multiplier 1 selects 268,320-byte pages
-(520/129 tokens). These values depend on the selected tensors: selecting only
+including scales, are 516/2,112 bytes, so multiplier 1 selects 90,816-byte pages
+(176/43 tokens), matching the current FP8 raw benchmark. These values depend on the selected tensors: selecting only
 one dataset can change its group's least common multiple. Alignment is a
 comparability rule, not an automatic throughput optimization.
 
@@ -196,52 +170,53 @@ Changing settings does not change an already-running process's saved experiment.
 
 ### Primary KV captures and source summaries
 
-The [RTX 5090 primary-KV results](history/2026-11-29-5090-primary-kv/full/README.md) contain 236 fully verified measurements with separate BF16, E4M3FN and E5M2 datasets. Input hashes, quantization metrics and a portable max-batch configuration accompany the CSV and interactive report. Input tensors and managed third-party installations remain external to the repository.
-
 Native KV dictionaries can be selected with `native_kv = true` in a dataset section. DeepSeek window, compressed tiers and index become separate component datasets; Qwen shared scales are counted once. Standard extracted tensors support `request_row_offsets` to keep pages within request boundaries. Native layout implementations participate in measurement fingerprints.
 
 Reports expose component and source views, actual batch sizes, byte-weighted throughput and cumulative elapsed time. Source aggregates require complete component coverage; validation-only rows do not qualify. Large single-frame nvCOMP decoding uses the single-array interface with preallocated output; multiple frames continue to use the batch interface. Codec installation manifests, adapters and fixed dependency versions remain managed by the existing setup mechanism.
 
 ## Adaptive preprocessing selection
 
-`python kvbench.py autoselect --baseline benchmark/output/raw/full --gpu GPU-UUID`
-uses the managed codec environment and validates reusable results per cell. It
-keeps model, dtype and execution-path tables separate, samples 17 reversible
-preprocessing configurations, and supplements promising full-slice combinations
-through an adaptive A/B/C search. CPU and GPU tables can run simultaneously, controlled by the unified settings. Existing raw
+`python3 kvbench.py autoselect --baseline benchmark/output/raw/full --gpu GPU-UUID`
+uses the managed codec environment and validates results against the raw input
+hashes, page geometry, codec parameters, batch/thread policies, and timing rules.
+Preprocessing and inverse-preprocessing costs are included in adaptive results. It
+keeps model, dtype and execution-path tables separate. Stage A measures all
+17 reversible preprocessing configurations against all available codecs on small
+slices; stages B and C adaptively validate promising full-slice combinations. CPU and GPU tables can run simultaneously, controlled by the unified settings. Existing raw
 benchmark entry points remain independent.
 
-See [AutoSelection usage and reuse rules](benchmark/autoselection/README.md)
-and the [RTX 5090 raw benchmark and BF16 AutoSelection results](history/2026-12-01-5090-autoselection/full/README.md).
-The publication contains 240 verified raw measurements and 701 verified
-AutoSelection cells, combined offline reports, job contracts and resumable
-checkpoints. SplitZip full-batch warmup buffers are released before timed
-preparation without reducing decode batch size.
+The shipped AutoSelection settings select BF16. FP8 requires explicit dataset selection and a separate `auto_output` such as `benchmark/output/auto/fp8`. Output directory names do not select precision.
+
+`round_mode = new` starts a fresh adaptive round. Compatible small-slice history may be reused for stage A; historical full-slice results are prediction priors, and selected B/C cells are measured in the new round. `round_mode = resume` continues the active round and retains its completed cells and stopping state. Raw benchmark resume and AutoSelection round reuse follow different rules. Input changes require a matching new raw baseline and experiment tables.
+
+See [AutoSelection usage and reuse rules](benchmark/autoselection/README.md).
 
 ## Unified experiment layout
 
-Active settings live in `benchmark/settings.txt`. `[paths]` selects input, raw_output and auto_output; `[autoselection].baseline` explicitly binds the raw experiment. Relative paths resolve from the project root. Run raw benchmarks with `python kvbench.py run` and adaptive experiments with `python kvbench.py autoselect`. `--plan` previews the latter without measurements.
+Active settings live in `benchmark/settings.txt`. `[paths]` selects input, raw_output and auto_output; `[autoselection].baseline` explicitly binds the raw experiment. Relative paths resolve from the project root. Run raw benchmarks with `python3 kvbench.py run` and adaptive experiments with `python3 kvbench.py autoselect`. `--plan` previews the latter without measurements.
 
-Code is split between `benchmark/autoselection` and shared `benchmark/compression_framework`. Current results live in `benchmark/output/raw/full` and `benchmark/output/auto/bf16`. Previously published result collections live in `history/`; retired configuration bundles are not published.
-
-Current published results: [raw benchmark](benchmark/output/heatmap.html), [combined AutoSelection](benchmark/output/index.html), and [snapshot details](benchmark/output/README.md).
+Code is split between `benchmark/autoselection` and shared `benchmark/compression_framework`. Raw results live in `benchmark/output/raw/full`; original AutoSelection measurements remain in `benchmark/output/auto/bf16` and `benchmark/output/auto/fp8`, with their combined report data in `benchmark/output/auto/full`.
 
 
-The published source mirrors the active 3060 benchmark layout, including fixed LC and LC Search plugins. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).
+Fixed LC and LC Search plugins use the shared codec framework. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).
 
 
 ## Report website data source
 
-The website is generated from `benchmark/output/raw/full` and `benchmark/output/auto/full/run` (BF16 fallback when absent), using the current `benchmark/templates/` and `benchmark/autoselection/report_template.html`. The build regenerates `output/index.html` and `output/heatmap.html` before copying them into the two-page website. Retired documentation and duplicate report copies are archived under `history/2026-12-04-retired-docs/`.
+The online report describes the current raw benchmark and combined BF16/FP8 AutoSelection results. Historical research articles use earlier inputs and measurement conventions and are retained under `history/`; they are not included in the current website.
+
+The website is generated from `benchmark/output/raw/full` and `benchmark/output/auto/full/run` (BF16 fallback when absent), using the current `benchmark/templates/` and `benchmark/autoselection/report_template.html`. The build regenerates `output/index.html` and `output/heatmap.html` before copying them into the two-page website.
 
 ```bash
-python scripts/build_report_site.py --output _site
+python3 scripts/build_report_site.py --output _site
 ```
 
-Input result CSVs, tables and SQLite measurements are unchanged. Baseline and preprocessing compatibility are checked before rendering. Personal-repository Pages builds automatically when output results or report templates change; organization publication remains a separate reviewed step.
+Input result CSVs, tables and SQLite measurements are unchanged. Baseline and preprocessing compatibility are checked before rendering. On a repository configured for GitHub Actions Pages publishing, pushing changes to `benchmark/output/` or the watched report sources on `KVCompBench-lossless` triggers the report workflow. A successful build and deployment update that repository's website. Changes kept only on a local machine or server do not publish. `main` contains the project overview; it is not the report-data branch.
 
 
-A combined display snapshot can be created with `python scripts/merge_autoselection.py`. It copies completed BF16 and FP8 tables into `benchmark/output/auto/full/run`, retaining both source directories. Generate its report with `python benchmark/autoselection/report.py --baseline benchmark/output/raw/full --run-dir benchmark/output/auto/full/run --out benchmark/output`. Website builds prefer this combined snapshot when present, otherwise they use BF16. Benchmark output is HTML-only; archived PNG rendering code and images live under `history/2026-12-04-retired-heatmap-png/`.
+Create the combined display dataset with `python3 scripts/merge_autoselection.py`. It copies completed BF16 and FP8 tables into `benchmark/output/auto/full/run`, retaining both source directories. Generate its report with `python3 benchmark/autoselection/report.py --baseline benchmark/output/raw/full --run-dir benchmark/output/auto/full/run --out benchmark/output`. Website builds prefer this combined snapshot when present, otherwise they use BF16. Benchmark output is HTML-only.
+
+The combined directory is an independent copy, not a live view or a measurement-resume directory. Updating `auto/bf16` or `auto/fp8` alone does not refresh an existing `auto/full`. Prepare a refreshed combined copy before publishing updated results. The merge helper requires completed source rounds, verifies checksums and SQLite integrity, and refuses an existing destination; use `--output` with a new destination when preparing a replacement. The website build requires an empty site-output directory, and rendering rejects incompatible baseline or preprocessing identities.
 
 ## License
 

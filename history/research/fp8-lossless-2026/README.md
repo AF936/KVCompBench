@@ -1,0 +1,7 @@
+# Historical FP8 compression research report
+
+Study date: 2026-11-09. Archived from the report website on 2026-12-04.
+
+The article, figures, stylesheet, and engagement script are retained for historical reference. Its payload-only ratios, 256-token page experiments, throughput measurements, and preprocessing results do not describe the current scaled-FP8 raw benchmark or AutoSelection experiment. Current measurements include data and scales and use their recorded page geometry and timing contracts.
+
+This directory is excluded from the current report website. The study has not been revalidated against the latest results.
