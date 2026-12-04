@@ -6,7 +6,12 @@
 
 The original 9 November study used payload-only FP8, 256-token windows and a 40-byte indexing convention. The current benchmark includes quantized data and FP32 scales, recorded page geometry, and separate CPU-CPU, CPU-GPU and GPU-GPU routes. This revision replaces the old evidence with existing server results; no benchmarks were rerun.
 
-FP8 records identify their origin as `requantized_bf16` and their format as `data+fp32-scale-v1`. Compression is lossless with respect to the stored quantized representation, including scales. BF16-to-FP8 quantization itself is not lossless; its error metrics remain separate.
+FP8 records use the following identifiers:
+
+- **Quantization origin:** `requantized_bf16`
+- **Storage format:** `data+fp32-scale-v1`
+
+Compression is lossless with respect to the stored quantized representation, including scales. BF16-to-FP8 quantization itself is not lossless; its error metrics remain separate.
 
 ## Page geometry and measurement contract
 
