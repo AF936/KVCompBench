@@ -34,7 +34,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--run-dir", type=Path, default=Path("run"))
-    parser.add_argument("--out", type=Path, default=Path("report"))
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "output")
     parser.add_argument("--encode-weight", type=float, default=.5)
     args = parser.parse_args()
     if not 0 <= args.encode_weight <= 1:

@@ -38,5 +38,5 @@ def run(args,root,interpreter,environment,config_path):
         env=environment(settings);env[PARENT_LOCK]=json.dumps(dict(pid=os.getpid(),path=str((directory/".autoselection.lock").resolve())))
         result=subprocess.run([str(python),"-B",str(code/"run_autoselect.py"),str(snapshot)],cwd=root,env=env,check=False)
         if result.returncode:raise RuntimeError("AutoSelection workers failed: "+str(result.returncode))
-        subprocess.run([str(python),"-B",str(code/"report.py"),"--baseline",str(baseline),"--run-dir",str(output),"--out",str(directory/"report"),"--encode-weight",values["encode_weight"]],cwd=root,env=env,check=True)
+        subprocess.run([str(python),"-B",str(code/"report.py"),"--baseline",str(baseline),"--run-dir",str(output),"--out",str(root/"benchmark/output"),"--encode-weight",values["encode_weight"]],cwd=root,env=env,check=True)
     return 0

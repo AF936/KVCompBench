@@ -1,0 +1,27 @@
+{
+  "pid": 290130,
+  "started": 1796368947.5934389,
+  "datasets": [
+    "common_deepseek_fp8_e4m3fn",
+    "common_deepseek_fp8_e5m2",
+    "common_qwen_fp8_e4m3fn",
+    "common_qwen_fp8_e5m2"
+  ],
+  "log": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8/run-aligned-20261204-152227.log",
+  "command": [
+    "timeout",
+    "--kill-after=60s",
+    "259200s",
+    ".venvs/linux-x86_64-paper-cuda13/bin/python",
+    "-B",
+    "-u",
+    "kvbench.py",
+    "autoselect",
+    "--datasets",
+    "common_deepseek_fp8_e4m3fn,common_deepseek_fp8_e5m2,common_qwen_fp8_e4m3fn,common_qwen_fp8_e5m2",
+    "--output",
+    "benchmark/output/auto/fp8/run"
+  ],
+  "output": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+  "page_geometry": "verified raw result rows"
+}

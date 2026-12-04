@@ -239,8 +239,6 @@ def main():
             return
         raise ValueError('No completed eligible configurations')
     (out/'unavailable_codecs.json').write_text(json.dumps(omitted,indent=2))
-    from benchmark_engine import write_png
-    write_png(out/'heatmap.png',rows,tuple(dict.fromkeys(r['codec'] for r in rows)))
     from html_report import write_report
     write_report(out,None if args.validate_only or args.scheduler_worker else root/'benchmark/output/latest.html')
     print('COMPLETE',len(rows),out,flush=True)

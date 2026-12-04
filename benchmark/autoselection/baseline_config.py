@@ -43,6 +43,13 @@ def load_manifest(baseline, input_dir, dataset=None):
                 raise ValueError("AutoSelection currently supports one CPU encode thread")
         layout = dict(settings["dataset:" + filename])
         layout["block_bytes"] = int(block_bytes)
+        # Raw settings precede LCM alignment; the verified rows record its result.
+        for key in ("page_tokens", "block_bytes"):
+            actual = {int(row[key]) for row in selected if row.get(key)}
+            if len(actual) > 1:
+                raise ValueError(f"Inconsistent raw page geometry for {filename}: {key}")
+            if actual:
+                layout[key] = actual.pop()
         digest = hashlib.sha256()
         with (input_dir / filename).open("rb") as handle:
             for chunk in iter(lambda: handle.read(8 * 2**20), b""):

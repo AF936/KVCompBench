@@ -1,0 +1,207 @@
+{
+  "kind": "display-snapshot",
+  "sources": [
+    "/data/lxy/benchmark_5090/benchmark/output/auto/bf16",
+    "/data/lxy/benchmark_5090/benchmark/output/auto/fp8"
+  ],
+  "tables": [
+    {
+      "table": "CPU-CPU/common_deepseek_bf16",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/bf16",
+      "records": 431
+    },
+    {
+      "table": "CPU-CPU/common_qwen_bf16",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/bf16",
+      "records": 431
+    },
+    {
+      "table": "CPU-GPU/common_deepseek_bf16",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/bf16",
+      "records": 247
+    },
+    {
+      "table": "CPU-GPU/common_qwen_bf16",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/bf16",
+      "records": 268
+    },
+    {
+      "table": "GPU-GPU/common_deepseek_bf16",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/bf16",
+      "records": 274
+    },
+    {
+      "table": "GPU-GPU/common_qwen_bf16",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/bf16",
+      "records": 279
+    },
+    {
+      "table": "CPU-CPU/common_deepseek_fp8_e4m3fn",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 441
+    },
+    {
+      "table": "CPU-CPU/common_deepseek_fp8_e5m2",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 429
+    },
+    {
+      "table": "CPU-CPU/common_qwen_fp8_e4m3fn",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 422
+    },
+    {
+      "table": "CPU-CPU/common_qwen_fp8_e5m2",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 419
+    },
+    {
+      "table": "CPU-GPU/common_deepseek_fp8_e4m3fn",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 255
+    },
+    {
+      "table": "CPU-GPU/common_deepseek_fp8_e5m2",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 249
+    },
+    {
+      "table": "CPU-GPU/common_qwen_fp8_e4m3fn",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 248
+    },
+    {
+      "table": "CPU-GPU/common_qwen_fp8_e5m2",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 250
+    },
+    {
+      "table": "GPU-GPU/common_deepseek_fp8_e4m3fn",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 267
+    },
+    {
+      "table": "GPU-GPU/common_deepseek_fp8_e5m2",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 267
+    },
+    {
+      "table": "GPU-GPU/common_qwen_fp8_e4m3fn",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 264
+    },
+    {
+      "table": "GPU-GPU/common_qwen_fp8_e5m2",
+      "source": "/data/lxy/benchmark_5090/benchmark/output/auto/fp8",
+      "records": 262
+    }
+  ],
+  "sha256": {
+    "run/CPU-CPU/common_deepseek_bf16/experiment.json": "0137e1cebea4439b0d373f4df865085c0e0d4a9b33110efe2277e6435152631e",
+    "run/CPU-CPU/common_deepseek_bf16/parameters.json": "82d3fea0a2dd2eacf121c5fdaf1df338505fb3d7cdd8d87b3e75d33a19abc5d2",
+    "run/CPU-CPU/common_deepseek_bf16/plan.json": "5c5199abd39ece3255149cd5930a176499c50d8fa7c467a3187dcde4d83160db",
+    "run/CPU-CPU/common_deepseek_bf16/progress.sqlite": "1ea5be70e0d7ebb438d4fd24b71dfb4503a19406e2097dca47c028d30c16ed92",
+    "run/CPU-CPU/common_deepseek_bf16/reuse-audit.json": "1aa15d84648548402152d27bad4ee10c51e01b5b7fabeb4a5e7e2e9305384ccd",
+    "run/CPU-CPU/common_deepseek_bf16/table.json": "55ea30ee71362763a354169a5bbb2c62ca58f5233d34e1ce0f6c892136de697b",
+    "run/CPU-CPU/common_qwen_bf16/experiment.json": "2cb526ca27a986777140f85c553178375c9835cc7b9e52a1d006a79c4e36fa37",
+    "run/CPU-CPU/common_qwen_bf16/parameters.json": "3bce5660a456ea7e404da426170bc05c95a86cd77d7ddb4a0e81299837240ee2",
+    "run/CPU-CPU/common_qwen_bf16/plan.json": "4de191fdce299be9728fe0b9643c51e7809503882d273ad300243eb4aea0dccb",
+    "run/CPU-CPU/common_qwen_bf16/progress.sqlite": "129b40a03784403b3c06214ac1b3b15de1a6cf13f2e1a2f3ae1243f6ce4fe7ff",
+    "run/CPU-CPU/common_qwen_bf16/reuse-audit.json": "6542a6c173a35776154a8e777726be4c069e837f540bdb15de1a64a847f58167",
+    "run/CPU-CPU/common_qwen_bf16/table.json": "08b7fe32508fb792735cbb4993027878c2bf581276cb5e4f2f940e180a994983",
+    "run/CPU-GPU/common_deepseek_bf16/experiment.json": "6959b9a142178f770e0c2af9aa66349534324be0b2e160f2bfe7378d2720fdfd",
+    "run/CPU-GPU/common_deepseek_bf16/parameters.json": "0f31722b74a5b03024398a3ad94bfa1a8ce3c7a2bafdc3a595fdae40cfdcc760",
+    "run/CPU-GPU/common_deepseek_bf16/progress.sqlite": "8a58bb626d673468504078c2904ff19ef7834e3d4f3ab500af233f253ec57e7e",
+    "run/CPU-GPU/common_deepseek_bf16/reuse-audit.json": "69e1327e3532e9c77eef4eafe58344d67c610aa9e5f4d7c1fd159098acb487d2",
+    "run/CPU-GPU/common_deepseek_bf16/table.json": "696262e2a9152885ba0a4f63c7a074567f61649e3590b74187e9bdf10e84e50c",
+    "run/CPU-GPU/common_qwen_bf16/experiment.json": "20a6004254c611274031182d4fa9e67cadeabac1766a82957b7b057ef65b2f4f",
+    "run/CPU-GPU/common_qwen_bf16/parameters.json": "276d97dfa05e6b2082efca027fd23d69754bb37a68bb1ce2b7dc6cdae571d009",
+    "run/CPU-GPU/common_qwen_bf16/progress.sqlite": "994fc091cbcd0f03a53c82e09fba59b36cb9b3bd2cb4aa68c617b39662b5ef80",
+    "run/CPU-GPU/common_qwen_bf16/reuse-audit.json": "0fd0ae3660a8285abbc413332519a4a21e5e5e9c91a4c546e8b0eecbfa643806",
+    "run/CPU-GPU/common_qwen_bf16/table.json": "5227ec5fae1728502394c8bc059c8c1fdc596058acf38b38564fe57807861e25",
+    "run/GPU-GPU/common_deepseek_bf16/experiment.json": "ef1670a66cc023305f39608c53f0b08ff26e61b34df20dd8423baa9aa34a55ba",
+    "run/GPU-GPU/common_deepseek_bf16/parameters.json": "ba9fdddf46ab0ee33590bb89503429d2323c1b317cb8ff4005d7787fd7cfbfb2",
+    "run/GPU-GPU/common_deepseek_bf16/progress.sqlite": "d2dfd0ff1b689caec64f62813dd74423888de04e4ebb4d8072209544d10abf22",
+    "run/GPU-GPU/common_deepseek_bf16/reuse-audit.json": "51f99c65d5ac49c9fb0e142c8543a0c26f4e4d1c6b23fd997037eeb251fbd92c",
+    "run/GPU-GPU/common_deepseek_bf16/table.json": "bb739ee44cdfdec44d6510e6e00fce00bf41a1842907741913df39b9d2818494",
+    "run/GPU-GPU/common_qwen_bf16/experiment.json": "97e3dc7815eee43add76823be20484ebfc5f3e29190485edb6bdffd6562f75b8",
+    "run/GPU-GPU/common_qwen_bf16/parameters.json": "b8018515bfe17b13013a18944b43965b16eece300b7f0d4000d2a8ef7495f464",
+    "run/GPU-GPU/common_qwen_bf16/progress.sqlite": "4e158a493c0620b85f7ef620eed9b1defdf76deace754e07ea3fa4713286b0a5",
+    "run/GPU-GPU/common_qwen_bf16/reuse-audit.json": "f84179e1e5bc6d1d3fb6c5a4fe783a2030fe214f7e960f85b6303990d4417322",
+    "run/GPU-GPU/common_qwen_bf16/table.json": "11b7ce5aa969258e45a853941983374b3d0a8eac27a360e65c573971ff67e7a0",
+    "run/CPU-CPU/common_deepseek_fp8_e4m3fn/experiment.json": "9848e71244d5cfc7c013a9da0dabac32a86e45c7ff4fd0aeaca5ddaeced840b5",
+    "run/CPU-CPU/common_deepseek_fp8_e4m3fn/parameters.json": "f5997a48c38cc7287192c87b3028a5d30e6ba21ab45262c2bb2073ee134d3e5d",
+    "run/CPU-CPU/common_deepseek_fp8_e4m3fn/plan.json": "12a72f1c20658c85fd978b32ffc86839fc2559f34d6fa4262076121ba95de3c7",
+    "run/CPU-CPU/common_deepseek_fp8_e4m3fn/progress.sqlite": "d1e8e90c3d72164ca20713892de7008fd0cc57434ead6ef3c43c8a76e2cc69a4",
+    "run/CPU-CPU/common_deepseek_fp8_e4m3fn/reuse-audit.json": "fe3f597ca3ff30188fca7c9ca0acfcce77b3e6f235f62e047b10c1f650a6ad01",
+    "run/CPU-CPU/common_deepseek_fp8_e4m3fn/table.json": "65a7340ed9458c5d5294389ee21609d4178d91313164828049d37bf08fa821e4",
+    "run/CPU-CPU/common_deepseek_fp8_e5m2/experiment.json": "36c3bdb2682fa74c606d2c8980c3ac9db24872cdff5802f64bdeb4159ded2b3c",
+    "run/CPU-CPU/common_deepseek_fp8_e5m2/parameters.json": "e6a3aabad9ae9d44196c67f1a1765fd03c9097d7e596f2762f5929de040bf122",
+    "run/CPU-CPU/common_deepseek_fp8_e5m2/plan.json": "3a44997c0a5a1f11fbc4287434245899ecf08b1b21f97d5184d775d1a5c1963e",
+    "run/CPU-CPU/common_deepseek_fp8_e5m2/progress.sqlite": "7c476e61b6e114f6966c59a6e376170b17310c0105bfafe83584fffad9127b27",
+    "run/CPU-CPU/common_deepseek_fp8_e5m2/reuse-audit.json": "baed942db37ce37cca3d66b092fd2c393f1738ff634c418cc9c9ed27b98a67ff",
+    "run/CPU-CPU/common_deepseek_fp8_e5m2/table.json": "6538b8935b85cf13d4d42619e2ce64dfcf54aee288efb37f95a6ef8b09da19a7",
+    "run/CPU-CPU/common_qwen_fp8_e4m3fn/experiment.json": "e50de561c762016ad181a73622ca138cf86c60d792108f184955e7743cca7065",
+    "run/CPU-CPU/common_qwen_fp8_e4m3fn/parameters.json": "a0d85fc1bda5ca0cdcdfb42a0cc62d1c3051dc6f5ee3fd0332473aeb8b43b224",
+    "run/CPU-CPU/common_qwen_fp8_e4m3fn/plan.json": "6e8f5deb2d70c6e3595906bcbdce4704991fa7c9e3aebd657a4017cee33555d8",
+    "run/CPU-CPU/common_qwen_fp8_e4m3fn/progress.sqlite": "0f65d22fcf579a543e69c54f3e223f62dc7da47043607099623f305717047b3e",
+    "run/CPU-CPU/common_qwen_fp8_e4m3fn/reuse-audit.json": "4edb1f72e4ded6dfd934bdc5d7067e1a8ad88a3f8fa9a515c89e4884ec64e785",
+    "run/CPU-CPU/common_qwen_fp8_e4m3fn/table.json": "19783bd4cf2025d6bba3dac3181af2a2a4b023e7901bd7409b2a232f0e408715",
+    "run/CPU-CPU/common_qwen_fp8_e5m2/experiment.json": "99dc5d78ebfc0b19208f0e35c65009980d3a3fe5de6dd92e27efa3d83f08326c",
+    "run/CPU-CPU/common_qwen_fp8_e5m2/parameters.json": "ca43c862b5ee8f7b5a757f7324f816bbe2e1557684cd7f28c6f117ea334713c2",
+    "run/CPU-CPU/common_qwen_fp8_e5m2/plan.json": "4a8795bf0913dfad3af3907e741103396bed408e3d64668f6091d67006a58c27",
+    "run/CPU-CPU/common_qwen_fp8_e5m2/progress.sqlite": "592e72d2e168e823acf917cbf23c0f49973ba6d03a6ae4c18b1021aa6f6660d7",
+    "run/CPU-CPU/common_qwen_fp8_e5m2/reuse-audit.json": "d8f8db8b972dc6c1b169c03b1f47cc9d0236f5ee879cc71abb708c1e68d60e33",
+    "run/CPU-CPU/common_qwen_fp8_e5m2/table.json": "b7278e27bcc4441b971e55daf4793463a3a7d797376c85415c93e537d95c3fdb",
+    "run/CPU-GPU/common_deepseek_fp8_e4m3fn/experiment.json": "e86c7bf4fe09aee2f4df5cdfac6430a471ce631a87a4e8d70f4e394eeaa7edb5",
+    "run/CPU-GPU/common_deepseek_fp8_e4m3fn/parameters.json": "f99d3823dc08717aba1b1c2a59f4f13e99d6fa1685420ebe0d47126c58d06fd3",
+    "run/CPU-GPU/common_deepseek_fp8_e4m3fn/progress.sqlite": "834abd174665a5d8bb52d7b463442b91c87009d0f88ff4a3de7d9d2d4f2423cd",
+    "run/CPU-GPU/common_deepseek_fp8_e4m3fn/reuse-audit.json": "aefddb438db371a8696ce94798544e09066b6d829962fedd1ccf2046d86b59bc",
+    "run/CPU-GPU/common_deepseek_fp8_e4m3fn/table.json": "c3f3586cb48746919cbf81e08a7c816632889c081b9e168197e1ff66b028f3e7",
+    "run/CPU-GPU/common_deepseek_fp8_e5m2/experiment.json": "2e04397fc5fcaf256425b8f693cd7d82b33fdafb93c5590bde6cbf9660e7bfdf",
+    "run/CPU-GPU/common_deepseek_fp8_e5m2/parameters.json": "16309342e86cc40acd4951e167b64c64050b335db5b3eae605906a15c000e829",
+    "run/CPU-GPU/common_deepseek_fp8_e5m2/progress.sqlite": "11e028e1607197e9a29f14eebc4d4149fa8ea91cc0d2239f915409c29006d463",
+    "run/CPU-GPU/common_deepseek_fp8_e5m2/reuse-audit.json": "fb04b764f2b10cdeb68a219076ac9f76b99fddb8e15981e3c988d14a14a9480a",
+    "run/CPU-GPU/common_deepseek_fp8_e5m2/table.json": "8f0a98a1b72b986843e4b4fdbdc3f23e25505781a8921d364f88f71d6c8afbca",
+    "run/CPU-GPU/common_qwen_fp8_e4m3fn/experiment.json": "b56fd901b4f0defd33f1d92c617af7e9970b15626ecdb3524982f86962674bd5",
+    "run/CPU-GPU/common_qwen_fp8_e4m3fn/parameters.json": "1ea262f980346eaffe20a56339d420d711f6d503d065e25af4fc0f3aced77c50",
+    "run/CPU-GPU/common_qwen_fp8_e4m3fn/progress.sqlite": "89484860e9b9b3298b35fcb43cb9ede45357fe08629bc34b18a5f488cddcff90",
+    "run/CPU-GPU/common_qwen_fp8_e4m3fn/reuse-audit.json": "2ba90db445eed0b6578c069934990c85b3cce9294dbff1f4f02d86bd8828d022",
+    "run/CPU-GPU/common_qwen_fp8_e4m3fn/table.json": "9a22a0a421d0c3417f01b9911bc9d15304bade9c97139238f4c2a6e3852fbe8f",
+    "run/CPU-GPU/common_qwen_fp8_e5m2/experiment.json": "4ddde3482e0d2fcd075d782b639eb51207c2dd2652500959442ed21c52504862",
+    "run/CPU-GPU/common_qwen_fp8_e5m2/parameters.json": "151c271e12bab45f5c560e44f7db8aef9b6794e5b37662cc2cefe8bc7b5ebae2",
+    "run/CPU-GPU/common_qwen_fp8_e5m2/progress.sqlite": "b31c53bff040518b6b9021626c43e4ca5e39c6d4a1d3a4a966dbc18c5badb65e",
+    "run/CPU-GPU/common_qwen_fp8_e5m2/reuse-audit.json": "4470e1f8455139273cc6beda4956f4afeb9137c39e7339009ff5d19aee347134",
+    "run/CPU-GPU/common_qwen_fp8_e5m2/table.json": "d01eaa51b5597a1036513b6903f271807fa193312806896349591c44d7c00b16",
+    "run/GPU-GPU/common_deepseek_fp8_e4m3fn/experiment.json": "57369f588cf1dad677309148e95d38c2012159aa7e93b5735bdd35e5341b9434",
+    "run/GPU-GPU/common_deepseek_fp8_e4m3fn/parameters.json": "c39a967efddad4a3503a6dc00c58077f4ab5db835da525bf56268b4db4188981",
+    "run/GPU-GPU/common_deepseek_fp8_e4m3fn/progress.sqlite": "26ca1046fe9d516ada1d7b5d7ba8286a59eb9161b61c54ec27f6beb1d7e404e4",
+    "run/GPU-GPU/common_deepseek_fp8_e4m3fn/reuse-audit.json": "1a6304313bf837f82f887174947ed86c5223f61d95d1359afeea9b327ad17162",
+    "run/GPU-GPU/common_deepseek_fp8_e4m3fn/table.json": "8f033f76424444be48f5d8ecae6e1c5cfd34be801dc0e6851fbc0edde018419f",
+    "run/GPU-GPU/common_deepseek_fp8_e5m2/experiment.json": "40b7f774b91b41ab112cd58dfbced552087012816ee33a260183f066f28c1184",
+    "run/GPU-GPU/common_deepseek_fp8_e5m2/parameters.json": "7018ed6275e7137790fd586239b49d28e0208010d4e3d232b974c401b2476eed",
+    "run/GPU-GPU/common_deepseek_fp8_e5m2/progress.sqlite": "d5a1d7ccb95d825d91f9c2e2387582f7128986680821a168dde585335abd36a6",
+    "run/GPU-GPU/common_deepseek_fp8_e5m2/reuse-audit.json": "044abc6ee71a895dd0aa5d6ece5b8b4a329561b1af4dc053ead94a15dfd7730c",
+    "run/GPU-GPU/common_deepseek_fp8_e5m2/table.json": "2cc69ec5540a6ceaaa7e032837b26f7b0bad130df7e48c2aee4ab2b5914f4b02",
+    "run/GPU-GPU/common_qwen_fp8_e4m3fn/experiment.json": "79a7d8c36a167fd5cbd12cb44f797f883e93e02da78d6ec2630b70113f8d8463",
+    "run/GPU-GPU/common_qwen_fp8_e4m3fn/parameters.json": "461f5f7cf8ba8f82b7ec8a7845917b2fe9615e5c890e6ff5d024f8e0cb180299",
+    "run/GPU-GPU/common_qwen_fp8_e4m3fn/progress.sqlite": "fda9e88693e2e0a9901d1cd8cf6a4b8c0cd2454f1e3ac22e13fd08b5291616a5",
+    "run/GPU-GPU/common_qwen_fp8_e4m3fn/reuse-audit.json": "0fd48989f6e884b764cdd4c6b66556e6a4407df95a46828c5cb20cab899557e1",
+    "run/GPU-GPU/common_qwen_fp8_e4m3fn/table.json": "570372530da28ac8938a9cc410fe7734dfb56720e7b7e9360b5a15ce28206dc2",
+    "run/GPU-GPU/common_qwen_fp8_e5m2/experiment.json": "42bedd9dc3f00df2d48d12fb58fdbcc1036b519afb2011c4e07d9344648b5910",
+    "run/GPU-GPU/common_qwen_fp8_e5m2/parameters.json": "c20be12bc3fc4403961f6b078946af76673487d4ac24c2ea45ab5d5c8c0bbe37",
+    "run/GPU-GPU/common_qwen_fp8_e5m2/progress.sqlite": "135f220bd08496ba2d231b9aa6f14ba59212620a91a51d5337645dd82bef5bd3",
+    "run/GPU-GPU/common_qwen_fp8_e5m2/reuse-audit.json": "32683d931f68656df610e7e7d61bb54bd52c526beabafa4de8fe1593897b599c",
+    "run/GPU-GPU/common_qwen_fp8_e5m2/table.json": "411313b40fd04fb18adf9a5e766669da71ddf54713f400fa09eb3ff224b1e852"
+  },
+  "records": 5703,
+  "reports": {
+    "index.html": "7c269d07f746105c706b1c5adc8f4d5ea687672594e6bc9c6cc436b0374b9697",
+    "heatmap.html": "dcad1aaad7ce675821ae4204069e8fd9b9be568cdcfcfe06b972dd6e63d4577e"
+  },
+  "counts": {
+    "small": 4964,
+    "full": 739
+  },
+  "report_directory": "../../"
+}

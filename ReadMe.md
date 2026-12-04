@@ -2,7 +2,9 @@
 
 **面向大模型 KV Cache 的无损压缩评测与配置优选基准**
 
-🌐 **在线交互报告：** [hpdss-group.github.io/KVCompBench](https://hpdss-group.github.io/KVCompBench/)
+<!-- report-site-link:start -->
+**可视化benchmark报告：** [打开在线报告](https://af936.github.io/KVCompBench/)
+<!-- report-site-link:end -->
 
 📝 **研究报告：** [Lossless Compression of FP8 KV Caches: What Actually Helps?](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
 
@@ -13,7 +15,7 @@ KVCompBench 在统一的数据布局、帧边界、正确性要求和性能口�
 - **指标**：压缩率与编码/解码吞吐（CPU、GPU 路径分别计量），全部结果逐页逐字节校验解码正确性；
 - **配置优选**：自适应预处理搜索（AutoSelection），给出 Pareto 前沿与膝点配置。
 
-已发布结果：[原始基准](benchmark/output/raw/full/heatmap.html) · [BF16 AutoSelection 报告](benchmark/output/auto/bf16/report/index.html) · [历次结果快照](history/)（含 RTX 5090 上的 240 项原始测量与 701 个 AutoSelection 单元）。
+已发布结果：[原始基准](benchmark/output/heatmap.html) · [BF16 AutoSelection 报告](benchmark/output/auto/bf16/report/index.html) · [历次结果快照](history/)（含 RTX 5090 上的 360 项原始测量与 5,703 个 AutoSelection 单元）。
 
 快速开始：
 
@@ -222,10 +224,24 @@ Active settings live in `benchmark/settings.txt`. `[paths]` selects input, raw_o
 
 Code is split between `benchmark/autoselection` and shared `benchmark/compression_framework`. Current results live in `benchmark/output/raw/full` and `benchmark/output/auto/bf16`. Previously published result collections live in `history/`; retired configuration bundles are not published.
 
-Current published results: [raw benchmark](benchmark/output/raw/full/heatmap.html), [BF16 AutoSelection](benchmark/output/auto/bf16/report/index.html), and [snapshot details](benchmark/output/README.md).
+Current published results: [raw benchmark](benchmark/output/heatmap.html), [combined AutoSelection](benchmark/output/index.html), and [snapshot details](benchmark/output/README.md).
 
 
-The published source includes the fixed LC and LC Search plugins. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).
+The published source mirrors the active 3060 benchmark layout, including fixed LC and LC Search plugins. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).
+
+
+## Report website data source
+
+The website is generated from `benchmark/output/raw/full` and `benchmark/output/auto/full/run` (BF16 fallback when absent), using the current `benchmark/templates/` and `benchmark/autoselection/report_template.html`. The build regenerates `output/index.html` and `output/heatmap.html` before copying them into the two-page website. Retired documentation and duplicate report copies are archived under `history/2026-12-04-retired-docs/`.
+
+```bash
+python scripts/build_report_site.py --output _site
+```
+
+Input result CSVs, tables and SQLite measurements are unchanged. Baseline and preprocessing compatibility are checked before rendering. Personal-repository Pages builds automatically when output results or report templates change; organization publication remains a separate reviewed step.
+
+
+A combined display snapshot can be created with `python scripts/merge_autoselection.py`. It copies completed BF16 and FP8 tables into `benchmark/output/auto/full/run`, retaining both source directories. Generate its report with `python benchmark/autoselection/report.py --baseline benchmark/output/raw/full --run-dir benchmark/output/auto/full/run --out benchmark/output`. Website builds prefer this combined snapshot when present, otherwise they use BF16. Benchmark output is HTML-only; archived PNG rendering code and images live under `history/2026-12-04-retired-heatmap-png/`.
 
 ## License
 
