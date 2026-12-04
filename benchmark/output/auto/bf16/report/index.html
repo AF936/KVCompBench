@@ -65,6 +65,7 @@ details.fold .sheet{background:#fff;border:1px solid var(--line);border-radius:1
 .scale{display:inline-block;width:72px;height:8px;border-radius:99px;margin-right:8px;vertical-align:middle}
 details summary{cursor:pointer;color:#3730a3;font-weight:600}
 @media(max-width:720px){main{padding:16px}h1{font-size:24px}.chart{height:360px}}
+.report-link{display:inline-flex;align-items:center;padding:9px 14px;border:1px solid #dcdcf0;border-radius:10px;background:#f3f4fb;color:#514b91;text-decoration:none;font-weight:600;white-space:nowrap}.report-link:hover{background:#e9e9f7}.report-link:focus-visible{outline:2px solid #6e6caf;outline-offset:3px}
 </style>
 <main>
 <header class="page-head">
@@ -82,9 +83,10 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <p class="hint">点击图例隐藏或显示 codec，双击只看该 codec。</p>
 <div id="tip" class="aa-tip" hidden></div>
 </section>
-<section>
+<section id="benchmark-details">
 <div class="section-head">
 <div><h2>详细数据</h2><p class="sub">列名是简称。格子宽度固定，放不下的字会隐藏，悬停表头可以看到完整 codec 名。</p></div>
+<a class="report-link" href="heatmap.html">打开完整 Benchmark 热力图 →</a>
 <div class="tools"><div class="route-switch" id="decoder-switch" role="group" aria-label="解码设备"></div><select id="native-decoder" hidden><option value="CPU">CPU</option><option value="GPU">GPU</option></select><div class="route-switch" id="metric-switch" role="group" aria-label="指标"></div><select id="native-metric" hidden><option value="cr">压缩率</option><option value="enc">编码</option><option value="dec">解码</option><option value="tp">加权</option></select></div>
 </div>
 <div id="native-heat"></div>
