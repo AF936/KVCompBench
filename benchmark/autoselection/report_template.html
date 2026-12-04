@@ -174,7 +174,7 @@ function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9
 function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
 function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 const SEQ=[[248,250,252],[210,219,254],[130,133,244],[123,121,174]];
-const GAIN=[[226,146,190],[255,255,255],[132,176,234]];
+const GAIN=[[236,118,176],[255,255,255],[118,146,246]];
 function gainT(value,bound){const x=Math.max(-1,Math.min(1,value/(bound||1)));return .5+Math.sign(x)*Math.sqrt(Math.abs(x))/2;}
 function ramp(stops){return 'linear-gradient(90deg,'+stops.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')).join(',')+')';}
 function tableHeat(id,rows,columns,lookup,metric,gain,corner){
@@ -265,7 +265,7 @@ function renderPrepHeat(){
  const node=el('prep-heat');
  const all=group?group.points:[];
  const points=all.filter(p=>p.config!=='native');
- const codecs=[...new Set(all.map(p=>p.codec))].sort();
+ const codecs=[...new Set(all.map(p=>p.codec))];
  if(!points.length||!codecs.length){node.replaceChildren();const note=document.createElement('p');note.className='hint';note.textContent='当前路径没有预处理结果。';node.append(note);return;}
  function cell(row,codec){
   const point=points.find(p=>p.config===row&&p.codec===codec&&p.scope==='full')||points.find(p=>p.config===row&&p.codec===codec&&p.scope==='small');
@@ -275,7 +275,10 @@ function renderPrepHeat(){
   const omitted=Object.entries(group&&group.omissions||{}).find(([key,reason])=>reason!=='CPU-only local runner'&&key.split('/')[1]===codec);
   return omitted?{status:'不兼容',error:omitted[1]}:null;
  }
- tableHeat('prep-heat',report.configs,codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),cell,'gain',true,'配置');
+ const measured=item=>item&&!item.status&&Math.abs((item.gain-1)*100)>0.05;
+ const configs=report.configs.slice().sort((a,b)=>codecs.reduce((n,codec)=>n+(measured(cell(b,codec))?1:0),0)-codecs.reduce((n,codec)=>n+(measured(cell(a,codec))?1:0),0)||a.localeCompare(b));
+ codecs.sort((a,b)=>configs.reduce((n,config)=>n+(measured(cell(config,b))?1:0),0)-configs.reduce((n,config)=>n+(measured(cell(config,a))?1:0),0)||a.localeCompare(b));
+ tableHeat('prep-heat',configs,codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),cell,'gain',true,'配置');
 }
 function emptyChart(id,text){Plotly.react(id,[],{...baseLayout(),annotations:[{text,xref:'paper',yref:'paper',x:.5,y:.5,showarrow:false,font:{size:14,color:'#64748b'}}],xaxis:{visible:false},yaxis:{visible:false}},plotConfig);}
 function draw(){
