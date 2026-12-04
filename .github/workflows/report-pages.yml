@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.repository == 'AF936/KVCompBench' && github.actor != 'github-actions[bot]'
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,11 +36,10 @@ jobs:
       - name: Generate current templates from output results
         run: python scripts/build_report_site.py
       - uses: actions/upload-pages-artifact@v3
-        if: github.repository == 'AF936/KVCompBench'
         with:
           path: _site
   deploy:
-    if: github.repository == 'AF936/KVCompBench' && github.actor != 'github-actions[bot]'
+    if: github.actor != 'github-actions[bot]'
     needs: build
     runs-on: ubuntu-latest
     environment:
