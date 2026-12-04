@@ -1,54 +1,188 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KV 缓存无损压缩评测与配置优选</title>
-<style>body{font:14px system-ui;margin:0;background:#f4f6f8;color:#172b3a}main{max-width:1700px;margin:auto;padding:24px}h1{font-size:24px}h2{font-size:18px}header,.controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap}select,button{padding:8px;border:1px solid #b8c6d0;border-radius:6px;background:white}section{background:white;border:1px solid #dde4ea;border-radius:10px;padding:18px;margin-top:18px}.chart{height:650px;min-height:360px;resize:none;overflow:hidden}.hint{color:#526675}.details{max-height:230px;overflow:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px;text-align:left;border-bottom:1px solid #e5eaf0}label{display:flex;gap:8px;align-items:center}*{box-sizing:border-box}body{background:#f3f6fa;color:#182539;font-size:15px}main{max-width:1500px;padding:32px 24px}h1{font-size:30px}section{padding:16px;border-color:#dce3ec}.heat-table{overflow:auto}.heat-table table{border-collapse:separate;border-spacing:3px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.heat-table th,.heat-table td{padding:8px 10px;font-size:13px;border:0}.heat-table tbody th{position:sticky;left:0;background:white;text-align:left;z-index:1}.heat-table td{border-radius:4px}.heat-table .empty{background:#ebeff5;color:#64748b}
+<style>
+:root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;font-family:Inter,"SF Pro Text","Segoe UI",system-ui,"Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}
+main{max-width:1240px;margin:auto;padding:28px 24px 72px}
+.page-head,.section-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.035em;font-weight:640;margin:0}
+h2{font-size:20px;letter-spacing:-.03em;font-weight:640;margin:0}
+h3{font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin:18px 0 8px}
+.eyebrow{margin:0 0 6px;color:#6366f1;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.sub,.hint{color:var(--muted);line-height:1.55;margin:6px 0 0;font-size:13px}
+.sub{max-width:680px}
+section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 20px 16px;margin-top:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.tools{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+label{display:inline-flex;gap:8px;align-items:center;color:#334155}
+select{appearance:none;border:1px solid #e5e7eb;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.2 6 6.2 11 1.2' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 10px center;border-radius:10px;padding:8px 32px 8px 12px;font:inherit;color:var(--ink)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;color:#334155;background:#fff;font-variant-numeric:tabular-nums}
+.chart{height:420px}
+#pareto .hoverlayer{display:none!important}
+.aa-tip{position:fixed;z-index:40;pointer-events:none;min-width:232px;max-width:320px;padding:12px 14px 10px;background:#fff;border-radius:12px;box-shadow:0 10px 28px rgba(15,23,42,.14),0 0 0 1px rgba(15,23,42,.06)}
+.aa-tip[hidden]{display:none}
+.aa-tip-title{font-size:15px;font-weight:650;letter-spacing:-.02em;line-height:1.3}
+.aa-tip-sub{margin:2px 0 8px;color:#94a3b8;font-size:12px;line-height:1.35}
+.aa-tip-row{display:flex;justify-content:space-between;gap:22px;padding:3px 0;color:#64748b;font-size:13px}
+.aa-tip-row span{flex:none}
+.aa-tip-row b{color:#0f172a;font-weight:620;font-variant-numeric:tabular-nums;text-align:right}
+.viz-heat{max-height:720px;border:1px solid var(--line);border-radius:14px;padding:8px}
+details.fold{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:#f8fafc}
+details.fold>summary{padding:12px 14px;cursor:pointer;font-weight:620;color:#0f172a}
+details.fold>summary:hover{color:#312e81}
+details.fold .fold-body{padding:0 14px 14px}
+details.fold .sheet{background:#fff;border:1px solid var(--line);border-radius:12px}
+.legend-row{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:14px 0 2px}
+.key{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#334155;font:13px/1.2 inherit;padding:4px 0;cursor:pointer}
+.key.static{cursor:default}
+.key.off{opacity:.28}
+.key .dot{width:8px;height:8px;border-radius:50%;display:block;flex:none}
+.swatch{display:block;flex:none}
+.swatch.quad{width:14px;height:10px;border-radius:2px;background:#d7f0dc}
+.swatch.pareto{width:18px;border-top:2px dotted #111827;height:0;margin-top:1px}
+.details{max-height:240px;overflow:auto;margin-top:8px}
+.details table,.heat-table table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.details th,.details td{padding:7px 10px;text-align:left;border-bottom:1px solid #eef0f4;font-size:13px;white-space:nowrap}
+.details th{color:#64748b;font-weight:600}
+.heat-table{overflow:auto}
+.heat-table table{font-size:12.5px}
+.heat-table th,.heat-table td{padding:7px 8px;text-align:center;border:0}
+.heat-table thead th{color:#475569;font-weight:600}
+.fixed table{table-layout:fixed;width:max-content;border-spacing:3px}
+.fixed th,.fixed td{width:92px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px;padding:6px 5px}
+.fixed thead th:first-child,.fixed tbody th{width:196px;max-width:196px;text-align:left;background:#fff;position:sticky;left:0;z-index:1}
+.heat-table .empty{background:#f1f5f9;color:#64748b}
+.sheet td,.sheet th{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;border-bottom:1px solid #eef0f4;text-align:left;font-size:13px}
+.scale{display:inline-block;width:72px;height:8px;border-radius:99px;margin-right:8px;vertical-align:middle}
+details summary{cursor:pointer;color:#3730a3;font-weight:600}
+@media(max-width:720px){main{padding:16px}h1{font-size:24px}.chart{height:360px}}
 </style>
-<main><header><h1>KV 缓存无损压缩评测与配置优选</h1><label>路径<select id="route"></select></label><label>数据<select id="dataset"></select></label></header>
-<section><header><h2>压缩率与吞吐量</h2><label>配置<select id="config"></select></label><label><input id="gains" type="checkbox" checked>只显示有效预处理</label></header>
-<p class="hint">悬停查看数值，点击数据点可固定附近结果列表；点击图例筛选 codec。</p><div id="pareto" class="chart"></div><div id="details" class="details">悬停查看附近结果。</div></section>
-<section><header><h2>预处理效果</h2><label>视图<select id="auto-view"><option value="summary">优化摘要</option><option value="small">基础探索</option><option value="full">全切片验证</option></select></label><label id="auto-metric-label">指标<select id="auto-metric"><option value="gain">相对压缩率变化 %</option><option value="tp">加权吞吐 GB/s</option></select></label></header><p class="hint" id="auto-note"></p><div id="auto-summary" class="heat-table"></div><div id="heat" class="heat-table"></div><details id="lookup-details"><summary>完整查找表（含未测、失败与不兼容状态）</summary><div id="lookup" class="heat-table"></div></details></section>
-<section><header><h2>原生 Benchmark</h2><label>解码设备<select id="native-decoder"><option value="GPU">GPU</option><option value="CPU">CPU</option></select></label><label>指标<select id="native-metric"><option value="cr">压缩率</option><option value="enc">编码吞吐 GB/s</option><option value="dec">解码吞吐 GB/s</option><option value="tp">加权吞吐 GB/s</option></select></label></header><div id="native-heat" class="heat-table"></div></section>
+<main>
+<header class="page-head">
+<div><p class="eyebrow">KVCompBench</p><h1>KV 缓存无损压缩评测与配置优选</h1></div>
+<div class="tools"><label>路径<select id="route"></select></label><label>数据<select id="dataset"></select></label></div>
+</header>
+<section>
+<div class="section-head">
+<div><h2>压缩率与吞吐量</h2><p class="sub">纵轴是压缩率，越高越好。横轴是加权编解码吞吐，对数坐标，越靠右越快。浅绿色是更优象限：吞吐高于当前点的几何平均，且压缩率高于中位数。</p></div>
+<div class="tools"><label>配置<select id="config"></select></label><label><input id="gains" type="checkbox" checked>只显示有效预处理</label><span class="pill" id="pareto-count" title="当前显示 / 该路径的全部全切片结果"></span></div>
+</div>
+<div class="legend-row" id="pareto-legend"></div>
+<div id="pareto" class="chart"></div>
+<p class="hint">点击图例隐藏或显示 codec，双击只看该 codec。</p>
+<div id="tip" class="aa-tip" hidden></div>
+</section>
+<section>
+<div class="section-head">
+<div><h2>详细数据</h2><p class="sub">列名是简称。格子宽度固定，放不下的字会隐藏，悬停表头可以看到完整 codec 名。</p></div>
+<div class="tools"><label>解码设备<select id="native-decoder"><option value="GPU">GPU</option><option value="CPU">CPU</option></select></label><label>指标<select id="native-metric"><option value="cr">压缩率</option><option value="enc">编码吞吐 GB/s</option><option value="dec">解码吞吐 GB/s</option><option value="tp">加权吞吐 GB/s</option></select></label></div>
+</div>
+<div id="native-heat"></div>
+</section>
+<section>
+<div class="section-head">
+<div><h2>预处理效果</h2><p class="sub">全切片和小切片放在一起，颜色是相对原生的压缩率变化。绿色是提升，红色是下降。悬停表头查看完整名称。</p></div>
+</div>
+<div id="prep-heat" class="heat-table fixed viz-heat"></div>
+<details class="fold">
+<summary>原始表格</summary>
+<div class="fold-body">
+<div class="tools"><label>视图<select id="auto-view"><option value="summary">优化摘要</option><option value="small">基础探索</option><option value="full">全切片验证</option></select></label><label id="auto-metric-label">指标<select id="auto-metric"><option value="gain">相对压缩率变化 %</option><option value="tp">加权吞吐 GB/s</option></select></label></div>
+<p class="hint" id="auto-note"></p>
+<div id="auto-summary" class="heat-table sheet"></div>
+<div id="heat" class="heat-table"></div>
+<details id="lookup-details"><summary>完整查找表（含未测、失败与不兼容状态）</summary><div id="lookup" class="heat-table fixed"></div></details>
+</div>
+</details>
+</section>
 </main>
 <script src="plotly.min.js"></script><script>
 const report=__REPORT_DATA__;
 const el=id=>document.getElementById(id);
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const colors=['#2563eb','#dc2626','#059669','#9333ea','#d97706','#0891b2','#be185d','#475569','#65a30d','#7c3aed'];
-const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Option(value,value)));};
-options('dataset',[...new Set(report.groups.map(g=>g.dataset))]);
-options('route',['GPU-GPU','CPU-GPU','CPU-CPU']);
-options('config',['全部',...report.configs]);
-const config={responsive:true,scrollZoom:false,doubleClick:false,displaylogo:false,displayModeBar:false,toImageButtonOptions:{format:'svg',filename:'autoselection'}};
-const layout={font:{family:'system-ui',size:12},paper_bgcolor:'white',plot_bgcolor:'white',margin:{l:75,r:30,t:35,b:70},hovermode:'closest',dragmode:false};
-let shown=[],locked=false;
-function shade(t, stops){
- t=Math.max(0,Math.min(1,t));const i=t<.5?0:1,f=t*2-i;
- const rgb=stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*f));
- return ['rgb('+rgb.join(',')+')',rgb[0]*.213+rgb[1]*.715+rgb[2]*.072<132?'white':'#102035'];
+const PALETTE=['#2563eb','#0f766e','#ea580c','#7c3aed','#0891b2','#16a34a','#111827','#e11d48','#ca8a04','#4f46e5','#c2410c','#65a30d','#db2777','#0369a1','#9333ea','#475569','#0d9488','#b45309','#be123c','#1d4ed8'];
+const codecIndex=new Map([...new Set(report.groups.flatMap(g=>g.points.map(p=>p.codec)))].sort().map((c,i)=>[c,i]));
+const colorFor=codec=>PALETTE[(codecIndex.get(codec)||0)%PALETTE.length];
+const DEVICE_SUFFIX=/-(cpu-gpu|gpu|cpu)$/;
+function codecStem(name){if(/^loomkv(?:-|$)/i.test(name))return 'loomkv';return String(name).replace(/-repro-[a-z0-9]+$/i,'').replace(DEVICE_SUFFIX,'');}
+function prettyStem(stem){
+ if(stem==='loomkv')return 'LoomKV';
+ const level=stem.match(/^([a-z0-9]+):(\d+)$/i);
+ if(level){const names={zstd:'Zstd',zlib:'zlib',lzma:'LZMA',gzip:'gzip'};return (names[level[1].toLowerCase()]||level[1])+' '+level[2];}
+ const known={bz2:'bzip2',gzip:'gzip',lz4:'LZ4',lzma:'LZMA',snappy:'Snappy',zlib:'zlib',identity:'Identity',openzl:'OpenZL',zipnn:'ZipNN',huff0:'Huff0',fse:'FSE','delta-zstd':'Delta Zstd',streamvbyte:'StreamVByte',splitzip:'SplitZip'};
+ if(known[stem])return known[stem];
+ if(stem.startsWith('nvcomp-')){const rest=stem.slice(7);const nv={ans:'ANS',bitcomp:'Bitcomp',cascaded:'Cascade',deflate:'Deflate',gdeflate:'GDeflate',gzip:'gzip',lz4:'LZ4',snappy:'Snappy',zstd:'Zstd'};return 'nv '+(nv[rest]||rest);}
+ if(stem.startsWith('lc-')){const rest=stem.slice(3);const lc={'bit2-rle':'bit2','bit4-rle':'bit4',search:'search','tupl4-rre-clog':'tupl4'};return 'LC '+(lc[rest]||rest);}
+ return stem;
 }
-function tableHeat(id,rows,codecs,lookup,metric,gain){
+function variantMark(name){if(/^loomkv(?:-|$)/i.test(name))return '';if(/-cpu-gpu$/.test(name))return '·双';if(/-gpu$/.test(name))return '·G';if(/-cpu$/.test(name))return '·C';return '';}
+function codecLabel(name,peers){const stem=prettyStem(codecStem(name));if(!peers)return stem;const group=peers.filter(n=>prettyStem(codecStem(n))===stem);if(group.length<2)return stem;const mark=variantMark(name);return mark?stem+mark:stem;}
+const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Option(value,value)));};
+function datasetLabel(name){return String(name).replace(/^common_/,'');}
+function rowLabel(row){return codecIndex.has(row)?codecLabel(row,[...codecIndex.keys()]):datasetLabel(row);}
+const datasetValues=[...new Set(report.groups.map(g=>g.dataset))];
+el('dataset').replaceChildren(...datasetValues.map(value=>new Option(datasetLabel(value),value)));
+options('route',['GPU-GPU','CPU-GPU','CPU-CPU']);
+el('route').value='CPU-CPU';
+if(datasetValues.includes('common_qwen_bf16'))el('dataset').value='common_qwen_bf16';
+el('native-decoder').value='CPU';
+options('config',['全部',...report.configs]);
+const plotConfig={responsive:true,scrollZoom:false,doubleClick:false,displaylogo:false,displayModeBar:false};
+const font='Inter, "SF Pro Text", "Segoe UI", system-ui, sans-serif';
+let shown=[],hidden=new Set();
+function baseLayout(){return {font:{family:font,size:12,color:'#0f172a'},paper_bgcolor:'#fff',plot_bgcolor:'#fff',hovermode:'closest',dragmode:false,showlegend:false,clickmode:'event',hoverlabel:{bgcolor:'#fff',bordercolor:'#e5e7eb',font:{family:font,size:13,color:'#0f172a'},align:'left'},margin:{l:68,r:28,t:12,b:56}};}
+function shade(t,stops){t=Math.max(0,Math.min(1,t));const x=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),f=x-i;const rgb=stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*f));const L=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;return ['rgb('+rgb.join(',')+')',L<150?'#fff':'#0f172a'];}
+function asColumns(columns){return columns.map(c=>typeof c==='string'?{key:c,label:c,title:c}:c);}
+function mountLegend(node,items,hiddenSet,onChange,withQuadrant){
+ node.replaceChildren();
+ if(withQuadrant){
+  const quad=document.createElement('span');quad.className='key static';quad.title='吞吐高于几何平均，且压缩率高于中位数';quad.innerHTML='<i class="swatch quad"></i>更优象限';
+  const line=document.createElement('span');line.className='key static';line.innerHTML='<i class="swatch pareto"></i>Pareto 线';
+  node.append(quad,line);
+ }
+ items.forEach(item=>{
+  const b=document.createElement('button');b.type='button';b.className='key'+(hiddenSet.has(item.id)?' off':'');b.title=item.title||item.id;
+  const dot=document.createElement('i');dot.className='dot';dot.style.background=item.color;const span=document.createElement('span');span.textContent=item.label;b.append(dot,span);
+  let timer=0;b.addEventListener('click',()=>{if(timer){clearTimeout(timer);timer=0;onChange(item.id,'solo');return;}timer=setTimeout(()=>{timer=0;onChange(item.id,'toggle');},220);});
+  node.append(b);
+ });
+}
+function applyLegend(id,mode,set,universe){
+ if(mode==='solo'){const only=universe.filter(c=>!set.has(c));set.clear();if(!(only.length===1&&only[0]===id))universe.forEach(c=>{if(c!==id)set.add(c);});}
+ else if(set.has(id))set.delete(id);else set.add(id);
+}
+function paretoFront(points,xKey,yKey){let best=-Infinity;const front=points.slice().sort((a,b)=>b[xKey]-a[xKey]||b[yKey]-a[yKey]).filter(p=>{if(p[yKey]>best){best=p[yKey];return true;}return false;});front.sort((a,b)=>a[xKey]-b[xKey]);return front;}
+function geomean(values){const v=values.filter(x=>x>0);return v.length?Math.exp(v.reduce((s,x)=>s+Math.log(x),0)/v.length):1;}
+function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9))),b=Math.ceil(Math.log10(Math.max(xMax,xMin*10)));if(b<=a)b=a+1;const tickvals=[];for(let i=a;i<=b;i++)tickvals.push(Math.pow(10,i));return {type:'log',range:[a,b],fixedrange:true,tickmode:'array',tickvals,ticktext:tickvals.map(v=>v>=1?String(Math.round(v)):String(Number(v.toPrecision(1)))),title:{text:title,font:{size:13,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{size:12,color:'#64748b'}};}
+function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
+function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+const SEQ=[[248,250,252],[210,219,254],[130,133,244],[90,88,154]];
+const DIV=[[210,76,127],[255,255,255],[52,158,132]];
+function gainT(value,bound){const x=Math.max(-1,Math.min(1,value/(bound||1)));return .5+Math.sign(x)*Math.sqrt(Math.abs(x))/2;}
+function tableHeat(id,rows,columns,lookup,metric,gain,corner){
  const node=el(id);node.replaceChildren();
- const values=rows.flatMap(row=>codecs.map(codec=>lookup(row,codec))).filter(p=>p&&!p.status).map(p=>gain?(p.gain-1)*100:p[metric]);
- const bound=Math.max(1,...values.map(Math.abs)),lo=Math.min(...values.filter(v=>v>0)),hi=Math.max(...values);
+ const cols=asColumns(columns);
+ const values=rows.flatMap(row=>cols.map(col=>lookup(row,col.key))).filter(p=>p&&!p.status).map(p=>gain?(p.gain-1)*100:p[metric]);
+ const bound=Math.max(1,...values.map(Math.abs)),positive=values.filter(v=>v>0),lo=positive.length?Math.min(...positive):1,hi=values.length?Math.max(...values):1;
  const legend=document.createElement('p');legend.className='hint';
- legend.textContent=gain?'红色为负收益 · 白色为 0% · 蓝色为正收益；当前色阶 ±'+bound.toFixed(1)+'%':'浅蓝为低值 · 深蓝为高值；'+(values.length?Math.min(...values).toFixed(3)+' ～ '+hi.toFixed(3):'无数据')+(metric==='cr'?' ×':' GB/s');
+ const bar=document.createElement('span');bar.className='scale';bar.style.background=gain?'linear-gradient(90deg,#d24c7f,#fff,#349e84)':'linear-gradient(90deg,#f8fafc,#d4dbfe,#5a589a)';
+ legend.append(bar,document.createTextNode(gain?'负收益到正收益，最深 ±'+bound.toFixed(0)+'%':'低值到高值'+(values.length?'，'+Math.min(...values).toFixed(3)+' – '+hi.toFixed(3):'')+(metric==='cr'?' ×':' GB/s')));
  node.appendChild(legend);
  const table=document.createElement('table');node.appendChild(table);
  const header=table.createTHead().insertRow();
- ['配置 / 数据',...codecs].forEach(v=>{const th=document.createElement('th');th.textContent=v;header.appendChild(th);});
+ [{label:corner||'配置 / 数据',title:''},...cols].forEach(col=>{const th=document.createElement('th');th.textContent=col.label;th.title=col.title||col.label;header.appendChild(th);});
  const body=table.createTBody();
  rows.forEach(row=>{
-  const tr=body.insertRow(),th=document.createElement('th');th.textContent=row;tr.appendChild(th);
-  codecs.forEach(codec=>{
-   const td=tr.insertCell(),point=lookup(row,codec);
-   if(!point||point.status){td.textContent=point?point.status:'未测';td.className='empty';td.title=point&&point.error||'此组合尚无实测结果';return;}
+  const tr=body.insertRow(),th=document.createElement('th');th.textContent=rowLabel(row);th.title=row;tr.appendChild(th);
+  cols.forEach(col=>{
+   const td=tr.insertCell(),point=lookup(row,col.key);
+   if(!point||point.status){td.textContent=point?point.status:'未测';td.className='empty';td.title=(col.title||col.key)+' / '+row+'\n'+(point&&point.error||'此组合尚无实测结果');return;}
    const value=gain?(point.gain-1)*100:point[metric];
-   const t=gain?.5+value/bound/2:(hi>lo&&lo>0?Math.log(Math.max(lo,value)/lo)/Math.log(hi/lo):.5);
-   const paint=shade(t,gain?[[145,39,58],[249,250,251],[28,94,150]]:[[229,240,247],[138,184,211],[40,101,138]]);
+   const t=gain?gainT(value,bound):(hi>lo&&lo>0?Math.log(Math.max(lo,value)/lo)/Math.log(hi/lo):.5);
+   const paint=shade(t,gain?DIV:SEQ);
    td.style.background=paint[0];td.style.color=paint[1];
-   td.textContent=(gain?(value>=0?'+':'')+value.toFixed(1)+'%':value.toFixed(metric==='cr'?2:3))+(point.scope==='small'?' S':'');
-   td.title=codec+' / '+row+' / '+(point.route||el('route').value)+'\n压缩率 '+point.cr.toFixed(5)+'\n编码 '+point.enc.toFixed(4)+' GB/s\n解码 '+point.dec.toFixed(4)+' GB/s\n加权吞吐 '+point.tp.toFixed(4)+' GB/s\n'+(point.scope==='small'?'小切片':'全切片');
-
-
+   td.textContent=gain?(value>=0?'+':'')+value.toFixed(1)+'%':value.toFixed(metric==='cr'?2:3);
+   td.title=(point.codec||col.title||col.key)+' / '+row+' / '+(point.route||el('route').value)+'\n压缩率 '+point.cr.toFixed(5)+'\n编码 '+point.enc.toFixed(4)+' GB/s\n解码 '+point.dec.toFixed(4)+' GB/s\n加权吞吐 '+point.tp.toFixed(4)+' GB/s\n'+(point.scope==='small'?'小切片':'全切片');
   });
  });
 }
@@ -59,12 +193,13 @@ function nativeHeat(){
   const groups=report.groups.filter(g=>g.route===route&&g.points.some(p=>p.config==='native'));
   if(!groups.length)return;
   const heading=document.createElement('h3');heading.textContent=route;root.appendChild(heading);
-  const holder=document.createElement('div');holder.id='native-path-'+index;holder.className='heat-table';root.appendChild(holder);
+  const holder=document.createElement('div');holder.id='native-path-'+index;holder.className='heat-table fixed';root.appendChild(holder);
   const codecs=[...new Set(groups.flatMap(g=>g.points.filter(p=>p.config==='native').map(p=>p.codec)))].sort();
-  tableHeat(holder.id,groups.map(g=>g.dataset),codecs,(dataset,codec)=>{const point=groups.find(g=>g.dataset===dataset).points.find(p=>p.config==='native'&&p.codec===codec);return point?{...point,route}:null;},el('native-metric').value,false);
+  tableHeat(holder.id,groups.map(g=>g.dataset),codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),(dataset,codec)=>{const point=groups.find(g=>g.dataset===dataset).points.find(p=>p.config==='native'&&p.codec===codec);return point?{...point,route}:null;},el('native-metric').value,false);
  });
 }
 function chooseKnee(points){if(!points.length)return null;let best=-Infinity;const front=points.slice().sort((a,b)=>b.tp-a.tp||b.cr-a.cr).filter(p=>{if(p.cr>best){best=p.cr;return true;}return false;});if(front.length<3)return front[0];const lo=front[front.length-1],hi=front[0],dx=hi.tp-lo.tp,dy=lo.cr-hi.cr;if(!dx||!dy)return front[0];return front.reduce((a,b)=>((b.tp-lo.tp)/dx+(b.cr-hi.cr)/dy)>((a.tp-lo.tp)/dx+(a.cr-hi.cr)/dy)?b:a);}
+function clipCell(text,title){const cell=document.createElement('td');cell.textContent=text;cell.title=title||text;return cell;}
 function renderFullValidation(root,codecs,points,all,group){
  root.replaceChildren();const untested=[];
  codecs.forEach(codec=>{
@@ -72,11 +207,11 @@ function renderFullValidation(root,codecs,points,all,group){
   if(!values.length){untested.push(codec);return;}
   const native=all.find(p=>p.codec===codec&&p.config==='native'),candidates=native?[native,...values]:values,knee=chooseKnee(candidates);
   const front=new Set(candidates.filter(p=>!candidates.some(q=>q.cr>=p.cr&&q.tp>=p.tp&&(q.cr>p.cr||q.tp>p.tp))));
-  const heading=document.createElement('h3');heading.textContent=codec+' · '+values.length+'/'+report.configs.length+' 已验证'+(native?' · raw '+native.cr.toFixed(3)+'×':'');root.appendChild(heading);
+  const heading=document.createElement('h3');heading.textContent=codecLabel(codec,codecs)+' · '+values.length+'/'+report.configs.length+' 已验证'+(native?' · raw '+native.cr.toFixed(3)+'×':'');heading.title=codec;root.appendChild(heading);
   if(knee&&knee.config==='native'){const note=document.createElement('p');note.className='hint';note.textContent='该 codec 的前沿膝点为原生配置。';root.appendChild(note);}
-  const table=document.createElement('table');root.appendChild(table);const head=table.createTHead().insertRow();['已测配置','标记','压缩率','相对 raw','编码 GB/s','解码 GB/s','加权 GB/s'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
+  const table=document.createElement('table');table.className='sheet';root.appendChild(table);const head=table.createTHead().insertRow();['已测配置','标记','压缩率','相对 raw','编码 GB/s','解码 GB/s','加权 GB/s'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
   const body=table.createTBody();values.forEach((point,index)=>{const row=body.insertRow();const labels=[];if(index===0)labels.push('最高压缩率');if(front.has(point))labels.push('前沿');if(point===knee)labels.push('膝点');const gain=(point.gain-1)*100;
-   [point.config,labels.join(' · ')||'—',point.cr.toFixed(3),(gain>=0?'+':'')+gain.toFixed(1)+'%',point.enc.toFixed(3),point.dec.toFixed(3),point.tp.toFixed(3)].forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;if(i===3){cell.style.background=gain>0?'#e5eff7':gain<0?'#f6e9ec':'#f5f7fa';cell.style.color=gain>0?'#24577c':gain<0?'#894753':'#526675';}if(i===1)cell.style.fontWeight='600';});});
+   [point.config,labels.join(' · ')||'—',point.cr.toFixed(3),(gain>=0?'+':'')+gain.toFixed(1)+'%',point.enc.toFixed(3),point.dec.toFixed(3),point.tp.toFixed(3)].forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;cell.title=text;if(i===3){cell.style.background=gain>0?'#ecfdf5':gain<0?'#fff1f2':'#f8fafc';cell.style.color=gain>0?'#047857':gain<0?'#be123c':'#64748b';}if(i===1)cell.style.fontWeight='600';});});
  });
  const failed=(group&&group.failures||[]).filter(p=>p.scope==='full');
  for(const [title,items] of [['全切片测量失败',failed.map(p=>p.codec+' / '+p.config+'：'+p.error)],['尚无成功全切片验证',untested]]){if(!items.length)continue;const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=title+'（'+items.length+'）';details.appendChild(summary);const list=document.createElement('ul');items.forEach(text=>{const li=document.createElement('li');li.textContent=text;list.appendChild(li);});details.appendChild(list);root.appendChild(details);}
@@ -87,62 +222,89 @@ function heat(){
  const all=group?group.points:[],points=all.filter(p=>p.config!=='native'),codecs=[...new Set(all.map(p=>p.codec))].sort(),view=el('auto-view').value;
  const metric=el('auto-metric').value,gain=metric==='gain';
  function lookup(row,codec,scope){const point=points.find(p=>p.config===row&&p.codec===codec&&p.scope===scope);if(point)return point;const fail=(group&&group.failures||[]).find(p=>p.config===row&&p.codec===codec&&p.scope===scope);if(fail)return {status:'失败',error:fail.error};const omitted=Object.entries(group&&group.omissions||{}).find(([key,reason])=>reason!=='CPU-only local runner'&&key.split('/')[1]===codec);return omitted?{status:'不兼容',error:omitted[1]}:null;}
- const summary=el('auto-summary');summary.replaceChildren();summary.hidden=view!=='summary';el('heat').hidden=view==='summary';el('auto-metric-label').hidden=view!=='small';
+ const summary=el('auto-summary');summary.replaceChildren();summary.hidden=view!=='summary';el('heat').hidden=view==='summary';el('heat').className=view==='small'?'heat-table fixed':'heat-table';el('auto-metric-label').hidden=view!=='small';
  const full=points.filter(p=>p.scope==='full');
- const notes={summary:'仅依据已测全切片结果；最高压缩率与膝点分别列出，均不代表未测组合的全局最优。',small:'仅显示基础 codec 的小切片观测；不用于最终全切片前沿。',full:'按 codec 展示已测全切片，按压缩率收益排序；标记相对于该 codec 原生基准的前沿和膝点。'};
+ const notes={summary:'摘要只列已测全切片里压缩率最高的配置和膝点，不代表未测组合的全局最优。',small:'基础探索只显示小切片观测，不用于最终结论。',full:'按 codec 列出已测全切片，并标出相对原生基准的前沿和膝点。'};
  el('auto-note').textContent=(notes[view]||'')+' 当前全切片覆盖 '+full.length+' / '+(report.configs.length*codecs.length)+'；未测不等于无收益。';
  if(view==='summary'){
-  const table=document.createElement('table');summary.appendChild(table);const head=table.createTHead().insertRow();['codec','最高压缩率配置','压缩率 / 相对 raw','编码 / 解码 GB/s','前沿膝点配置','膝点压缩率 / 加权 GB/s','全切片覆盖'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
-  const body=table.createTBody();codecs.forEach(codec=>{const values=full.filter(p=>p.codec===codec),best=values.slice().sort((a,b)=>b.cr-a.cr||b.tp-a.tp)[0],native=all.find(p=>p.codec===codec&&p.config==='native'),knee=chooseKnee(native?[native,...values]:values);const row=body.insertRow();[codec,best?best.config:'暂无全切片',best?best.cr.toFixed(3)+' / '+((best.gain-1)*100>=0?'+':'')+((best.gain-1)*100).toFixed(1)+'%':'—',best?best.enc.toFixed(3)+' / '+best.dec.toFixed(3):'—',knee?knee.config:'—',knee?knee.cr.toFixed(3)+' / '+knee.tp.toFixed(3):'—',values.length+' / '+report.configs.length].forEach(text=>{row.insertCell().textContent=text;});});
+  const table=document.createElement('table');table.className='sheet';summary.appendChild(table);const head=table.createTHead().insertRow();['codec','最高压缩率配置','压缩率 / 相对 raw','编码 / 解码 GB/s','前沿膝点配置','膝点压缩率 / 加权 GB/s','全切片覆盖'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
+  const body=table.createTBody();codecs.forEach(codec=>{const values=full.filter(p=>p.codec===codec),best=values.slice().sort((a,b)=>b.cr-a.cr||b.tp-a.tp)[0],native=all.find(p=>p.codec===codec&&p.config==='native'),knee=chooseKnee(native?[native,...values]:values);const row=body.insertRow();const cells=[codecLabel(codec,codecs),best?best.config:'暂无全切片',best?best.cr.toFixed(3)+' / '+((best.gain-1)*100>=0?'+':'')+((best.gain-1)*100).toFixed(1)+'%':'—',best?best.enc.toFixed(3)+' / '+best.dec.toFixed(3):'—',knee?knee.config:'—',knee?knee.cr.toFixed(3)+' / '+knee.tp.toFixed(3):'—',values.length+' / '+report.configs.length];cells.forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;cell.title=i===0?codec:text;});});
  }else if(view==='full'){
   renderFullValidation(el('heat'),codecs,full,all,group);
  }else{
-  const selected=view==='small'?codecs.filter(c=>(group&&group.base||[]).includes(c)||points.some(p=>p.codec===c&&p.scope==='small')):codecs;
-  const labels=selected.map(c=>c+' · '+points.filter(p=>p.codec===c&&p.scope===(view==='small'?'small':'full')).length+'/'+report.configs.length);
-  tableHeat('heat',report.configs,labels,(row,label)=>lookup(row,selected[labels.indexOf(label)],view==='small'?'small':'full'),metric,gain);
+  const selected=codecs.filter(c=>(group&&group.base||[]).includes(c)||points.some(p=>p.codec===c&&p.scope==='small'));
+  const columns=selected.map(c=>({key:c,label:codecLabel(c,selected)+' · '+points.filter(p=>p.codec===c&&p.scope==='small').length+'/'+report.configs.length,title:c}));
+  tableHeat('heat',report.configs,columns,(row,codec)=>lookup(row,codec,'small'),metric,gain);
  }
- tableHeat('lookup',report.configs,codecs,(row,codec)=>lookup(row,codec,'full')||lookup(row,codec,'small'),metric,gain);
+ tableHeat('lookup',report.configs,codecs.map(c=>({key:c,label:codecLabel(c,codecs),title:c})),(row,codec)=>lookup(row,codec,'full')||lookup(row,codec,'small'),metric,gain);
+ renderPrepHeat();
 }
+function renderPrepHeat(){
+ const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
+ const node=el('prep-heat');
+ const all=group?group.points:[];
+ const points=all.filter(p=>p.config!=='native');
+ const codecs=[...new Set(all.map(p=>p.codec))].sort();
+ if(!points.length||!codecs.length){node.replaceChildren();const note=document.createElement('p');note.className='hint';note.textContent='当前路径没有预处理结果。';node.append(note);return;}
+ function cell(row,codec){
+  const point=points.find(p=>p.config===row&&p.codec===codec&&p.scope==='full')||points.find(p=>p.config===row&&p.codec===codec&&p.scope==='small');
+  if(point)return point;
+  const fail=(group&&group.failures||[]).find(p=>p.config===row&&p.codec===codec);
+  if(fail)return {status:'失败',error:fail.error};
+  const omitted=Object.entries(group&&group.omissions||{}).find(([key,reason])=>reason!=='CPU-only local runner'&&key.split('/')[1]===codec);
+  return omitted?{status:'不兼容',error:omitted[1]}:null;
+ }
+ tableHeat('prep-heat',report.configs,codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),cell,'gain',true,'配置');
+}
+function emptyChart(id,text){Plotly.react(id,[],{...baseLayout(),annotations:[{text,xref:'paper',yref:'paper',x:.5,y:.5,showarrow:false,font:{size:14,color:'#64748b'}}],xaxis:{visible:false},yaxis:{visible:false}},plotConfig);}
 function draw(){
- locked=false;
  const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
  const all=group?group.points.filter(p=>p.scope==='full'):[];
  const bases=new Map(all.filter(p=>p.config==='native').map(p=>[p.codec,p]));
- shown=all.filter(p=>p.config==='native'||((el('config').value==='全部'||p.config===el('config').value)&&(!el('gains').checked||p.cr>bases.get(p.codec).cr||p.tp>bases.get(p.codec).tp)));
+ shown=all.filter(p=>p.config==='native'||((el('config').value==='全部'||p.config===el('config').value)&&(!el('gains').checked||(bases.get(p.codec)&&(p.cr>bases.get(p.codec).cr||p.tp>bases.get(p.codec).tp)))));
  const codecs=[...new Set(shown.map(p=>p.codec))].sort();
- const traces=codecs.map((codec,i)=>{
-  const points=shown.filter(p=>p.codec===codec);
-  return {type:'scatter',mode:'markers',name:codec,x:points.map(p=>p.tp),y:points.map(p=>p.cr),customdata:points,
-   marker:{size:9,color:colors[i%colors.length],symbol:points.map(p=>p.config==='native'?'circle-open':'circle'),line:{width:1.5}},
-   hovertemplate:'%{customdata.codec}<br>%{customdata.config}<br>压缩率 %{y:.4f}<br>吞吐 %{x:.2f} GB/s<extra></extra>'};
- });
- let best=-Infinity;
- const front=shown.slice().sort((a,b)=>b.tp-a.tp||b.cr-a.cr).filter(p=>{if(p.cr>best){best=p.cr;return true;}return false;});
- traces.push({type:'scatter',mode:'lines',name:'Pareto 前沿',x:front.map(p=>p.tp),y:front.map(p=>p.cr),line:{dash:'dash',color:'#586b7a',width:1.5},hoverinfo:'skip'});
- Plotly.react('pareto',traces,{...layout,xaxis:{type:'log',fixedrange:true,title:{text:'加权编解码吞吐量 · GB/s'},gridcolor:'#e9eef2'},yaxis:{fixedrange:true,title:{text:'压缩率 · raw / compressed'},gridcolor:'#e9eef2'},legend:{orientation:'h',y:-.2},margin:{l:75,r:25,t:25,b:150}},config);
- el('details').textContent='悬停查看附近结果。';
+ hidden.forEach(c=>{if(!codecs.includes(c))hidden.delete(c);});
+ const visible=shown.filter(p=>!hidden.has(p.codec)&&p.tp>0);
+ el('pareto-count').textContent=visible.length+' / '+all.length;
+ mountLegend(el('pareto-legend'),codecs.map(codec=>({id:codec,label:codecLabel(codec,codecs),color:colorFor(codec),title:codec})),hidden,(id,mode)=>{applyLegend(id,mode,hidden,codecs);draw();},true);
+ if(!visible.length){emptyChart('pareto','当前筛选没有可显示的点');hideTip();return;}
+ const active=codecs.filter(c=>visible.some(p=>p.codec===c));
+ const traces=active.map(codec=>{const points=visible.filter(p=>p.codec===codec);return {type:'scatter',mode:'markers',name:codec,x:points.map(p=>p.tp),y:points.map(p=>p.cr),customdata:points.map(p=>({...p,label:codecLabel(p.codec,codecs)})),marker:{size:16,color:colorFor(codec),line:{width:1.5,color:'#fff'}}};});
+ const front=paretoFront(visible,'tp','cr');
+ traces.unshift({type:'scatter',mode:'lines',name:'Pareto 前沿',x:front.map(p=>p.tp),y:front.map(p=>p.cr),line:{color:'#111827',width:1.7,dash:'dot'},hoverinfo:'skip'});
+ const tps=visible.map(p=>p.tp),crs=visible.map(p=>p.cr);
+ const xMin=Math.min(...tps)/1.45,xMax=Math.max(...tps)*1.55,yMin=Math.min(...crs),yMax=Math.max(...crs);
+ const yPad=Math.max(.02,(yMax-yMin)*.14),splitX=geomean(tps),splitY=median(crs);
+ const layout={...baseLayout(),xaxis:logAxis('加权吞吐 GB/s',xMin,xMax),yaxis:{range:[yMin-yPad*.35,yMax+yPad],fixedrange:true,title:{text:'压缩率',standoff:10,font:{size:13,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{size:12,color:'#64748b'}},shapes:[{type:'rect',xref:'x',yref:'y',x0:splitX,x1:xMax,y0:splitY,y1:yMax+yPad,fillcolor:'rgba(215,240,220,.75)',line:{color:'rgba(0,0,0,0)',width:0},layer:'below'}],annotations:spacedFront(front,'tp').map(p=>({x:p.tp,y:p.cr,text:codecLabel(p.codec,codecs)+(front.filter(q=>q.codec===p.codec).length>1&&p.config!=='native'?' · '+p.config:''),showarrow:false,xanchor:'left',xshift:8,yshift:8,font:{size:11,color:'#1f2937'}})),margin:{l:72,r:28,t:12,b:52}};
+ Plotly.react('pareto',traces,layout,plotConfig);
 }
-function nearby(event,freeze){
- if(locked&&!freeze)return;
- const chart=el('pareto'),p=event.points[0];
- if(!p||!p.customdata)return;
- const point=p.customdata,x=chart._fullLayout.xaxis,y=chart._fullLayout.yaxis;
- const px=x.l2p(Math.log10(point.tp)),py=y.l2p(point.cr);
- const visible=new Set(chart.data.filter(t=>t.visible!==false&&t.visible!=='legendonly').map(t=>t.name));
- const points=shown.filter(q=>visible.has(q.codec)&&Math.hypot(x.l2p(Math.log10(q.tp))-px,y.l2p(q.cr)-py)<12);
- el('details').innerHTML='<table><tr><th>codec</th><th>配置</th><th>压缩率</th><th>吞吐 GB/s</th></tr>'+points.map(q=>'<tr><td>'+escapeText(q.codec)+'</td><td>'+escapeText(q.config)+'</td><td>'+q.cr.toFixed(5)+'</td><td>'+q.tp.toFixed(3)+'</td></tr>').join('')+'</table>';
- if(freeze)locked=!locked;
+function fmtRate(value){return (value>=100?value.toFixed(0):value>=10?value.toFixed(1):value.toFixed(3))+' GB/s';}
+function hideTip(){el('tip').hidden=true;}
+function showTip(event){
+ const point=event.points&&event.points[0];
+ const mouse=event.event;
+ if(!point||!point.customdata||!mouse){hideTip();return;}
+ const data=point.customdata;
+ const tip=el('tip');
+ const rows=[['配置',data.config==='native'?'原生':data.config],['压缩率',data.cr.toFixed(3)+'×'],['加权吞吐',fmtRate(data.tp)],['编码',fmtRate(data.enc)],['解码',fmtRate(data.dec)]];
+ tip.innerHTML='<div class="aa-tip-title">'+escapeText(data.label)+'</div><div class="aa-tip-sub">'+escapeText(data.codec)+'</div>'+rows.map(([name,value])=>'<div class="aa-tip-row"><span>'+escapeText(name)+'</span><b>'+escapeText(value)+'</b></div>').join('');
+ tip.hidden=false;
+ const width=tip.offsetWidth,height=tip.offsetHeight;
+ let left=mouse.clientX-width/2, top=mouse.clientY-height-18;
+ if(top<8)top=mouse.clientY+16;
+ if(left+width>innerWidth-8)left=innerWidth-width-8;
+ tip.style.left=Math.max(8,left)+'px';
+ tip.style.top=top+'px';
 }
-el('dataset').onchange=()=>{heat();draw();};
+el('dataset').onchange=()=>{hidden.clear();heat();draw();};
 el('native-metric').onchange=nativeHeat;
 el('native-decoder').onchange=nativeHeat;
 ['config','gains'].forEach(id=>el(id).onchange=draw);
-el('route').onchange=()=>{heat();draw();};
+el('route').onchange=()=>{hidden.clear();heat();draw();};
 el('auto-metric').onchange=heat;
 el('auto-view').onchange=heat;
-
 nativeHeat();heat();draw();
-el('pareto').on('plotly_hover',e=>nearby(e,false));
-el('pareto').on('plotly_click',e=>nearby(e,true));
-new ResizeObserver(()=>{Plotly.Plots.resize('pareto');}).observe(el('pareto'));
+el('pareto').on('plotly_hover',showTip);
+el('pareto').on('plotly_unhover',hideTip);
+new ResizeObserver(()=>{if(el('pareto'))Plotly.Plots.resize('pareto');}).observe(document.querySelector('main'));
 </script></html>

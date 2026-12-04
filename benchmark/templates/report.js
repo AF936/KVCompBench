@@ -13,6 +13,22 @@ if(!value)return name+' '+(fallback||'?')+'（配置，实测批量未知）';
 let text=name+' '+value.regular;if(value.tail!==null)text+='（末次 '+value.tail+'）';if(value.irregular)text+=' · 中途也有不足整批';return text;
 }
 function batchLabel(row){return row.scope==='source'?'完整组件覆盖 '+row.components_measured+'/'+row.components_expected+' · 按累计耗时加权':describeBatch(row.encode_batch_display,row.encode_batch_requested_blocks,'编码批')+' ｜ '+describeBatch(row.decode_batch_display,row.decode_batch_blocks,'解码批');}
+const DEVICE_SUFFIX=/-(cpu-gpu|gpu|cpu)$/;
+function codecStem(name){if(/^loomkv(?:-|$)/i.test(name))return 'loomkv';return String(name).replace(/-repro-[a-z0-9]+$/i,'').replace(DEVICE_SUFFIX,'');}
+function prettyStem(stem){
+ if(stem==='loomkv')return 'LoomKV';
+ const level=stem.match(/^([a-z0-9]+):(\d+)$/i);
+ if(level){const names={zstd:'Zstd',zlib:'zlib',lzma:'LZMA',gzip:'gzip'};return (names[level[1].toLowerCase()]||level[1])+' '+level[2];}
+ const known={bz2:'bzip2',gzip:'gzip',lz4:'LZ4',lzma:'LZMA',snappy:'Snappy',zlib:'zlib',identity:'Identity',openzl:'OpenZL',zipnn:'ZipNN',huff0:'Huff0',fse:'FSE','delta-zstd':'Delta Zstd',streamvbyte:'StreamVByte',splitzip:'SplitZip'};
+ if(known[stem])return known[stem];
+ if(stem.startsWith('nvcomp-')){const rest=stem.slice(7);const nv={ans:'ANS',bitcomp:'Bitcomp',cascaded:'Cascade',deflate:'Deflate',gdeflate:'GDeflate',gzip:'gzip',lz4:'LZ4',snappy:'Snappy',zstd:'Zstd'};return 'nv '+(nv[rest]||rest);}
+ if(stem.startsWith('lc-')){const rest=stem.slice(3);const lc={'bit2-rle':'bit2','bit4-rle':'bit4',search:'search','tupl4-rre-clog':'tupl4'};return 'LC '+(lc[rest]||rest);}
+ return stem;
+}
+function variantMark(name){if(/^loomkv(?:-|$)/i.test(name))return '';if(/-cpu-gpu$/.test(name))return '·双';if(/-gpu$/.test(name))return '·G';if(/-cpu$/.test(name))return '·C';return '';}
+function codecLabel(name,peers){const stem=prettyStem(codecStem(name));if(!peers)return stem;const group=peers.filter(n=>prettyStem(codecStem(n))===stem);if(group.length<2)return stem;const mark=variantMark(name);return mark?stem+mark:stem;}
+function datasetLabel(name){return String(name).replace(/^common_/,'');}
+function heatColor(t){const stops=[[248,250,252],[210,219,254],[130,133,244],[90,88,154]];t=Math.max(0,Math.min(1,t));const x=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),f=x-i;const rgb=stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*f));const L=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;return ['rgb('+rgb.join(',')+')',L<150?'#ffffff':'#0f172a'];}
 function render(){
 const source=view.value==='source', pool=source?aggregateRows:rows;
 const selected=pool.filter(r=>(route.value==='all'||r.execution_path===route.value)&&(storage.value==='all'||(r.source_dtype||r.storage_dtype||'bf16')===storage.value)&&r.execution_path.split('-').pop()===decoder.value);
@@ -20,21 +36,20 @@ const data=selected.filter(r=>Number.isFinite(r[metric.value])),names=[...new Se
 const finite=data.map(r=>r[metric.value]),max=finite.length?Math.max(...finite):0,min=finite.length?Math.min(...finite):0;
 const isTime=metric.value.endsWith('_time_us'),isCR=metric.value==='compression_ratio';
 const valueText=n=>isCR?n.toFixed(2)+'×':isTime?n.toLocaleString(undefined,{maximumFractionDigits:2}):toGBs(n).toFixed(3);
-const unitText=isCR?'压缩比（×）':isTime?'累计耗时（μs）':'吞吐（GB/s）';
 const incomplete=source?selected.filter(r=>!r.coverage_complete):[];
-document.querySelector('#coverage').textContent=source?'完整覆盖才计算整份数值；当前有 '+incomplete.length+' 个组合缺少组件。'+incomplete.map(r=>r.dataset+' / '+r.codec+' / '+r.execution_path+' '+(r.coverage_note||('缺少 '+r.missing_components.join(', ')))).join('；'):'';
+document.querySelector('#coverage').textContent=source?'完整覆盖才计算整份数值；当前有 '+incomplete.length+' 个组合缺少组件。'+incomplete.map(r=>datasetLabel(r.dataset)+' / '+r.codec+' / '+r.execution_path+' '+(r.coverage_note||('缺少 '+r.missing_components.join(', ')))).join('；'):'';
 table.replaceChildren();
 if(!names.length){table.createCaption().textContent='当前筛选没有完整覆盖的实测数值';document.querySelector('#scale').textContent='';return;}
 const head=table.createTHead().insertRow();let h=document.createElement('th');h.textContent=source?'整份 KV / Codec':'组件 / Codec';head.append(h);
-for(const name of names){const th=document.createElement('th');th.textContent=name;const small=document.createElement('small');const info=data.find(r=>r.codec===name);small.textContent=info.execution_path+' · '+unitText;th.append(small);const batchUnits=document.createElement('small');batchUnits.textContent=source?'各组件耗时加权':'编码批量（页/帧）· 解码批量（页/批）';th.append(batchUnits);th.title=info.codec_note||'';head.append(th);}
-const body=table.createTBody();for(const dataset of datasets){const tr=body.insertRow(),th=document.createElement('th');th.textContent=dataset;const small=document.createElement('small'),info=selected.find(r=>r.dataset===dataset&&r.coverage_complete!==false)||selected.find(r=>r.dataset===dataset);small.textContent=source?'共 '+info.components_expected+' 个组件'+(info.coverage_complete?' · 总量 '+bytesText(info.raw_bytes):' · 未完整覆盖'):bytesText(info.raw_bytes)+' 总量 · 实际平均 '+bytesText(info.actual_mean_page_bytes)+'/页 · 目标满页 '+bytesText(info.block_bytes);th.append(small);tr.append(th);
+for(const name of names){const th=document.createElement('th');const info=data.find(r=>r.codec===name);const label=document.createElement('span');label.className='codec-name';label.textContent=codecLabel(name,names);th.append(label);th.title=[name,info&&info.codec_note].filter(Boolean).join('\n');head.append(th);}
+const body=table.createTBody();for(const dataset of datasets){const tr=body.insertRow(),th=document.createElement('th');const info=selected.find(r=>r.dataset===dataset&&r.coverage_complete!==false)||selected.find(r=>r.dataset===dataset);const rowName=document.createElement('span');rowName.className='row-name';rowName.textContent=datasetLabel(dataset);th.append(rowName);th.title=datasetLabel(dataset)+(info?'\n'+(source?'共 '+info.components_expected+' 个组件':'总量 '+bytesText(info.raw_bytes)):'');tr.append(th);
 for(const name of names){const r=data.find(r=>r.dataset===dataset&&r.codec===name),td=tr.insertCell();if(!r){td.textContent='/';const partial=selected.find(r=>r.dataset===dataset&&r.codec===name);td.title=partial&&partial.missing_components?'缺少组件：'+partial.missing_components.join(', '):'该路径没有实测结果';continue;}
 const v=r[metric.value],normal=max>min?(v-min)/(max-min):0.5,t=isTime?1-normal:normal;
-td.textContent=valueText(v);td.style.background=`hsl(${205-37*t} ${40+35*t}% ${96-58*t}%)`;td.style.color=(96-58*t)<58?'#ffffff':'#162638';td.tabIndex=0;
+td.textContent=valueText(v);const paint=heatColor(t);td.style.background=paint[0];td.style.color=paint[1];td.tabIndex=0;
 const batch=document.createElement('small');batch.className='batch-info';batch.textContent=batchLabel(r);td.append(batch);
 if(r.lc_pipeline){const chosen=document.createElement('small');chosen.textContent='LC '+r.lc_pipeline+' · '+(r.lc_mode==='fixed'?'固定流水线（无搜索）':'搜索 '+Number(r.lc_search_seconds).toFixed(2)+' s · 校准 '+r.lc_calibration_pages+' 页（不计入实测）');td.append(chosen);}
 const latency=document.createElement('small');latency.className='latency-info';latency.textContent=bytesText(r.raw_bytes)+' · 编码 '+usText(r.encode_time_us)+' · 解码 '+usText(r.decode_time_us);td.append(latency);
-let text=`${dataset} · ${name} · ${r.execution_path}
+let text=`${datasetLabel(dataset)} · ${name} · ${r.execution_path}
 ${batchLabel(r)}
 压缩比：${r.compression_ratio.toFixed(4)}× ｜ 编码：${formatGBs(r.encode_mib_s)} ｜ 解码：${formatGBs(r.decode_mib_s)}
 原始：${bytesText(r.raw_bytes)}（${r.raw_bytes.toLocaleString()} 字节） ｜ 压缩后：${bytesText(r.compressed_bytes)}
@@ -43,7 +58,7 @@ ${batchLabel(r)}
 无损校验：${r.verified_blocks.toLocaleString()} / ${r.blocks.toLocaleString()} 页
 耗时由原始字节数与已有吞吐反算，表示组件所有调用的累计耗时；不表示单次调用延迟。`;
 if(source)text+='\n汇总覆盖：'+r.components_measured+'/'+r.components_expected+'；原始和压缩字节分别相加，吞吐按总字节数除以累计耗时计算。';
-else text+='\n源数据：'+r.source_dataset+' ｜ 实际平均页：'+bytesText(r.actual_mean_page_bytes)+' ｜ 目标满页：'+bytesText(r.block_bytes);
+else text+='\n源数据：'+datasetLabel(r.source_dataset)+' ｜ 实际平均页：'+bytesText(r.actual_mean_page_bytes)+' ｜ 目标满页：'+bytesText(r.block_bytes);
 if(r.encode_batch_policy||r.decode_batch_policy)text+='\nBatch policy: encode='+r.encode_batch_policy+'; decode='+r.decode_batch_policy;
 if(r.batch_selection)text+='\nBatch selection: '+r.batch_selection;
 if(r.storage_dtype)text+='\n载荷格式：'+r.storage_dtype+(r.page_format?' ｜ 页面格式：'+r.page_format:'');
@@ -53,3 +68,4 @@ document.querySelector('#scale').textContent=`当前色标范围：${valueText(m
 }
 metric.onchange=route.onchange=decoder.onchange=storage.onchange=view.onchange=render;render();
 document.querySelector('#download').onclick=()=>{const summary=view.value==='source',url=URL.createObjectURL(new Blob(['\ufeff'+(summary?aggregateCsv:csv)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=summary?'source-summary.csv':'result.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+document.querySelectorAll('.site-nav a').forEach(a=>{if(a.getAttribute('href')===(location.pathname.split('/').pop()||'index.html'))a.setAttribute('aria-current','page');});

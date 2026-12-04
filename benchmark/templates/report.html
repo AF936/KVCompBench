@@ -11,7 +11,7 @@
 <label>源数据格式<select id="storage"><option value="all">全部</option></select></label>
 <button id="download">下载当前视图 CSV</button>
 <p>组件明细显示总数据量、实际平均页大小与累计编解码耗时。整份 KV 仅在同一 codec、执行路径覆盖全部组件（含共享 scale）时汇总：总原始字节数除以各组件累计耗时；压缩比按总字节计算。不完整组合不提供整份数值。耗时越低越好，吞吐与压缩比越高越好。</p>
-<p>每列至少有一项符合当前筛选的实测值。个别缺值单元格显示“/”。列标题中的“编码批 / 解码批”是该 codec 每次调用处理的页数。</p><div class="scroll"><table id="heatmap" aria-label="全量测试热力图"></table></div>
+<p>每列至少有一项符合当前筛选的实测值。个别缺值单元格显示“/”。列名是简称，放不下会隐藏；悬停表头查看完整 codec 名，悬停格子查看批量、耗时和校验。</p><div class="scroll"><table id="heatmap" aria-label="全量测试热力图"></table></div>
 <div class="legend"><span>较差</span><span class="gradient"></span><span>较好（按当前指标方向着色）</span></div>
 <p id="coverage"></p><p id="scale"></p><div id="detail" aria-live="polite">悬停、点击或使用 Tab 聚焦单元格，查看完整指标。</div>
 <p>CPU-GPU 表示 CPU 编码、GPU 解码；GPU-GPU 表示 GPU 编解码；CPU-CPU 表示 CPU 编解码。吞吐量统一按原始未压缩字节数除以对应计时时长计算，显示单位为 GB/s（十进制，每 GB 为 10⁹ 字节）。下载的原始 CSV 仍以 MiB/s 记录吞吐。计时范围由结果记录的测试口径决定，不能将包含传输的端到端吞吐量当作纯 GPU 计算吞吐量。压缩比小于 1 表示输出膨胀。悬停列标题或选中单元格可查看该 codec 的独立备注。</p>
