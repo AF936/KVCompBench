@@ -1,6 +1,6 @@
 # KVCompBench
 
-**[Online report](https://hpdss-group.github.io/KVCompBench/)**
+**可视化benchmark报告：** [https://hpdss-group.github.io/KVCompBench/](https://hpdss-group.github.io/KVCompBench/)
 
 **KV Cache Compression Benchmark**
 
@@ -21,6 +21,8 @@ The ongoing work lives in the **[KVCompBench-lossless branch](https://github.com
 The current public release is an **FP8 lossless compression study and its figures**; a reusable benchmark harness and full machine-readable results are still planned for release, rather than already available in this repository.
 
 **Project website:** [KVCompBench](https://hpdss-group.github.io/KVCompBench/)
+
+The project website publishes the current visual benchmark report: compression ratio against throughput, detailed measurements, and preprocessing results.
 
 **First study:** [Lossless Compression of FP8 KV Caches: What Actually Helps?](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
 
