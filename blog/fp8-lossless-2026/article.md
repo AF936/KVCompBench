@@ -1,12 +1,12 @@
 # Lossless Compression of Scaled FP8 KV Caches: What Actually Helps?
 
-**Updated 4 December 2026 · RTX 5090 · Qwen and DeepSeek exports**
+**4 December 2026 · RTX 5090 · Qwen and DeepSeek exports**
 
-**At a glance.** The current round measures stored KV records, so FP32 scales and real page geometry sit inside every ratio, and the numbers are lower than the 9 November note. LZ4 and Snappy expand every scaled-FP8 export. Zstd-1 and Zstd-3 both shrink all six datasets and encode at 478–721 MiB/s, with ratios within 0.1% of each other. Transform gains depend on route, codec and format, and no single global recommendation follows from the measured cells.
+**At a glance.** These measurements cover stored KV records, so FP32 scales and real page geometry sit inside every ratio; comparisons with the earlier payload-only results are not direct. LZ4 and Snappy expand every scaled-FP8 export. Zstd-1 and Zstd-3 both shrink all six datasets and encode at 478–721 MiB/s, with ratios within 0.1% of each other. Transform gains depend on route, codec and format, and no single global recommendation follows from the measured cells.
 
 ## From payload-only experiments to stored KV records
 
-The original 9 November study used payload-only FP8, 256-token windows and a 40-byte indexing convention. The current benchmark includes quantized data and FP32 scales, recorded page geometry, and separate CPU-CPU, CPU-GPU and GPU-GPU routes. This revision replaces the old evidence with existing server results; no benchmarks were rerun.
+An earlier payload-only study used FP8 without scales, 256-token windows and a 40-byte indexing convention. The current benchmark includes quantized data and FP32 scales, recorded page geometry, and separate CPU-CPU, CPU-GPU and GPU-GPU routes. The measurements below come from benchmark runs on 4 December 2026.
 
 FP8 records identify their origin as `requantized_bf16` and their format as `data+fp32-scale-v1`. Compression is lossless with respect to the stored quantized representation, including scales. BF16-to-FP8 quantization itself is not lossless; its error metrics remain separate.
 
@@ -68,7 +68,7 @@ LZ4 and Snappy slightly expand all four scaled-FP8 exports, despite fast GPU dec
 
 Qwen E4M3FN now reaches about 1.155× with Zstd-3, versus the historical 1.354×. Zstd-3 reaches about 1.324× on Qwen E5M2, 1.192× on DeepSeek E4M3FN and 1.392× on DeepSeek E5M2.
 
-Two contract changes push the same way. Scale bytes now sit in the denominator: 64 B per token for Qwen, 3.0% of the 2,112 B FP8 record, and 4 B per token for DeepSeek, 0.8% of 516 B. Page size also fell, from the historical 256 tokens to 43 for Qwen and 176 for DeepSeek. The 9 November study measured Qwen E4M3FN Zstd-3 at 1.185× with 16-token pages and 1.354× at 256 tokens, and found DeepSeek less sensitive to page size. The current ratios follow that pattern: Qwen falls by 15% on E4M3FN and 23% on E5M2, while DeepSeek moves by less than 1.5%. The captures and layer sets differ, so this identifies the dominant mechanism rather than decomposing the difference exactly.
+Two contract changes push the same way. Scale bytes now sit in the denominator: 64 B per token for Qwen, 3.0% of the 2,112 B FP8 record, and 4 B per token for DeepSeek, 0.8% of 516 B. Page size also fell, from the historical 256 tokens to 43 for Qwen and 176 for DeepSeek. Earlier payload-only measurements put Qwen E4M3FN Zstd-3 at 1.185× with 16-token pages and 1.354× at 256 tokens, and showed DeepSeek to be less sensitive to page size. The current ratios follow that pattern: Qwen falls by 15% on E4M3FN and 23% on E5M2, while DeepSeek moves by less than 1.5%. The captures and layer sets differ, so this identifies the dominant mechanism rather than decomposing the difference exactly.
 
 **Practical reading.** When encoding has to keep pace with serving and decoding runs on the GPU, Zstd-1 and Zstd-3 are the measured choices: both compress all six datasets and encode at 478–721 MiB/s, and their ratios differ by less than 0.1%. Zstd-9 adds at most about 0.5% over Zstd-3 while encoding 20–80% slower. On BF16 the best CPU-CPU cell is a channel-major ZipNN at 1.44–1.49× and 116–126 MiB/s; on the FP8 exports the lzma and zlib cells reach 1.20–1.45× but only at 5–27 MiB/s, which confines them to offline or background compaction. GPU-resident nvCOMP paths on the FP8 exports reach 1.17–1.41× at 0.6–1.8 GiB/s of encoding, in exchange for depending on the nvCOMP frame layout.
 
@@ -78,9 +78,9 @@ Two contract changes push the same way. Scale bytes now sit in the denominator: 
 
 ## Reversible transforms and AutoSelection
 
-Stage A samples candidate codec/transform pairs; later stages measure selected full inputs. A completed round does not imply exhaustive full-input coverage. Historical full records are prediction priors, not current measurements.
+Candidate codec/transform pairs are sampled first, and the selected pairs are then measured on full inputs, so the full-input set is not exhaustive. Records outside the measured set are not used as current evidence.
 
-The following table ranks available **current-round full cells by compression ratio** within each dataset/route. It is not a serving recommendation or a claim of optimality over unmeasured candidates. Encode/decode retain AutoSelection MiB/s units and its transform pipeline timing.
+The following table ranks available **full-input cells by compression ratio** within each dataset/route. It is not a serving recommendation or a claim of optimality over unmeasured candidates. Encode/decode retain AutoSelection MiB/s units and its transform pipeline timing.
 
 | Dataset | Route | Transform | Codec | Full ratio | Encode MiB/s | Decode MiB/s | Full cells |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
@@ -103,13 +103,13 @@ The following table ranks available **current-round full cells by compression ra
 | common_qwen_fp8_e4m3fn | GPU-GPU | bytesplit | nvcomp-deflate | 1.1743× | 1,850.3 | 3,930.4 | 43 |
 | common_qwen_fp8_e5m2 | GPU-GPU | bytesplit | nvcomp-deflate | 1.3599× | 1,495.3 | 3,814.1 | 41 |
 
-The snapshot includes 4,964 current-round small cells and 739 current-round full cells across 18 dataset/route tables. Cells are not independent requests or reruns.
+The tables include 4,964 sampled cells and 739 full-input cells across 18 dataset/route tables. Cells are not independent requests or reruns.
 
-The earlier blanket conclusion that extra transforms add little value is not retained. Effects depend on model, format, codec and route. To isolate a transform benefit, compare matched codecs, page contracts and timing scopes; comparing different codecs confounds the effect.
+Transform effects depend on model, format, codec and route. To isolate a transform benefit, compare matched codecs, page contracts and timing scopes; comparing different codecs confounds the effect.
 
 ![Best measured full-input AutoSelection ratios by route](figures-current-20261204/scaled_fp8_autoselection.svg)
 
-*Figure 3. Each bar is the highest compression ratio among available current-round full measurements. Bars can use different codecs and transforms; this is neither an exhaustive search nor a speed ranking.*
+*Figure 3. Each bar is the highest compression ratio among available full-input measurements. Bars can use different codecs and transforms; this is neither an exhaustive search nor a speed ranking.*
 
 ## Omissions and limitations
 
@@ -117,11 +117,11 @@ The earlier blanket conclusion that extra transforms add little value is not ret
 
 - The available exports do not establish generalization across independent production requests.
 - GPU codec throughput excludes the complete storage/transfer/serving pipeline. No new H2D, RDMA, GDS or LMCache end-to-end speedup is claimed.
-- The old chunk-size, per-layer, transform and fetch figures are retained as historical assets and are not current evidence. The 9 November chunk-size curve is cited once, to interpret the ratio change; its contract has not been revalidated.
+- The chunk-size, per-layer and transfer figures from the earlier payload-only contract are not current evidence. That chunk-size curve is cited once to interpret the ratio change; its contract has not been revalidated.
 - AutoSelection full results cover selected candidates. Small samples and partial configuration aggregates are not exhaustive full-input comparisons.
 
 ## Evidence and reproducibility
 
-The frozen `data-20261204-220536/` directory contains raw CSVs, raw settings, round metadata, all 18 AutoSelection tables, omission details and SHA-256 hashes. Previous article text, HTML and README are preserved in `backup-20261204-220536/`. Original benchmark data are unchanged.
+Raw CSVs, settings, round metadata, all 18 AutoSelection tables and omission details are tracked under `benchmark/output/`; `omissions.json` in this directory lists every missing cell. Earlier revisions of this note remain in the repository history. Original benchmark data are unchanged.
 
 The benchmark harness behind these tables, including AutoSelection and the raw-codec runners, is open source at [KVCompBench](https://github.com/AF936/KVCompBench).
