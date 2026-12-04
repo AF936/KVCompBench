@@ -17,14 +17,14 @@ spec.loader.exec_module(site)
 
 
 class WebsiteSource(unittest.TestCase):
-    def test_research_article_and_assets_are_published_with_reports(self):
+    def test_historical_research_is_excluded_from_current_website(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             reports = root / 'benchmark/output'
             reports.mkdir(parents=True)
             (reports / 'index.html').write_bytes(b'current auto')
             (reports / 'heatmap.html').write_bytes(b'current raw')
-            article = root / 'blog/fp8-lossless-2026'
+            article = root / 'history/research/fp8-lossless-2026'
             (article / 'figures').mkdir(parents=True)
             assets = {'index.html': b'research article', 'style.css': b'css',
                       'engagement.js': b'js', 'figures/example.png': b'png bytes'}
@@ -33,7 +33,9 @@ class WebsiteSource(unittest.TestCase):
             with patch.object(site, 'ROOT', root), patch.object(site.subprocess, 'run'):
                 site.build(root / 'site')
             for name, data in assets.items():
-                self.assertEqual((root / 'site/blog/fp8-lossless-2026' / name).read_bytes(), data)
+                self.assertEqual((article / name).read_bytes(), data)
+            self.assertFalse((root / 'site/blog').exists())
+            self.assertFalse((root / 'site/history').exists())
             self.assertEqual((root / 'site/index.html').read_bytes(), b'current auto')
             self.assertEqual((root / 'site/heatmap.html').read_bytes(), b'current raw')
 

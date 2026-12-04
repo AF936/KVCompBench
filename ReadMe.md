@@ -203,6 +203,8 @@ Fixed LC and LC Search plugins use the shared codec framework. Third-party codec
 
 ## Report website data source
 
+The online report describes the current raw benchmark and combined BF16/FP8 AutoSelection results. Historical research articles use earlier inputs and measurement conventions and are retained under `history/`; they are not included in the current website.
+
 The website is generated from `benchmark/output/raw/full` and `benchmark/output/auto/full/run` (BF16 fallback when absent), using the current `benchmark/templates/` and `benchmark/autoselection/report_template.html`. The build regenerates `output/index.html` and `output/heatmap.html` before copying them into the two-page website.
 
 ```bash
