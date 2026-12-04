@@ -212,11 +212,10 @@ The published source mirrors the active 3060 benchmark layout, including fixed L
 
 ## Report website data source
 
-The website is generated from `benchmark/output/raw/full` and `benchmark/output/auto/bf16/run`, using the current `benchmark/templates/` and `benchmark/autoselection/report_template.html`. The build regenerates `output/raw/full/heatmap.html` and `output/auto/bf16/report/index.html` before copying them into the two-page website. Previously generated files in `docs/` are not website build inputs.
+The website is generated from `benchmark/output/raw/full` and `benchmark/output/auto/bf16/run`, using the current `benchmark/templates/` and `benchmark/autoselection/report_template.html`. The build regenerates `output/raw/full/heatmap.html` and `output/auto/bf16/report/index.html` before copying them into the two-page website. Retired documentation and duplicate report copies are archived under `history/2026-12-04-retired-docs/`.
 
 ```bash
 python scripts/build_report_site.py --output _site
-python scripts/build_report_site.py --sync-docs --output another-empty-site-directory
 ```
 
-`--sync-docs` also updates the two generated `docs/` snapshots. Input result CSVs, tables and SQLite measurements are unchanged. Baseline and preprocessing compatibility are checked before rendering. Personal-repository Pages builds automatically when output results or report templates change; organization publication remains a separate reviewed step.
+Input result CSVs, tables and SQLite measurements are unchanged. Baseline and preprocessing compatibility are checked before rendering. Personal-repository Pages builds automatically when output results or report templates change; organization publication remains a separate reviewed step.

@@ -29,11 +29,11 @@ class WebsiteSource(unittest.TestCase):
             (root / 'docs').mkdir()
             (root / 'docs/index.html').write_bytes(b'stale docs')
             with patch.object(site, 'ROOT', root), patch.object(site.subprocess, 'run') as command:
-                site.build(root / 'site', sync_docs=True)
+                site.build(root / 'site')
             self.assertEqual(command.call_count, 2)
             self.assertEqual((root / 'site/index.html').read_bytes(), b'current auto\n')
             self.assertEqual((root / 'site/heatmap.html').read_bytes(), b'current raw')
-            self.assertEqual((root / 'docs/index.html').read_bytes(), b'current auto\n')
+            self.assertEqual((root / 'docs/index.html').read_bytes(), b'stale docs')
 
     def test_old_ast_identity_accepts_same_code_but_rejects_modified_transform(self):
         with tempfile.TemporaryDirectory() as tmp:

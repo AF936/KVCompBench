@@ -11,8 +11,6 @@ on:
       - 'benchmark/html_report.py'
       - 'benchmark/report_batches.py'
       - 'benchmark/report_summary.py'
-      - 'docs/index.html'
-      - 'docs/heatmap.html'
       - 'scripts/build_report_site.py'
       - '.github/workflows/report-pages.yml'
   workflow_dispatch:
@@ -36,7 +34,7 @@ jobs:
         with:
           python-version: '3.10'
       - name: Generate current templates from output results
-        run: python scripts/build_report_site.py --sync-docs
+        run: python scripts/build_report_site.py
       - uses: actions/upload-pages-artifact@v3
         if: github.repository == 'AF936/KVCompBench'
         with:

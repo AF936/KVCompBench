@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build(output, sync_docs=False):
+def build(output):
     output = Path(output).resolve()
     if output.exists() and any(output.iterdir()):
         raise ValueError('Site output must be empty: ' + str(output))
@@ -28,9 +28,6 @@ def build(output, sync_docs=False):
         canonical = source.read_bytes().replace(b"\r\n", b"\n")
         source.write_bytes(canonical)
         shutil.copyfile(source, output / name)
-        if sync_docs:
-            (ROOT / 'docs').mkdir(exist_ok=True)
-            shutil.copyfile(source, ROOT / 'docs' / name)
     (output / '.nojekyll').touch()
     manifest = ROOT / 'benchmark/output/publication-manifest.json'
     if manifest.exists():
@@ -46,7 +43,5 @@ def build(output, sync_docs=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / '_site')
-    parser.add_argument('--sync-docs', action='store_true',
-                        help='Update the two generated docs pages for legacy organization Pages')
     args = parser.parse_args()
-    build(args.output, args.sync_docs)
+    build(args.output)
