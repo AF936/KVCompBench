@@ -18,10 +18,10 @@ figure img{display:block;width:100%;height:auto;max-height:500px;object-fit:cont
 figure img[src$="codec_tradeoff.png"]{max-height:760px}
 figcaption{color:var(--ink-soft);font-size:12.5px;line-height:1.55;padding:8px 10px 0}
 .table-scroll{overflow-x:auto;margin:23px 0;border:1px solid var(--line);border-radius:8px}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px;font-variant-numeric:tabular-nums}
-th,td{padding:9px 12px;white-space:nowrap;text-align:left;border-bottom:1px solid #e8edf0}
-th{background:#f3f6f8;position:sticky;top:0;font-weight:750;color:#254761}
-tbody tr:nth-child(even){background:#fafbfd}tbody tr:hover{background:#f6fafc}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;white-space:nowrap;text-align:left;border-bottom:1px solid #ddd}
+th{background:#fff;font-weight:750;color:inherit}
+tbody tr:nth-child(even),tbody tr:hover{background:#fff}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f0f3f5;border-radius:3px;padding:1px 5px}
 .toc{position:sticky;top:28px;align-self:start;padding:20px 3px}
 .toc-label{font-size:11px;font-weight:800;letter-spacing:.08em;color:#77838d;margin-bottom:12px}
@@ -56,3 +56,12 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background
 @media(prefers-reduced-motion:reduce){
   .article-engagement-like{transition:none}
 }
+
+/* Keep each identifier anchored to its own label, including after translation. */
+.record-identifiers{margin:16px 0 20px}
+.record-identifiers>div{margin:12px 0}
+.record-identifiers dt{font-weight:700}
+.record-identifiers dd{margin:4px 0 0}
+.record-identifiers code{display:inline-block;float:none;position:static;transform:none;white-space:normal;overflow-wrap:anywhere}
+.article table{background:#fff}
+.article code{float:none;position:static;transform:none}

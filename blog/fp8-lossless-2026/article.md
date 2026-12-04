@@ -1,12 +1,17 @@
 # Lossless Compression of Scaled FP8 KV Caches: What Actually Helps?
 
-**Updated 4 December 2026 · RTX 5090 · Qwen and DeepSeek exports**
+**4 December 2026 · RTX 5090 · Qwen and DeepSeek exports**
 
-## From payload-only experiments to stored KV records
+## Scaled FP8 records
 
-The original 9 November study used payload-only FP8, 256-token windows and a 40-byte indexing convention. The current benchmark includes quantized data and FP32 scales, recorded page geometry, and separate CPU-CPU, CPU-GPU and GPU-GPU routes. This revision replaces the old evidence with existing server results; no benchmarks were rerun.
+The benchmark evaluates BF16 and scaled FP8 KV caches from Qwen and DeepSeek exports. FP8 measurements include quantized data and FP32 scales. Page geometry, frame boundaries and timing scopes are recorded separately for CPU-CPU, CPU-GPU and GPU-GPU execution routes.
 
-FP8 records identify their origin as `requantized_bf16` and their format as `data+fp32-scale-v1`. Compression is lossless with respect to the stored quantized representation, including scales. BF16-to-FP8 quantization itself is not lossless; its error metrics remain separate.
+FP8 records use the following identifiers:
+
+- **Quantization origin:** `requantized_bf16`
+- **Storage format:** `data+fp32-scale-v1`
+
+Compression is lossless with respect to the stored quantized representation, including scales. BF16-to-FP8 quantization itself is not lossless; its error metrics remain separate.
 
 ## Page geometry and measurement contract
 
@@ -19,11 +24,11 @@ FP8 records identify their origin as `requantized_bf16` and their format as `dat
 | common_qwen_fp8_e4m3fn | 43 | 90816 |
 | common_qwen_fp8_e5m2 | 43 | 90816 |
 
-Block bytes describe the configured page contract; tail pages may be shorter. Some codec rows cover different byte totals, so each row retains its own coverage. Ratios divide source-summary raw bytes by compressed bytes, including scales for FP8. The historical 40-byte indexing charge is not added. Full serving metadata and transport costs are not inferred.
+Block bytes describe the configured page contract; tail pages may be shorter. Some codec rows cover different byte totals, so each row retains its own coverage. Ratios divide source-summary raw bytes by compressed bytes, including scales for FP8. Full serving metadata and transport costs are not inferred.
 
 ![Storage savings on scaled FP8](figures-current-20261204/scaled_fp8_savings.svg)
 
-*Figure 1. CPU-GPU raw baselines include quantized data and FP32 scales. Negative savings mean expansion; these results use the current page contract, not the historical 256-token experiment.*
+*Figure 1. CPU-GPU raw baselines include quantized data and FP32 scales. Negative savings mean expansion. Ratios use the recorded page geometry and include FP32 scales.*
 
 ## Raw codec comparison: CPU encode, GPU decode
 
@@ -64,7 +69,7 @@ Only complete source-component rows are shown. Throughput uses the native **MiB/
 
 LZ4 and Snappy slightly expand all four scaled-FP8 exports, despite fast GPU decoding. Negative savings indicate expansion. Zstd-3 compresses each export, but the best choice depends on encoding cost, decoding cost and storage savings.
 
-Qwen E4M3FN now reaches about 1.155× with Zstd-3, versus the historical 1.354×. These are different datasets and measurement contracts; the difference cannot be attributed solely to scales or page size. Zstd-3 reaches about 1.324× on Qwen E5M2, 1.192× on DeepSeek E4M3FN and 1.392× on DeepSeek E5M2.
+Zstd-3 achieves compression ratios of about 1.155× on Qwen E4M3FN, 1.324× on Qwen E5M2, 1.192× on DeepSeek E4M3FN and 1.392× on DeepSeek E5M2. These correspond to storage savings of approximately 13.4%, 24.5%, 16.1% and 28.2%, respectively.
 
 ![Compression ratio versus encoding and decoding throughput](figures-current-20261204/scaled_fp8_tradeoff.svg)
 
@@ -99,7 +104,7 @@ The following table ranks available **current-round full cells by compression ra
 
 The snapshot includes 4,964 current-round small cells and 739 current-round full cells across 18 dataset/route tables. Cells are not independent requests or reruns.
 
-The earlier blanket conclusion that extra transforms add little value is not retained. Effects depend on model, format, codec and route. To isolate a transform benefit, compare matched codecs, page contracts and timing scopes; comparing different codecs confounds the effect.
+The effect of reversible preprocessing depends on model, format, codec and execution route. To isolate a transform benefit, compare matched codecs, page contracts and timing scopes; comparing different codecs confounds the effect.
 
 ![Best measured full-input AutoSelection ratios by route](figures-current-20261204/scaled_fp8_autoselection.svg)
 
@@ -110,12 +115,11 @@ The earlier blanket conclusion that extra transforms add little value is not ret
 The [238 omission entries](omissions.json) are preserved alongside the article. LC Search page-contract mismatches and unsupported routes are missing measurements, not zero performance. Completed rounds may contain these gaps.
 
 - The available exports do not establish generalization across independent production requests.
-- GPU codec throughput excludes the complete storage/transfer/serving pipeline. No new H2D, RDMA, GDS or LMCache end-to-end speedup is claimed.
-- The historical chunk-size, per-layer, transform and fetch figures are not used as current evidence. Their measurement contract has not been revalidated.
+- GPU codec throughput excludes the complete storage/transfer/serving pipeline. These codec measurements do not establish end-to-end H2D, RDMA, GDS or LMCache serving performance.
 - AutoSelection full results cover selected candidates. Small samples and partial configuration aggregates are not exhaustive full-input comparisons.
 
 ## Evidence and reproducibility
 
-The chart inputs and Matplotlib script are included in `figures-current-20261204/`. Raw source measurements and AutoSelection tables are tracked under `benchmark/output/raw/full/` and `benchmark/output/auto/`; the charts use the 4 December 2026 snapshot. Earlier research remains under `history/`. No new measurements were run for this article.
+The chart inputs and Matplotlib script are included in `figures-current-20261204/`. Raw source measurements and AutoSelection tables are tracked under `benchmark/output/raw/full/` and `benchmark/output/auto/`; the charts use the 4 December 2026 snapshot.
 
-Current reports: [AutoSelection](../../benchmark/output/index.html) and [raw codecs](../../benchmark/output/heatmap.html). This article is published from the top-level `blog/` directory.
+Current reports: [AutoSelection](../../benchmark/output/index.html) and [raw codecs](../../benchmark/output/heatmap.html).
