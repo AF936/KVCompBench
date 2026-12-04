@@ -3,7 +3,7 @@
 **Lossless compression benchmarking and configuration selection for LLM KV caches**
 
 <!-- report-site-link:start -->
-**Interactive benchmark report:** [Open online report](https://af936.github.io/KVCompBench/)
+**Interactive benchmark report:** [Open online report](https://hpdss-group.github.io/KVCompBench/)
 <!-- report-site-link:end -->
 
 KVCompBench evaluates lossless codecs on model KV caches using consistent data layouts, frame boundaries, correctness checks, and timing rules.
