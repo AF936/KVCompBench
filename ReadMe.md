@@ -1,10 +1,30 @@
 # KVCompBench
 
-**可视化benchmark报告：** [https://hpdss-group.github.io/KVCompBench/](https://hpdss-group.github.io/KVCompBench/)
+**面向大模型 KV Cache 的无损压缩评测与配置优选基准**
 
-面向 BF16 和 scaled FP8 KV Cache 的无损压缩基准，比较压缩比、编码和解码吞吐量，并逐页校验解码结果。
+🌐 **在线交互报告：** [hpdss-group.github.io/KVCompBench](https://hpdss-group.github.io/KVCompBench/)
 
-仓库：[hpdss-group/KVCompBench](https://github.com/hpdss-group/KVCompBench)
+📝 **研究报告：** [Lossless Compression of FP8 KV Caches: What Actually Helps?](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
+
+KVCompBench 在统一的数据布局、帧边界、正确性要求和性能口径下，系统评测无损压缩算法在真实模型 KV Cache 上的表现：
+
+- **数据**：Qwen、DeepSeek 等开源模型的 KV Cache，覆盖 BF16 与 scaled FP8（E4M3FN/E5M2）、K/V 与共享 latent 布局；
+- **算法**：20 余种无损 codec（Zstd、LZ4、Snappy、ZipNN、nvCOMP 系列、LC 系列等）与 17 种可逆预处理方法的组合；
+- **指标**：压缩率与编码/解码吞吐（CPU、GPU 路径分别计量），全部结果逐页逐字节校验解码正确性；
+- **配置优选**：自适应预处理搜索（AutoSelection），给出 Pareto 前沿与膝点配置。
+
+已发布结果：[原始基准](benchmark/output/raw/full/heatmap.html) · [BF16 AutoSelection 报告](benchmark/output/auto/bf16/report/index.html) · [历次结果快照](history/)（含 RTX 5090 上的 240 项原始测量与 701 个 AutoSelection 单元）。
+
+快速开始：
+
+```bash
+python3 kvbench.py --help
+python3 kvbench.py codecs
+python3 kvbench.py setup
+python3 kvbench.py run --output benchmark/output/core_full
+```
+
+下文是完整的安装、配置、测量与维护文档。
 
 ## 统一入口
 
@@ -205,4 +225,8 @@ Code is split between `benchmark/autoselection` and shared `benchmark/compressio
 Current published results: [raw benchmark](benchmark/output/raw/full/heatmap.html), [BF16 AutoSelection](benchmark/output/auto/bf16/report/index.html), and [snapshot details](benchmark/output/README.md).
 
 
-The published source mirrors the active 3060 benchmark layout, including fixed LC and LC Search plugins. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).
+The published source includes the fixed LC and LC Search plugins. Third-party codec implementations are installed from pinned manifests rather than stored in the repository. See [installation and release checks](benchmark/compression_framework/INSTALLATION.md#source-publication-and-server-layout).
+
+## License
+
+KVCompBench is released under the [BSD 3-Clause License](LICENSE).
