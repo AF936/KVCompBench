@@ -1,0 +1,26 @@
+{
+  "python": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/bin/python",
+  "settings": "/data/lxy/benchmark_5090/benchmark/settings.txt",
+  "run": {
+    "benchmark": "/data/lxy/benchmark_5090",
+    "baseline": "/data/lxy/benchmark_5090/benchmark/output/raw/full",
+    "input": "/data/lxy/benchmark_5090/benchmark/input",
+    "output": "/data/lxy/benchmark_5090/benchmark/output/auto/bf16/run",
+    "paths": "GPU-GPU,CPU-GPU,CPU-CPU",
+    "stage": "C",
+    "small_per_file": "8",
+    "encode_weight": "0.5",
+    "round_mode": "new",
+    "round_id": "",
+    "cuda_visible_devices": "",
+    "datasets": "common_deepseek_bf16,common_qwen_bf16",
+    "methods": "bitplanes, bytesplit, channel-bitplanes, channel, channel-delta, channel-xor, delta, xor, delta-bytesplit, xor-bytesplit, delta-bitplanes, xor-bitplanes, channel-bytesplit, channel-delta-bytesplit, channel-xor-bytesplit, channel-delta-bitplanes, channel-xor-bitplanes"
+  },
+  "scheduler": {
+    "enabled": "true",
+    "phase_order": "simultaneous",
+    "cpu_workers": "20",
+    "cpu_cores_per_worker": "1",
+    "gpus": "auto"
+  }
+}

@@ -1,8 +1,8 @@
 {
   "schema": "autoselection-cell-v1",
   "counts": {
-    "reused": 119,
-    "invalidated": 0,
+    "reused": 0,
+    "invalidated": 117,
     "failed": 0
   },
   "omissions": {},

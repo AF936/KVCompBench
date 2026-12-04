@@ -22,20 +22,24 @@
   "dataset": "common_deepseek_bf16",
   "benchmark": "/data/lxy/benchmark_5090",
   "input": "/data/lxy/benchmark_5090/benchmark/input",
-  "baseline": "/data/lxy/benchmark_5090/benchmark/output/full",
+  "baseline": "/data/lxy/benchmark_5090/benchmark/output/raw/full",
   "small_per_file": 8,
   "encode_weight": 0.5,
-  "cuda_visible_devices": "GPU-8821459f-2e9c-7abe-cb19-0f34795e52c2",
-  "round_id": "1e35bf94f3c14aea9d57290e28268254",
+  "cuda_visible_devices": "GPU-44cfdc76-9dc0-0f1f-cb4f-bc8f4ccfd0da",
+  "round_id": "0d3c1933424a40588a5966c42085519c",
   "scheduling": {
     "policy": "autoselection-table-v1",
-    "phase_order": "gpu-first",
+    "phase_order": "simultaneous",
     "phase": "gpu",
     "cpu_affinity": [
       0
     ],
-    "gpu_uuid": "GPU-8821459f-2e9c-7abe-cb19-0f34795e52c2",
+    "gpu_uuid": "GPU-44cfdc76-9dc0-0f1f-cb4f-bc8f4ccfd0da",
     "measurement_threads": 1,
-    "phase_workers": 4
+    "phase_workers": 3,
+    "concurrency_limits": {
+      "cpu": 2,
+      "gpu": 3
+    }
   }
 }

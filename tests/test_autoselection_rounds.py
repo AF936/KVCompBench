@@ -61,8 +61,9 @@ class Rounds(unittest.TestCase):
         with patch("adaptive_policy.enters_frontier", return_value=True):
             run_schedule(self.db, self.rows, ["base"], self.configs, "B", self.points, measure,
                 get_prediction_points=lambda: round_state.prior_points(self.points(), self.rows, .5, self.configs), progress=round_state)
-        self.assertEqual(len(calls), 5)
-        self.assertTrue(all(k[2:] == ("target", "full") for k in calls))
+        self.assertEqual(len(calls), 10)
+        self.assertEqual(sum(k[2:] == ("target", "small") for k in calls), 5)
+        self.assertEqual(sum(k[2:] == ("target", "full") for k in calls), 5)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM round_records WHERE round_id='legacy' AND scope='full'").fetchone()[0], 5)
 
     def test_resume_same_round_keeps_budget_and_successful_measurements(self):
