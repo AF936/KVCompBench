@@ -3,7 +3,7 @@
 **面向大模型 KV Cache 的无损压缩评测与配置优选基准**
 
 <!-- report-site-link:start -->
-**可视化benchmark报告：** [打开在线报告](https://af936.github.io/KVCompBench/)
+**可视化benchmark报告：** [打开在线报告](https://hpdss-group.github.io/KVCompBench/)
 <!-- report-site-link:end -->
 
 📝 **研究报告：** [Lossless Compression of FP8 KV Caches: What Actually Helps?](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
