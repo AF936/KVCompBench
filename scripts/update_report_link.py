@@ -21,7 +21,7 @@ def pages_url(repository):
 def update(readme, repository):
     readme = Path(readme)
     original = readme.read_text(encoding='utf-8')
-    line = '**可视化benchmark报告：** [打开在线报告](' + pages_url(repository) + ')'
+    line = '**Interactive benchmark report:** [Open online report](' + pages_url(repository) + ')'
     block = START + '\n' + line + '\n' + END
     pattern = re.escape(START) + r'.*?' + re.escape(END)
     if START in original:
