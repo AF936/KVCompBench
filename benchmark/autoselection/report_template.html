@@ -174,7 +174,7 @@ function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9
 function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
 function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 const SEQ=[[248,250,252],[210,219,254],[130,133,244],[123,121,174]];
-const GAIN=[[236,118,176],[255,255,255],[118,146,246]];
+const GAIN=[[238,116,146],[255,255,255],[64,152,236]];
 function gainT(value,bound){const x=Math.max(-1,Math.min(1,value/(bound||1)));return .5+Math.sign(x)*Math.sqrt(Math.abs(x))/2;}
 function ramp(stops){return 'linear-gradient(90deg,'+stops.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')).join(',')+')';}
 function tableHeat(id,rows,columns,lookup,metric,gain,corner){
