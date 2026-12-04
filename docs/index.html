@@ -15,10 +15,10 @@ h3{font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;
 .sub{max-width:680px}
 section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 20px 16px;margin-top:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .tools{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap}
-.route-switch{display:flex;gap:4px;padding:4px;background:#fff;border:1px solid #e4e7f2;border-radius:14px;box-shadow:0 10px 28px rgba(90,88,154,.12)}
-.route-switch button{border:0;background:transparent;color:#475569;font:650 14px/1 inherit;letter-spacing:-.01em;padding:11px 16px;border-radius:10px;cursor:pointer}
-.route-switch button:hover{background:#f4f5fb;color:#312e81}
-.route-switch button.on{background:#5a589a;color:#fff;box-shadow:0 6px 16px rgba(90,88,154,.32)}
+.route-switch{display:flex;gap:4px;flex-wrap:wrap;padding:4px;background:#f3f4fb;border:1px solid #e4e7f2;border-radius:14px}
+.route-switch button{border:0;background:transparent;color:#475569;font:650 14px/1 inherit;letter-spacing:-.01em;padding:10px 14px;border-radius:10px;cursor:pointer}
+.route-switch button:hover{background:#fff;color:#312e81}
+.route-switch button.on{background:#6e6caf;color:#fff;box-shadow:0 4px 12px rgba(110,108,175,.28)}
 label{display:inline-flex;gap:8px;align-items:center;color:#334155}
 .field{background:#f8fafc;border:1px solid #e6e8ee;border-radius:12px;padding:4px 6px 4px 12px;color:#64748b;font-size:13px;font-weight:640}
 select{appearance:none;border:0;background:transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.2 6 6.2 11 1.2' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 8px center;border-radius:8px;padding:8px 28px 8px 4px;font:650 14px/1 inherit;color:var(--ink);cursor:pointer}
@@ -67,14 +67,14 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <main>
 <header class="page-head">
 <div><p class="eyebrow">KVCompBench</p><h1>KV 缓存无损压缩评测与配置优选</h1></div>
-<div class="route-switch" id="route-switch" role="group" aria-label="路径"></div>
-<select id="route" hidden></select>
 </header>
 <section>
 <div class="section-head">
 <div><h2>压缩率与吞吐量</h2><p class="sub">纵轴是压缩率，越高越好。横轴是加权编解码吞吐，对数坐标，越靠右越快。浅绿色是更优象限：吞吐高于当前点的几何平均，且压缩率高于中位数。</p></div>
-<div class="tools"><label class="field">数据<select id="dataset"></select></label><label class="field">配置<select id="config"></select></label><label class="check"><input id="gains" type="checkbox" checked>只显示有效预处理</label><span class="pill" id="pareto-count" title="当前显示 / 该路径的全部全切片结果"></span></div>
+<div class="route-switch" id="route-switch" role="group" aria-label="路径"></div>
+<select id="route" hidden></select>
 </div>
+<div class="tools"><label class="field">数据<select id="dataset"></select></label><label class="field">配置<select id="config"></select></label><label class="check"><input id="gains" type="checkbox" checked>只显示有效预处理</label><span class="pill" id="pareto-count" title="当前显示 / 该路径的全部全切片结果"></span></div>
 <div class="legend-row" id="pareto-legend"></div>
 <div id="pareto" class="chart"></div>
 <p class="hint">点击图例隐藏或显示 codec，双击只看该 codec。</p>
@@ -83,7 +83,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <section>
 <div class="section-head">
 <div><h2>详细数据</h2><p class="sub">列名是简称。格子宽度固定，放不下的字会隐藏，悬停表头可以看到完整 codec 名。</p></div>
-<div class="tools"><label class="field">解码设备<select id="native-decoder"><option value="GPU">GPU</option><option value="CPU">CPU</option></select></label><label class="field">指标<select id="native-metric"><option value="cr">压缩率</option><option value="enc">编码吞吐 GB/s</option><option value="dec">解码吞吐 GB/s</option><option value="tp">加权吞吐 GB/s</option></select></label></div>
+<div class="tools"><div class="route-switch" id="decoder-switch" role="group" aria-label="解码设备"></div><select id="native-decoder" hidden><option value="CPU">CPU</option><option value="GPU">GPU</option></select><div class="route-switch" id="metric-switch" role="group" aria-label="指标"></div><select id="native-metric" hidden><option value="cr">压缩率</option><option value="enc">编码</option><option value="dec">解码</option><option value="tp">加权</option></select></div>
 </div>
 <div id="native-heat"></div>
 </section>
@@ -95,7 +95,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <details class="fold">
 <summary>原始表格</summary>
 <div class="fold-body">
-<div class="tools"><label class="field">视图<select id="auto-view"><option value="summary">优化摘要</option><option value="small">基础探索</option><option value="full">全切片验证</option></select></label><label class="field" id="auto-metric-label">指标<select id="auto-metric"><option value="gain">相对压缩率变化 %</option><option value="tp">加权吞吐 GB/s</option></select></label></div>
+<div class="tools"><div class="route-switch" id="view-switch" role="group" aria-label="视图"></div><select id="auto-view" hidden><option value="summary">优化摘要</option><option value="small">基础探索</option><option value="full">全切片验证</option></select><div class="route-switch" id="auto-metric-label" role="group" aria-label="指标"></div><select id="auto-metric" hidden><option value="gain">压缩率变化</option><option value="tp">加权吞吐</option></select></div>
 <p class="hint" id="auto-note"></p>
 <div id="auto-summary" class="heat-table sheet"></div>
 <div id="heat" class="heat-table"></div>
@@ -4014,10 +4014,14 @@ el('dataset').replaceChildren(...datasetValues.map(value=>new Option(datasetLabe
 const routeValues=['CPU-CPU','CPU-GPU','GPU-GPU'];
 el('route').replaceChildren(...routeValues.map(value=>new Option(value,value)));
 el('route').value='CPU-CPU';
-el('route-switch').replaceChildren(...routeValues.map(value=>{const button=document.createElement('button');button.type='button';button.dataset.route=value;button.textContent=value;button.onclick=()=>{if(el('route').value===value)return;el('route').value=value;[...el('route-switch').children].forEach(node=>node.classList.toggle('on',node===button));el('route').dispatchEvent(new Event('change'));};return button;}));
-[...el('route-switch').children].forEach(node=>node.classList.toggle('on',node.dataset.route===el('route').value));
+function mountSwitch(boxId,selectId,pairs){const box=el(boxId);const paint=()=>{const current=el(selectId).value;[...box.children].forEach(node=>node.classList.toggle('on',node.dataset.value===current));};box.replaceChildren(...pairs.map(([value,label])=>{const button=document.createElement('button');button.type='button';button.dataset.value=value;button.textContent=label;button.onclick=()=>{if(el(selectId).value===value)return;el(selectId).value=value;paint();el(selectId).dispatchEvent(new Event('change'));};return button;}));paint();}
+mountSwitch('route-switch','route',routeValues.map(value=>[value,value]));
 if(datasetValues.includes('common_qwen_bf16'))el('dataset').value='common_qwen_bf16';
 el('native-decoder').value='CPU';
+mountSwitch('decoder-switch','native-decoder',[['CPU','CPU'],['GPU','GPU']]);
+mountSwitch('metric-switch','native-metric',[['cr','压缩率'],['enc','编码'],['dec','解码'],['tp','加权']]);
+mountSwitch('view-switch','auto-view',[['summary','优化摘要'],['small','基础探索'],['full','全切片验证']]);
+mountSwitch('auto-metric-label','auto-metric',[['gain','压缩率变化'],['tp','加权吞吐']]);
 options('config',['全部',...report.configs]);
 const plotConfig={responsive:true,scrollZoom:false,doubleClick:false,displaylogo:false,displayModeBar:false};
 const font='Inter, "SF Pro Text", "Segoe UI", system-ui, sans-serif';
@@ -4049,7 +4053,7 @@ function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9
 function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
 function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 const SEQ=[[248,250,252],[210,219,254],[130,133,244],[90,88,154]];
-const GAIN=[[248,250,252],[186,214,246],[92,146,224],[42,84,150]];
+const GAIN=[[248,250,252],[226,236,250],[186,210,242],[140,184,228]];
 function ramp(stops){return 'linear-gradient(90deg,'+stops.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')).join(',')+')';}
 function tableHeat(id,rows,columns,lookup,metric,gain,corner){
  const node=el(id);node.replaceChildren();
