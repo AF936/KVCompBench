@@ -2,16 +2,30 @@
 
 **Lossless compression benchmarking and configuration selection for LLM KV caches**
 
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Interactive report](https://img.shields.io/badge/report-interactive-green.svg)](https://hpdss-group.github.io/KVCompBench/)
+
 <!-- report-site-link:start -->
 **Interactive benchmark report:** [Open online report](https://hpdss-group.github.io/KVCompBench/)
 <!-- report-site-link:end -->
 
-KVCompBench evaluates lossless codecs on model KV caches using consistent data layouts, frame boundaries, correctness checks, and timing rules.
+Compressing the KV cache is one of the most effective ways to cut the memory footprint and data-movement cost of LLM serving. Most widely used approaches quantize the cache and accept some loss of accuracy. KVCompBench studies the complementary, lossless route: codecs that reconstruct every byte exactly, carry no accuracy risk, and stack on top of quantized caches. It benchmarks BF16 caches and scaled FP8 caches under one consistent set of data layouts, frame boundaries, correctness checks, and timing rules.
+
+## Key findings
+
+- **Preprocessing matters as much as the codec.** Across the benchmark, choosing the right reversible preprocessing configuration improves effective throughput by up to 34%, while a poor choice costs more than 10%. AutoSelection searches codec and preprocessing combinations jointly and reports the Pareto frontier.
+- **Lossless stacks on quantization.** Scaled FP8 E4M3FN/E5M2 caches (data and scales together) still compress losslessly with byte-exact reconstruction, so lossless compression composes with quantization instead of competing with it.
+- **Every reported number is verified.** Each measured page is decompressed and checked byte for byte; unverified results are never reported.
+
+## What KVCompBench covers
 
 - **Data:** Qwen and DeepSeek KV caches, including BF16 and scaled FP8 E4M3FN/E5M2, with K/V and shared-latent layouts.
-- **Codecs:** CPU and GPU codecs, including Zstd, LZ4, Snappy, ZipNN, nvCOMP, and LC, combined with 17 reversible preprocessing configurations.
+- **Codecs:** 20+ CPU and GPU codecs, including Zstd, LZ4, Snappy, ZipNN, nvCOMP, and LC, combined with 17 reversible preprocessing configurations.
 - **Metrics:** compression ratio and encode/decode throughput, with byte-exact verification of every measured page.
 - **AutoSelection:** adaptive preprocessing search with Pareto-frontier and knee-point analysis.
+
+Detailed documentation: [installation management](benchmark/compression_framework/INSTALLATION.md), [measurement caching](benchmark/compression_framework/MEASUREMENT_CACHE.md), [codec plugins](benchmark/compression_framework/PLUGINS.md), and [AutoSelection usage](benchmark/autoselection/README.md).
 
 ## Quick start
 
@@ -29,6 +43,19 @@ python3 kvbench.py cli list
 Place compatible input tensors in `benchmark/input/` and edit the dataset sections of `benchmark/settings.txt` before validation. The CPU commands above explicitly restrict codec selection and execution paths. Adjust scheduler worker counts to the available resources.
 
 The basic setup creates a project-local CPU environment with CPU PyTorch and core dependencies. Optional codecs are installed separately. Setup records the environment in `benchmark/settings.txt`; an existing interpreter can be selected through `environment.python`.
+
+
+## Authors
+
+- **Xinyang Liu** — lead developer and maintainer. Beijing Institute of Technology; joining the University of Chinese Academy of Sciences as a Ph.D. student.
+- **Zedong Liu** — Institute of Computing Technology, Chinese Academy of Sciences.
+- **Dingwen Tao** — Institute of Computing Technology, Chinese Academy of Sciences.
+
+KVCompBench is developed by the High-Performance Data Systems and Software Group (HPDSS) at the Institute of Computing Technology, Chinese Academy of Sciences.
+
+## Reference
+
+The sections below are the complete operating reference for the benchmark: codec installation and selection, input data and paging, measurement and resume rules, output layout, and the report website pipeline.
 
 ## Core and optional codecs
 
@@ -72,7 +99,7 @@ Compatible CPU/GPU decoding paths share measurements and frames from the same en
 
 ## Output and maintenance
 
-Raw result directories contain `result.csv`, `progress.jsonl`, and job metadata. Reports are HTML-only; PNG generation is retired. The HTML embeds its data, CSS, and JavaScript and can be opened offline. Templates live in `benchmark/templates/`.
+Raw result directories contain `result.csv`, `progress.jsonl`, and job metadata. Reports are standalone HTML files that embed their data, CSS, and JavaScript and can be opened offline. Templates live in `benchmark/templates/`.
 
 ```bash
 python3 benchmark/html_report.py benchmark/output/raw/full --out benchmark/output
