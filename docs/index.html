@@ -4052,7 +4052,7 @@ function geomean(values){const v=values.filter(x=>x>0);return v.length?Math.exp(
 function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9))),b=Math.ceil(Math.log10(Math.max(xMax,xMin*10)));if(b<=a)b=a+1;const tickvals=[];for(let i=a;i<=b;i++)tickvals.push(Math.pow(10,i));return {type:'log',range:[a,b],fixedrange:true,tickmode:'array',tickvals,ticktext:tickvals.map(v=>v>=1?String(Math.round(v)):String(Number(v.toPrecision(1)))),title:{text:title,font:{size:13,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{size:12,color:'#64748b'}};}
 function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
 function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
-const SEQ=[[248,250,252],[210,219,254],[130,133,244],[90,88,154]];
+const SEQ=[[248,250,252],[210,219,254],[130,133,244],[123,121,174]];
 const GAIN=[[248,250,252],[226,236,250],[186,210,242],[140,184,228]];
 function ramp(stops){return 'linear-gradient(90deg,'+stops.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')).join(',')+')';}
 function tableHeat(id,rows,columns,lookup,metric,gain,corner){

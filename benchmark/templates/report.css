@@ -26,7 +26,7 @@ td{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
 td small{display:none}
 td:focus,td:hover{outline:2px solid #2563eb;outline-offset:-2px}
 .legend{display:flex;gap:10px;align-items:center;margin:14px 0;color:#475569;font-size:13px}
-.gradient{width:160px;height:8px;background:linear-gradient(90deg,#f8fafc,#d4dbfe 45%,#5a589a);border-radius:99px}
+.gradient{width:160px;height:8px;background:linear-gradient(90deg,#f8fafc,#d4dbfe 45%,#7b79ae);border-radius:99px}
 #detail{padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;min-height:48px;line-height:1.7;white-space:pre-line;color:#334155}
 details{margin-top:22px}
 summary{cursor:pointer;color:#3730a3;font-weight:600}

@@ -28,7 +28,7 @@ function prettyStem(stem){
 function variantMark(name){if(/^loomkv(?:-|$)/i.test(name))return '';if(/-cpu-gpu$/.test(name))return '·双';if(/-gpu$/.test(name))return '·G';if(/-cpu$/.test(name))return '·C';return '';}
 function codecLabel(name,peers){const stem=prettyStem(codecStem(name));if(!peers)return stem;const group=peers.filter(n=>prettyStem(codecStem(n))===stem);if(group.length<2)return stem;const mark=variantMark(name);return mark?stem+mark:stem;}
 function datasetLabel(name){return String(name).replace(/^common_/,'');}
-function heatColor(t){const stops=[[248,250,252],[210,219,254],[130,133,244],[90,88,154]];t=Math.max(0,Math.min(1,t));const x=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),f=x-i;const rgb=stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*f));const L=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;return ['rgb('+rgb.join(',')+')',L<150?'#ffffff':'#0f172a'];}
+function heatColor(t){const stops=[[248,250,252],[210,219,254],[130,133,244],[123,121,174]];t=Math.max(0,Math.min(1,t));const x=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),f=x-i;const rgb=stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*f));const L=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;return ['rgb('+rgb.join(',')+')',L<150?'#ffffff':'#0f172a'];}
 function render(){
 const source=view.value==='source', pool=source?aggregateRows:rows;
 const selected=pool.filter(r=>(route.value==='all'||r.execution_path===route.value)&&(storage.value==='all'||(r.source_dtype||r.storage_dtype||'bf16')===storage.value)&&r.execution_path.split('-').pop()===decoder.value);
