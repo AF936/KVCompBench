@@ -10,10 +10,10 @@ These published FP8 tensors were regenerated from BF16 captures, not captured fr
 
 Pages contain 4, 8, 16, 32, 64, 128 or 256 tokens. Each page starts a new Zstd-3 frame, with one compressor thread and no learned dictionary. Every compressed page was decompressed and compared byte for byte. Source file and tensor SHA-256 values were checked against the published manifest.
 
-- **Payload-only:** numerator is FP8 data bytes; denominator is compressed FP8 data plus 40 bytes per frame. This matches the older figure’s stated charging convention, using new captures and full layer coverage.
+- **Payload-only:** numerator is FP8 data bytes; denominator is compressed FP8 data plus 40 bytes per frame.
 - **Scaled record:** numerator includes FP8 data and FP32 scale bytes; each page serializes its data followed by its scales, then compresses that combined byte string. The denominator adds the same 40 bytes per frame.
 
-Neither denominator includes the PT file container, global descriptors or a production archive implementation. The 40-byte index is a charged convention, not a serialized runnable index. These are not the full-archive measurements from the earlier presentation. No GPU, transfer, local-access latency or serving-throughput claim is made.
+Neither denominator includes the PT file container, global descriptors or a production archive implementation. The 40-byte index is a charged convention, not a serialized runnable index. No GPU, transfer, local-access latency or serving-throughput claim is made.
 
 ## Results
 
@@ -77,7 +77,7 @@ A negative difference means the combined serialization is larger. This compariso
 
 A larger compression page is not automatically the best serving page. For one isolated token request, decoding an entire 256-token full page touches up to 16 times as many token records as a 16-token full page. This is a geometry bound, not measured latency, and does not include cache reuse or multi-page requests. Tail sizes and request boundaries matter.
 
-These fresh measurements replace the need to extrapolate a page-size trend from the archived captures. Their absolute ratios must not be presented as a reproduction of the older study, because the captures, Qwen shape, request handling and DeepSeek coverage differ.
+These measurements describe the four published FP8 inputs and the stated page layouts and accounting scopes.
 
 ## Reproduction and evidence
 
