@@ -1,0 +1,15 @@
+{
+  "analysis.md": "5c2c784923c20a4ac7a985a569fc67f6da8828a97ea8a15aecdfff66a6a5f21f",
+  "analysis_zh.md": "60d7e7cb8fe96c9d266fca61369d518ebea12d1a9a1060ed5e91936259e263f5",
+  "analyze.py": "729b79e4c4c293b2229da0c37c198429a6dc3a2d0119ee2d5bf0955ffa88bbe1",
+  "input_manifest.json": "41585cff189874414d2a3c170b2e3d885a9140005f370811acf812dad66d025a",
+  "kv_pages.py": "e720f76401d5687d8f4a7eff697a4a4445185b238f7ec51ab18fc28d6d88f3dd",
+  "payload_only.png": "a46afbbbecd00ddfbf115b7ee98cf37b45bd422874522de251cedde5ebd81dc3",
+  "payload_only.svg": "495e3a55fa564394a2fb2b0836906652786e2f75f8c92cce89498e3645c7fd7b",
+  "results.csv": "fbd623c8b04515c6c528cf0168ea318eac23486932bf3260320a4b7ebca63f83",
+  "results.json": "01eb5ea39abbc68fa3f1919abe6e9adfed30241b63a7f35dab2976f63a967d39",
+  "run_sweep.py": "27fd8a2bfbe87307bc9a3c333041439ffc1e710cd5393d481a73e123cdbf6bba",
+  "scaled_record.png": "ab113661201c0815d3ee38919f300fd6d53c64d2abff341c1460e06e0a7fa647",
+  "scaled_record.svg": "671ac27ce367b85c94d6d443473ad5e1e000f2c3757e638b2420f37090f8c94a",
+  "validation.json": "a1a493665e97d632826044e33385df69598a6aedfb705e86ec853593882dab1a"
+}
