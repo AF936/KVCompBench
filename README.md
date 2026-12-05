@@ -27,6 +27,17 @@ Compressing the KV cache is one of the most effective ways to cut the memory foo
 
 Detailed documentation: [installation management](benchmark/compression_framework/INSTALLATION.md), [measurement caching](benchmark/compression_framework/MEASUREMENT_CACHE.md), [codec plugins](benchmark/compression_framework/PLUGINS.md), and [AutoSelection usage](benchmark/autoselection/README.md).
 
+## Public dataset
+
+[Download KVCompBench-KV on Hugging Face](https://huggingface.co/datasets/AF936/KVCompBench-KV): six BF16/scaled-FP8 inputs, with capture provenance, data licence and integrity manifest. See [download and verification instructions](benchmark/DATASETS.md).
+
+```bash
+python3 kvbench.py data download
+python3 kvbench.py data verify
+```
+
+Downloads use a pinned dataset revision and check file sizes and SHA-256. Existing verified files are reused; mismatched inputs are preserved unless replacement is explicitly requested.
+
 ## Quick start
 
 Use the root-level `kvbench.py` entry point with 64-bit Python 3.10 or later. On Linux, use `python3`; on Windows, use `python` or `py -3`.
@@ -40,7 +51,7 @@ python3 kvbench.py run --cpu-only --codecs identity,gzip,zlib,bz2,lzma --output 
 python3 kvbench.py cli list
 ```
 
-Place compatible input tensors in `benchmark/input/` and edit the dataset sections of `benchmark/settings.txt` before validation. The CPU commands above explicitly restrict codec selection and execution paths. Adjust scheduler worker counts to the available resources.
+Download the public inputs with `python3 kvbench.py data download`, or place compatible input tensors in `benchmark/input/` and edit the dataset sections of `benchmark/settings.txt` before validation. The CPU commands above explicitly restrict codec selection and execution paths. Adjust scheduler worker counts to the available resources.
 
 The basic setup creates a project-local CPU environment with CPU PyTorch and core dependencies. Optional codecs are installed separately. Setup records the environment in `benchmark/settings.txt`; an existing interpreter can be selected through `environment.python`.
 
