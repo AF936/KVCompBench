@@ -17,7 +17,7 @@ Our current study compares codec behavior on the **same FP8 payloads and a consi
 ## TL;DR
 
 - **Page geometry matters.** In the Qwen E4M3FN export, moving Zstd-3 from 16 to 256 tokens per independent page improves the raw payload ratio from 1.185× to 1.354×.
-- **Compression varies by layer.** Early Qwen layers are much more compressible than later layers. That motivates group-aware compression policies, but it must be checked on independent requests.
+- **Compression varies by layer.** Early Qwen layers are much more compressible than later layers. That motivates group-aware compression policies, but this needs validation on independent requests.
 - **A reversible transform is not free.** Channel-major reordering modestly improves some Qwen ratios but costs CPU preprocessing and GPU inverse-transform throughput; for the tested DeepSeek MLA-style data it adds little value.
 
 ## Measurement protocol
@@ -26,14 +26,14 @@ The exported Qwen data contains **16 K/V layers**, each with separate tensors of
 
 We evaluate **E4M3FN and E5M2** without re-quantizing. Each layer-level token window is compressed independently. Reported compression ratios divide original FP8 payload bytes by codec payload bytes **plus 40 B of indexing per frame**; auxiliary scale data and full serving record descriptors are excluded. All reported codec outputs pass byte-exact recovery.
 
-Throughput is computed from **uncompressed FP8 bytes / elapsed time**. CPU numbers use a single process with per-frame encoding. GPU figures use nvCOMP with compressed input, output buffers, and decoder configuration already resident and prepared on an RTX 5090; the timed scope includes GPU decompression and synchronization, but **excludes H2D/D2H transfers**. Qwen/DeepSeek E4M3FN Zstd-3 and Zstd-6 use three matched independent reruns and report medians; DeepSeek E5M2 Zstd-3 uses a separate three-run median. Other throughput figures come from previous runs.
+Throughput is computed from **uncompressed FP8 bytes / elapsed time**. CPU numbers use a single process with per-frame encoding. GPU figures use nvCOMP with compressed input, output buffers, and decoder configuration already resident on an RTX 5090; the timed scope includes GPU decompression and synchronization, but **excludes H2D/D2H transfers**. Qwen/DeepSeek E4M3FN Zstd-3 and Zstd-6 use three matched independent reruns and report medians; DeepSeek E5M2 Zstd-3 uses a separate three-run median. Other throughput figures come from earlier single-pass runs under the same measurement convention.
 
 
 ## Finding 1 — Compression is sensitive to chunk size
 
 ![Compression ratio versus tokens per independently decodable page](figures/chunk_size.png)
 
-*Figure 1. Qwen curves cover all 16 exported layers; DeepSeek curves use three sampled layers. The panels intentionally have distinct coverage and should not be treated as equal-sized experiments.*
+*Figure 1. Qwen curves cover all 16 exported layers; DeepSeek curves use three sampled layers. The panels intentionally have distinct coverage and should not be treated as equal-sized experiments. DeepSeek values therefore differ from the full-export tables below.*
 
 For Qwen, 16 tokens per page correspond to 32 KiB of raw K+V per layer; for DeepSeek shared latent, they represent only 8 KiB. A larger independent frame allows the codec to exploit more local repetition, but it also increases the amount of KV to read and expand for a partial hit. Benchmarking only arbitrary 512-byte slices obscures that tradeoff.
 
@@ -41,7 +41,7 @@ For Qwen, 16 tokens per page correspond to 32 KiB of raw K+V per layer; for Deep
 
 The following two tables report **raw (no preprocessing)** 256-token frames. Both CPU and GPU throughput use **uncompressed KV GB/s**. Brotli is included as a CPU-only baseline; no GPU throughput is inferred for it. The full eight-codec E4M3FN GPU comparison includes Zstd-6 and Snappy, which were additionally measured for this figure.
 
-### Qwen3.8-27B
+### Qwen3-32B
 | FP8 | Codec | Ratio | CPU encode GB/s | GPU decode GB/s |
 | --- | --- | --- | --- | --- |
 | E4M3FN | Zstd-1 | 1.327× | 0.244 | 20.09 |
@@ -81,8 +81,8 @@ The following two tables report **raw (no preprocessing)** 256-token frames. Bot
 | E5M2 | LZ4-HC 9 | 1.009× | 0.045 | 78.27 |
 | E5M2 | Brotli 5 | 1.416× | 0.107 | CPU-only |
 
-Brotli-5 achieves **1.809× on Qwen E5M2** but with much slower CPU encoding than Zstd-3 and no measured GPU decompressor. LZ4-HC9 offers a modest improvement over LZ4 on Qwen at a substantial CPU cost, while both provide little or no compression on the tested DeepSeek payloads.
-In a direct, matched **three-run comparison** on E4M3FN, Zstd-3 versus Zstd-6 GPU decoding gives **29.50 vs. 29.75 GB/s** on Qwen and **35.52 vs. 34.51 GB/s** on DeepSeek. Their GPU decode speeds are therefore comparable, not consistently better at level 6. Zstd-6 gains only ~0.20% in Qwen compression ratio while nearly halving CPU encoding throughput (**0.217 to 0.104 GB/s**). This is why **Zstd-3 remains a practical balanced default**, rather than claiming a universally optimal level based on one decoder timing.
+Brotli-5 achieves **1.809× on Qwen E5M2** but with much slower CPU encoding than Zstd-3 and no measured GPU decompressor. LZ4-HC 9 offers a modest improvement over LZ4 on Qwen at a substantial CPU cost, while both provide little or no compression on the tested DeepSeek payloads.
+In a direct, matched **three-run comparison** on E4M3FN, Zstd-3 versus Zstd-6 GPU decoding gives **29.50 vs. 29.75 GB/s** on Qwen and **35.52 vs. 34.51 GB/s** on DeepSeek. Their GPU decode speeds are therefore comparable, with no consistent advantage for level 6. Zstd-6 gains only ~0.20% in Qwen compression ratio while nearly halving CPU encoding throughput (**0.217 to 0.104 GB/s**). This is why **Zstd-3 remains a practical balanced default**, rather than claiming a universally optimal level based on one decoder timing.
 
 ![E4M3FN codec throughput versus compression ratio](figures/codec_tradeoff.png)
 
@@ -121,6 +121,8 @@ The following **full-export Zstd-3** measurements include the change in compress
 | DeepSeek | E5M2 | Channel-major | 1.406× | -0.24% | 0.312 | 20.04 |
 | DeepSeek | E5M2 | FP8 field separation | 1.108× | -21.40% | 0.057 | 23.91 |
 
+*Note: the raw-layout GPU decode figures in this table come from the full-export runs and differ from the matched three-run medians reported in Finding 2 (for example, 29.50 GB/s for Qwen E4M3FN Zstd-3), because the run configurations differ; the two sets should not be mixed.*
+
 The **compression-ratio uplift** is modest even in the best case: Qwen E4M3FN improves from 1.354× to 1.368× (**+1.02%**) with channel-major layout, and Qwen E5M2 from 1.709× to 1.733× (**+1.37%**). Both changes reduce GPU decode + inverse throughput from about 21–22 GB/s to about 11–12 GB/s. Channel-major does **not** improve the two DeepSeek formats. Sign-byte remapping is almost neutral for ratio, while FP8 sign/exponent/mantissa field separation worsens Zstd-3 ratios on these raw captures.
 
 The full-export GPU runs also include **bitshuffle** for Qwen E4M3FN, where it reduces the Zstd-3 ratio from 1.354× to 1.255× (**−7.32%**) and GPU decode+inverse throughput from 21.33 to 18.77 GB/s. Other full-export format/method combinations were not all run (in particular, DeepSeek E5M2 sign-byte remapping); missing rows are **not measurements**. We screened additional transforms (anchor XOR, token/channel reordering, and KV regrouping) on limited layers: the 130-case sampled-layer CPU matrix will be included with the future reproducible benchmark release; those sampled numbers are not mixed into the full-export GPU table.
@@ -131,7 +133,7 @@ The full-export GPU runs also include **bitshuffle** for Qwen E4M3FN, where it r
 
 *Figure 4. In an unoptimized pageable-DRAM measurement, packed H2D + nvCOMP setup + GPU decode was slower than a single raw H2D. The setup differs from GDS/RDMA and from LMCache's production serving pipeline; these numbers establish a caution, not a conclusion about those paths.*
 
-This is why the RFC benchmark should distinguish codec throughput from real transfer latency, while first-party integration work should evaluate the end-to-end pipeline once layout, frame descriptors, GPU staging, and synchronization are defined.
+This is why the RFC benchmark should distinguish codec throughput from real transfer latency, while integration work in a real serving pipeline should evaluate the end-to-end pipeline once layout, frame descriptors, GPU staging, and synchronization are defined.
 
 ## Reproducibility and limitations
 
@@ -143,6 +145,6 @@ This is why the RFC benchmark should distinguish codec throughput from real tran
 
 ## Next steps
 
-We plan to align the benchmark with the LMCache GPU decompression record format and codec APIs, obtain independent KV traces for train/test separation, and evaluate real L2 retrieval. **No additional preprocessing is being introduced for the three new baselines.**
+We plan to align the benchmark with the LMCache GPU decompression record format and codec APIs, obtain independent KV traces for train/test separation, and evaluate real L2 retrieval.
 
 For coordination, see [LMCache RFC #4498](https://github.com/LMCache/LMCache/issues/4498) and the Zstd/portable-record interface discussions in [#5479](https://github.com/LMCache/LMCache/pull/5479) and [#5480](https://github.com/LMCache/LMCache/pull/5480).
