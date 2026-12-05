@@ -90,4 +90,4 @@ These exports do not establish cross-request generalization. Codec rates exclude
 
 The accompanying `analysis.json` contains all paired values, selected examples and source SHA-256 hashes. `plot.py` regenerates the three figures with NumPy and Matplotlib. Source tables are tracked under `benchmark/output/raw/full/` and `benchmark/output/auto/full/run/`.
 
-AutoSelection and the raw-codec evaluation code are open source at [KVCompBench](https://github.com/AF936/KVCompBench).
+AutoSelection and the raw-codec evaluation code are open source at [KVCompBench](https://github.com/hpdss-group/KVCompBench).
