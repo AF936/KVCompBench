@@ -21,7 +21,7 @@ for name,label,color,marker in styles:
                                        ('scaled_record','payload + scales','--','white')]:
         ys=[lookup[name,scope,t]['compression_ratio'] for t in run['page_tokens']]
         ax.plot(run['page_tokens'],ys,label=label+' · '+suffix,color=color,linestyle=linestyle,
-                linewidth=2.4,marker=marker,markersize=7,markerfacecolor=face,markeredgewidth=1.5)
+                linewidth=1.4,marker=marker,markersize=4.5,markerfacecolor=face,markeredgewidth=1.0)
 ax.set_xscale('log',base=2)
 ax.set_xticks(run['page_tokens'],[str(t) for t in run['page_tokens']])
 ax.set_xlabel('Tokens per independent page')
