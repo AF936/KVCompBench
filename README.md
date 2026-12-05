@@ -5,14 +5,14 @@
 KVCompBench is an open benchmark for KV cache compression in LLM serving. It evaluates codecs under consistent data layouts, frame boundaries, correctness requirements, and performance accounting — starting with **lossless compression** of BF16 and FP8 KV data.
 
 <!-- report-site-link:start -->
-**Interactive benchmark report:** [Open online report](https://af936.github.io/KVCompBench/)
+**Interactive benchmark report:** [Open online report](https://hpdss-group.github.io/KVCompBench/)
 <!-- report-site-link:end -->
 
 <!-- research-blog-link:start -->
-**Research blog:** [Lossless compression of scaled FP8 KV caches](https://af936.github.io/KVCompBench/blog/fp8-lossless-2026/)
+**Research blog:** [Lossless compression of scaled FP8 KV caches](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
 <!-- research-blog-link:end -->
 
-💻 **Code and results:** the [`KVCompBench-lossless`](https://github.com/AF936/KVCompBench/tree/KVCompBench-lossless) branch
+💻 **Data, code and results:** the [`KVCompBench-lossless`](https://github.com/hpdss-group/KVCompBench/tree/KVCompBench-lossless) branch
 
 ## What's available
 
@@ -26,7 +26,7 @@ The lossless release lives on the `KVCompBench-lossless` branch and already cont
 
 ## Quick start
 
-See the [branch README](https://github.com/AF936/KVCompBench/blob/KVCompBench-lossless/README.md) for full installation and usage documentation. In short:
+See the [branch README](https://github.com/hpdss-group/KVCompBench/blob/KVCompBench-lossless/README.md) for full installation and usage documentation. In short:
 
 ```bash
 python3 kvbench.py --help
@@ -45,7 +45,7 @@ Supply compatible input tensors and review `benchmark/settings.txt` before runni
 
 ## Feedback
 
-Questions and collaboration are welcome — please [open an issue](https://github.com/AF936/KVCompBench/issues).
+Questions and collaboration are welcome — please [open an issue](https://github.com/hpdss-group/KVCompBench/issues).
 
 ## License
 
