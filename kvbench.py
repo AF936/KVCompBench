@@ -73,9 +73,15 @@ def wsl_command(args, settings, argv):
     return command
 
 def main():
+    # Dataset preparation works before setup and never allocates a GPU or invokes WSL.
+    if len(sys.argv) > 1 and sys.argv[1] == 'data':
+        sys.path.insert(0, str(B))
+        from dataset_download import main as data_main
+        raise SystemExit(data_main(sys.argv[2:]))
     from codec_manager import install,inventory,select
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='command',required=True)
+    sub.add_parser('data', help='List, download or verify public KV data (use data --help)')
     setup=sub.add_parser('setup',help='Install only selected codecs from pinned manifests')
     setup.add_argument('--codecs')
     setup.add_argument('--device',choices=['cpu','cuda13'],default='cpu')
@@ -179,4 +185,6 @@ def main():
         call(command,environment(settings))
 if __name__=='__main__':
     try:main()
-    except Exception as error:raise SystemExit('Error: '+str(error)+'\nFor build failures, inspect the selected environment\'s kvcompbench/install.log.')
+    except Exception as error:
+        hint = '' if len(sys.argv)>1 and sys.argv[1]=='data' else '\nFor build failures, inspect the selected environment\'s kvcompbench/install.log.'
+        raise SystemExit('Error: '+str(error)+hint)
