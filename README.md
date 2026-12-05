@@ -60,6 +60,7 @@ The basic setup creates a project-local CPU environment with CPU PyTorch and cor
 
 - **Xinyang Liu** — lead developer and maintainer. Beijing Institute of Technology; joining the University of Chinese Academy of Sciences as a Ph.D. student.
 - **Zedong Liu** — Institute of Computing Technology, Chinese Academy of Sciences.
+- **Xinyang Ma** — Institute of Computing Technology, Chinese Academy of Sciences.
 - **Dingwen Tao** — Institute of Computing Technology, Chinese Academy of Sciences.
 
 KVCompBench is developed by the High-Performance Data Systems and Software Group (HPDSS) at the Institute of Computing Technology, Chinese Academy of Sciences.
