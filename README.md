@@ -4,7 +4,7 @@
 
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Interactive report](https://img.shields.io/badge/report-interactive-green.svg)](https://hpdss-group.github.io/KVCompBench/)
+[![Interactive report](https://img.shields.io/badge/report-interactive-green.svg)](https://af936.github.io/KVCompBench/)
 
 <!-- report-site-link:start -->
 **Interactive benchmark report:** [Open online report](https://af936.github.io/KVCompBench/)
