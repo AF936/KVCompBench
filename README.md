@@ -7,7 +7,7 @@
 [![Interactive report](https://img.shields.io/badge/report-interactive-green.svg)](https://hpdss-group.github.io/KVCompBench/)
 
 <!-- report-site-link:start -->
-**Interactive benchmark report:** [Open online report](https://af936.github.io/KVCompBench/)
+**Interactive benchmark report:** [Open online report](https://hpdss-group.github.io/KVCompBench/)
 <!-- report-site-link:end -->
 
 Compressing the KV cache is one of the most effective ways to cut the memory footprint and data-movement cost of LLM serving. Most widely used approaches quantize the cache and accept some loss of accuracy. KVCompBench studies the complementary, lossless route: codecs that reconstruct every byte exactly, carry no accuracy risk, and stack on top of quantized caches. It benchmarks BF16 caches and scaled FP8 caches under one consistent set of data layouts, frame boundaries, correctness checks, and timing rules.
