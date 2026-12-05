@@ -9,3 +9,7 @@ This directory is excluded from the current report website. The study has not be
 ## Historical numerical material
 
 The original [130-row, 256-token preprocessing CSV](sources-20261109/fp8_preprocessing_256token.csv) and its [source and scope notes](sources-20261109/README.md) are archived separately. The original page-size sweep numerical data and plotting script have not been recovered. The CSV does not reproduce the page-size curve.
+
+## Full-archive page-size figure from the four-slide presentation
+
+The separate [four-series full-archive sweep](full-archive-page-size-20261109/README.md) includes its original numerical snapshot, 20 selected records, CSV, original presentation script and embedded figure. This is a different experiment/accounting contract from the older two-panel payload-only figure above.
