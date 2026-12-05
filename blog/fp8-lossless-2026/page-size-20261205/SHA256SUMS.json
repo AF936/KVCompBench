@@ -11,5 +11,8 @@
   "run_sweep.py": "27fd8a2bfbe87307bc9a3c333041439ffc1e710cd5393d481a73e123cdbf6bba",
   "scaled_record.png": "ab113661201c0815d3ee38919f300fd6d53c64d2abff341c1460e06e0a7fa647",
   "scaled_record.svg": "671ac27ce367b85c94d6d443473ad5e1e000f2c3757e638b2420f37090f8c94a",
-  "validation.json": "a1a493665e97d632826044e33385df69598a6aedfb705e86ec853593882dab1a"
+  "validation.json": "a1a493665e97d632826044e33385df69598a6aedfb705e86ec853593882dab1a",
+  "page_size_accounting.svg": "7971e93b3372a093ea7ef72daf7d0080bbd3bcc2b13b323695d040a07daaa406",
+  "page_size_accounting.png": "de39aee02aa3c2005bca4caa93a57ab06fda45e3625db17ddd4df32c6a1f5107",
+  "plot_page_size.py": "7e2d4030201b4afcfcbf4baef0b9229480d72fe1641db6f999c434e476617cbf"
 }
