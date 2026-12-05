@@ -1,9 +1,6 @@
 {
-  "description": "Page geometry for the fixed-geometry comparisons in sections 1, 3 and 4 of the scaled-FP8 note: the configured page and the mean original page size actually paged for each export.",
-  "provenance": {
-    "configured": "benchmark/output/auto/full/run/CPU-GPU/<dataset>/experiment.json, fields manifest.<file>.layout and manifest.<file>.sha256",
-    "measured": "benchmark/output/raw/full/source-summary.csv, scope=source rows, raw_bytes / blocks; rows for the lc-search codecs report 8 fewer blocks and are excluded"
-  },
+  "description": "Configured page geometry for the fixed-geometry comparisons in sections 1, 3 and 4 of the scaled-FP8 note. These are configuration values, not measured output.",
+  "provenance": "Extracted from benchmark/output/auto/full/run/CPU-GPU/<dataset>/experiment.json, fields manifest.<file>.layout and manifest.<file>.sha256.",
   "datasets": [
     {
       "dataset": "common_deepseek_bf16.pt",
@@ -14,12 +11,7 @@
       "layout": "kv",
       "axes": "layer,token,latent",
       "kv_semantics": "shared",
-      "sha256": "e98abf7d79cec53df86dc0f5ec14cae3aa7ab4cd17702878ea3d4220ad6b700d",
-      "measured": {
-        "blocks": 2752,
-        "raw_bytes": 323855360,
-        "mean_page_bytes": 117680.0
-      }
+      "sha256": "e98abf7d79cec53df86dc0f5ec14cae3aa7ab4cd17702878ea3d4220ad6b700d"
     },
     {
       "dataset": "common_deepseek_fp8_e4m3fn.pt",
@@ -30,12 +22,7 @@
       "layout": "kv",
       "axes": "layer,token,latent",
       "kv_semantics": "shared",
-      "sha256": "abe59bc25414aa775b7f478a1fc89f5be655f980d278d47cdfa79db5c55204cb",
-      "measured": {
-        "blocks": 2064,
-        "raw_bytes": 163192740,
-        "mean_page_bytes": 79066.25
-      }
+      "sha256": "abe59bc25414aa775b7f478a1fc89f5be655f980d278d47cdfa79db5c55204cb"
     },
     {
       "dataset": "common_deepseek_fp8_e5m2.pt",
@@ -46,12 +33,7 @@
       "layout": "kv",
       "axes": "layer,token,latent",
       "kv_semantics": "shared",
-      "sha256": "ea7b7476132eaa19b32bb746628ce4a4f651f3d9979670effaa6b4610b1ea334",
-      "measured": {
-        "blocks": 2064,
-        "raw_bytes": 163192740,
-        "mean_page_bytes": 79066.25
-      }
+      "sha256": "ea7b7476132eaa19b32bb746628ce4a4f651f3d9979670effaa6b4610b1ea334"
     },
     {
       "dataset": "common_qwen_bf16.pt",
@@ -62,12 +44,7 @@
       "layout": "kv",
       "axes": "layer,kv,batch,head,token,dim",
       "kv_semantics": "separate",
-      "sha256": "55ea2ef26d4f5f63af7012ab6927a906c95dc58b6cc48da6493cfdcda6269eea",
-      "measured": {
-        "blocks": 15360,
-        "raw_bytes": 1996488704,
-        "mean_page_bytes": 129979.73
-      }
+      "sha256": "55ea2ef26d4f5f63af7012ab6927a906c95dc58b6cc48da6493cfdcda6269eea"
     },
     {
       "dataset": "common_qwen_fp8_e4m3fn.pt",
@@ -78,12 +55,7 @@
       "layout": "kv",
       "axes": "layer,kv,batch,head,token,dim",
       "kv_semantics": "separate",
-      "sha256": "ec9d868a59299e9603c3e95dba2ebe4c8d33e079edcfaf8fa4424fa74d01defe",
-      "measured": {
-        "blocks": 11776,
-        "raw_bytes": 1029439488,
-        "mean_page_bytes": 87418.43
-      }
+      "sha256": "ec9d868a59299e9603c3e95dba2ebe4c8d33e079edcfaf8fa4424fa74d01defe"
     },
     {
       "dataset": "common_qwen_fp8_e5m2.pt",
@@ -94,12 +66,7 @@
       "layout": "kv",
       "axes": "layer,kv,batch,head,token,dim",
       "kv_semantics": "separate",
-      "sha256": "05a908d313f75019a8f54f53f5a67f4d9352a3ecd189314b40a1cc32246771ed",
-      "measured": {
-        "blocks": 11776,
-        "raw_bytes": 1029439488,
-        "mean_page_bytes": 87418.43
-      }
+      "sha256": "05a908d313f75019a8f54f53f5a67f4d9352a3ecd189314b40a1cc32246771ed"
     }
   ]
 }
