@@ -1,8 +1,8 @@
 {
   "schema": "autoselection-cell-v1",
   "counts": {
-    "reused": 0,
-    "invalidated": 0,
+    "reused": 221,
+    "invalidated": 46,
     "failed": 0
   },
   "omissions": {},
@@ -539,10 +539,6 @@
       },
       "imports": {},
       "artifacts": {
-        "native/lc/libgpu.so": {
-          "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/libgpu.so",
-          "sha256": "5909c6207acbc8a62de6625367f199f416d4424bfc0b7451b043512fd170122a"
-        },
         "native/lc/libcpu.so": {
           "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/libcpu.so",
           "sha256": "1ab105c044503ff5032aec39534b0057ab56e79ecc4c3d450959eb1aed631d94"
@@ -550,6 +546,10 @@
         "native/lc/build-info.json": {
           "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/build-info.json",
           "sha256": "0236cffdbeed566795246f4ae674dc79d3d1ba9a9a6ee6a091c86fff846d703c"
+        },
+        "native/lc/libgpu.so": {
+          "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/libgpu.so",
+          "sha256": "5909c6207acbc8a62de6625367f199f416d4424bfc0b7451b043512fd170122a"
         }
       },
       "torch_cuda_build": "13.0",
@@ -1361,10 +1361,6 @@
       },
       "imports": {},
       "artifacts": {
-        "native/lc/libgpu.so": {
-          "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/libgpu.so",
-          "sha256": "5909c6207acbc8a62de6625367f199f416d4424bfc0b7451b043512fd170122a"
-        },
         "native/lc/libcpu.so": {
           "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/libcpu.so",
           "sha256": "1ab105c044503ff5032aec39534b0057ab56e79ecc4c3d450959eb1aed631d94"
@@ -1372,6 +1368,10 @@
         "native/lc/build-info.json": {
           "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/build-info.json",
           "sha256": "0236cffdbeed566795246f4ae674dc79d3d1ba9a9a6ee6a091c86fff846d703c"
+        },
+        "native/lc/libgpu.so": {
+          "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/libgpu.so",
+          "sha256": "5909c6207acbc8a62de6625367f199f416d4424bfc0b7451b043512fd170122a"
         }
       },
       "torch_cuda_build": "13.0",
@@ -2183,10 +2183,6 @@
       },
       "imports": {},
       "artifacts": {
-        "native/lc/libgpu.so": {
-          "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/libgpu.so",
-          "sha256": "5909c6207acbc8a62de6625367f199f416d4424bfc0b7451b043512fd170122a"
-        },
         "native/lc/libcpu.so": {
           "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/libcpu.so",
           "sha256": "1ab105c044503ff5032aec39534b0057ab56e79ecc4c3d450959eb1aed631d94"
@@ -2194,6 +2190,10 @@
         "native/lc/build-info.json": {
           "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/build-info.json",
           "sha256": "0236cffdbeed566795246f4ae674dc79d3d1ba9a9a6ee6a091c86fff846d703c"
+        },
+        "native/lc/libgpu.so": {
+          "path": "/data/lxy/benchmark_5090/.venvs/linux-x86_64-paper-cuda13/native/lc/libgpu.so",
+          "sha256": "5909c6207acbc8a62de6625367f199f416d4424bfc0b7451b043512fd170122a"
         }
       },
       "torch_cuda_build": "13.0",

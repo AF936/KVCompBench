@@ -96,9 +96,30 @@ def main(dataset=None):
                         help="Verify two GPU-GPU codecs with their native batch plans and exit")
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--round-id")
+    parser.add_argument("--probe-first", action="store_true",
+                        help="Order full-slice measurements by sample values instead of "
+                             "cross-codec inference")
+    parser.add_argument("--probe-calibration", choices=("auto", "none", "file"), default="auto",
+                        help="How to correct sample gain: auto recomputes, none never scales, "
+                             "file reads --probe-calibration-file")
+    parser.add_argument("--probe-calibration-file", type=Path)
+    parser.add_argument("--min-full-tests", type=int, default=5)
     args = parser.parse_args()
     if args.sample < 1 or not 0 <= args.encode_weight <= 1:
         parser.error("Invalid sample count or throughput weight")
+    if args.min_full_tests < 1:
+        parser.error("min_full_tests must be positive")
+    if args.probe_calibration == "file" and not (
+            args.probe_calibration_file and args.probe_calibration_file.is_file()):
+        parser.error("--probe-calibration file requires an existing --probe-calibration-file")
+    probe, ranker = None, None
+    if args.probe_first:
+        import probe_policy
+        ranker = probe_policy.ranker(args.path, args.probe_calibration,
+                                     args.probe_calibration_file or "")
+        probe = dict(version=probe_policy.POLICY_VERSION, mode=args.probe_calibration,
+                     file=str(args.probe_calibration_file or ""),
+                     min_full_tests=args.min_full_tests)
     if args.check_only and args.path != "GPU-GPU":
         parser.error("--check-only requires GPU-GPU")
     if not os.environ.get("CUDA_VISIBLE_DEVICES"):
@@ -187,13 +208,16 @@ def main(dataset=None):
     args.output.mkdir(parents=True, exist_ok=True)
     spec = json.dumps(dict(
         scripts={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                 for p in (Path(__file__), Path(__file__).with_name("autoselect.py"))},
-        policy=__import__("adaptive_policy").POLICY_VERSION, baseline=hashlib.sha256((result/"result.csv").read_bytes()).hexdigest(),
+                 for p in (Path(__file__), Path(__file__).with_name("autoselect.py"),
+                           *((Path(__file__).with_name("probe_policy.py"),) if probe else ()))},
+        policy=__import__("adaptive_policy").POLICY_VERSION + (
+            "+" + probe["version"] if probe else ""), baseline=hashlib.sha256((result/"result.csv").read_bytes()).hexdigest(),
         manifest=manifest, route=args.path, gpu=torch.cuda.get_device_name(),
         vram_bytes=torch.cuda.get_device_properties(0).total_memory, platform=platform.platform(),
         distributions=sorted((p.metadata.get("Name") or "", p.version) for p in distributions()),
         torch=torch.__version__, cuda=torch.version.cuda, batch="native-encode-and-decode", sample=args.sample,
-        repeats=2, base=base, usable=sorted(usable)), sort_keys=True)
+        repeats=2, base=base, usable=sorted(usable),
+        **({"probe": probe} if probe else {})), sort_keys=True)
     db = sqlite3.connect(args.output/"progress.sqlite")
     db.execute("CREATE TABLE IF NOT EXISTS metadata(spec TEXT PRIMARY KEY)")
     db.execute("CREATE TABLE IF NOT EXISTS results(dataset,config,codec,scope,value,when_ns,"
@@ -242,7 +266,7 @@ def main(dataset=None):
     run_schedule(db, rows, base, CONFIGS, args.stage, lambda: points,
                  lambda codec, config, scope: run_cells(codec, [config], scope),
                  get_prediction_points=lambda: round_state.prior_points(points, rows, args.encode_weight, CONFIGS),
-                 progress=round_state)
+                 progress=round_state, ranker=ranker, min_full_tests=args.min_full_tests)
 
 
 if __name__ == "__main__":

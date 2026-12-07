@@ -2,7 +2,7 @@
 
 The study compares native codecs, same-codec full-input preprocessing pairs and recorded timing costs.
 
-Figure inputs, all 118 matched pairs and source SHA-256 hashes are in `figures-current-20261204/analysis.json`. Run `python plot.py` in that directory with NumPy and Matplotlib installed to regenerate the figures.
+Figure inputs, all 129 matched pairs and source SHA-256 hashes are in `figures-current-20261204/analysis.json`. The auto/full figures use the 7 December probe-first round `edcf01e9d8a043f09cefda047c020ebd`: 82 of 129 pairs improve compression, and none improves both compression and the recorded equal-weight rate proxy. Run `python plot.py` in that directory with NumPy and Matplotlib installed to regenerate the figures.
 
 ## Token-page sweep
 

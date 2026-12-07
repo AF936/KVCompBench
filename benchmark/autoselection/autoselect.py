@@ -235,9 +235,30 @@ def main(dataset=None):
     parser.add_argument("--encode-weight", type=float, default=0.5)
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--round-id")
+    parser.add_argument("--probe-first", action="store_true",
+                        help="Order full-slice measurements by sample values instead of "
+                             "cross-codec inference")
+    parser.add_argument("--probe-calibration", choices=("auto", "none", "file"), default="auto",
+                        help="How to correct sample gain: auto recomputes, none never scales, "
+                             "file reads --probe-calibration-file")
+    parser.add_argument("--probe-calibration-file", type=Path)
+    parser.add_argument("--min-full-tests", type=int, default=5)
     args = parser.parse_args()
     if args.small_per_file <= 0 or not 0 <= args.encode_weight <= 1:
         parser.error("Invalid sampling count or weight")
+    if args.min_full_tests < 1:
+        parser.error("min_full_tests must be positive")
+    if args.probe_calibration == "file" and not (
+            args.probe_calibration_file and args.probe_calibration_file.is_file()):
+        parser.error("--probe-calibration file requires an existing --probe-calibration-file")
+    probe, ranker = None, None
+    if args.probe_first:
+        import probe_policy
+        ranker = probe_policy.ranker("CPU-CPU", args.probe_calibration,
+                                     args.probe_calibration_file or "")
+        probe = dict(version=probe_policy.POLICY_VERSION, mode=args.probe_calibration,
+                     file=str(args.probe_calibration_file or ""),
+                     min_full_tests=args.min_full_tests)
     root = args.benchmark.resolve()
     sys.path[:0] = [str(root/"benchmark"), str(root/"benchmark/compression_framework")]
     from adapters.benchmark_cpu import CPUBackend
@@ -272,12 +293,14 @@ def main(dataset=None):
     omissions.update(incompatible)
     from importlib.metadata import distributions
     spec = json.dumps(dict(script=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                          policy=__import__("adaptive_policy").POLICY_VERSION, baseline=hashlib.sha256((result/"result.csv").read_bytes()).hexdigest(),
+                          policy=__import__("adaptive_policy").POLICY_VERSION + (
+                              "+" + probe["version"] if probe else ""), baseline=hashlib.sha256((result/"result.csv").read_bytes()).hexdigest(),
                           input=str(args.input.resolve()), manifest=manifest, sample=args.small_per_file,
                           machine=platform.platform(), host=platform.node(), cpu=platform.processor(),
                           packages=sorted((x.metadata.get("Name") or "", x.version) for x in distributions()),
                           python=sys.version, workers=1, batch=1, repeats=2,
-                          warmup="once per page size per repeat"), sort_keys=True)
+                          warmup="once per page size per repeat",
+                          **({"probe": probe} if probe else {})), sort_keys=True)
     db.execute("INSERT OR IGNORE INTO metadata VALUES (?)", (spec,))
     db.commit()
     (args.output/"experiment.json").write_text(spec, encoding="utf-8")
@@ -364,7 +387,7 @@ def main(dataset=None):
     run_schedule(db, rows, base, CONFIGS, args.stage, lambda: points,
                  lambda codec, config, scope: cell(config, codec, scope),
                  get_prediction_points=lambda: round_state.prior_points(points, rows, args.encode_weight, CONFIGS),
-                 progress=round_state)
+                 progress=round_state, ranker=ranker, min_full_tests=args.min_full_tests)
 
 
 if __name__ == "__main__":
