@@ -73,8 +73,16 @@ def knee_signature(points):
 
 
 def run_schedule(db, rows, base, configs, stage, get_points, measure,
-                 min_gain=0.01, patience=3, get_prediction_points=None, progress=None):
+                 min_gain=0.01, patience=3, get_prediction_points=None, progress=None,
+                 ranker=None, min_full_tests=5):
     prediction_points = get_prediction_points or get_points
+    def order(codec):
+        # The heuristic stays the default; a probe ranker only reorders the same
+        # candidates and falls back to it when a sample measurement is missing.
+        points = prediction_points()
+        if ranker is None:
+            return rank(points, configs, codec)
+        return ranker(points, configs, codec, lambda: rank(points, configs, codec))
     state = progress.progress() if progress else {}
     def save():
         if progress:
@@ -94,9 +102,9 @@ def run_schedule(db, rows, base, configs, stage, get_points, measure,
     for codec in nonbase:
         if codec in state.get("b_complete", []):
             continue
-        while len(attempted(codec)) < min(5, len(configs)):
+        while len(attempted(codec)) < min(min_full_tests, len(configs)):
             tested = attempted(codec)
-            ranked = rank(prediction_points(), configs, codec)
+            ranked = order(codec)
             remaining = [p for p in ranked if p["config"] not in tested]
             if not remaining:
                 break
@@ -130,7 +138,7 @@ def run_schedule(db, rows, base, configs, stage, get_points, measure,
         points = get_points()
         for codec in base:
             tested = attempted(codec)
-            for prediction in rank(prediction_points(), configs, codec):
+            for prediction in order(codec):
                 if prediction["config"] not in tested:
                     candidates.append((prediction["upper"], prediction["throughput"],
                                        codec, prediction["config"]))

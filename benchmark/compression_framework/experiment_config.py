@@ -24,9 +24,12 @@ def auto_configuration(config, root):
     run = dict(benchmark=str(Path(root).resolve()), baseline=str(baseline), input=str(inputs),
                output=str(output / "run"), paths="GPU-GPU,CPU-GPU,CPU-CPU", stage="C",
                small_per_file="8", encode_weight="0.5", round_mode="new", round_id="",
-               cuda_visible_devices="")
+               cuda_visible_devices="", probe_first="false", probe_calibration="auto",
+               probe_calibration_file="", min_full_tests="5")
     section = config["autoselection"] if config.has_section("autoselection") else {}
-    for key in ("datasets", "paths", "methods", "stage", "encode_weight", "round_mode", "round_id", "cuda_visible_devices"):
+    for key in ("datasets", "paths", "methods", "stage", "encode_weight", "round_mode", "round_id",
+                "cuda_visible_devices", "probe_first", "probe_calibration", "probe_calibration_file",
+                "min_full_tests"):
         if key in section:
             run[key] = section[key]
     run["small_per_file"] = section.get("sample_pages", "8")

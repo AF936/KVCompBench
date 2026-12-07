@@ -109,6 +109,28 @@ class CellReuse(unittest.TestCase):
         contract = cell_identity.method_contract(CODE, "channel-xor-bitplanes")
         self.assertEqual(contract, json.loads(json.dumps(contract)))
 
+    def test_small_cell_reuses_across_scheduling_but_full_cell_does_not(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE results(dataset,config,codec,scope,value,when_ns)")
+        db.execute("CREATE TABLE schedule(event)")
+        keys = [("qwen", "channel", "zstd:3", "small"), ("qwen", "channel", "zstd:3", "full")]
+        contract = dict(schema="s", baseline={"input_sha256": "x"}, scheduling={"gpu_uuid": "old"})
+        expected = {key: dict(contract, sampling=dict(scope=key[3])) for key in keys}
+        cell_identity.reconcile(db, expected)
+        for key in keys:
+            db.execute("INSERT INTO results VALUES (?,?,?,?,?,?)", (*key, '{"verify":true}', 1))
+        changed = {key: dict(value, scheduling={"gpu_uuid": "new"})
+                   for key, value in expected.items()}
+        counts = cell_identity.reconcile(db, changed)
+        self.assertEqual(counts, dict(reused=1, invalidated=1, failed=0))
+        self.assertEqual(db.execute("SELECT scope FROM results").fetchall(), [("small",)])
+        self.assertEqual(db.execute("SELECT scope,reason FROM invalidated_cells").fetchall(),
+                         [("full", "contract changed")])
+        saved = json.loads(db.execute(
+            "SELECT identity FROM cell_identity WHERE scope='small'").fetchone()[0])
+        self.assertEqual(saved["scheduling"], {"gpu_uuid": "old"})
+
     def test_memory_helper_change_only_invalidates_splitzip(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

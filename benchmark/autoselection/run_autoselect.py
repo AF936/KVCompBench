@@ -67,6 +67,20 @@ def main():
     weight = run.getfloat("encode_weight", 0.5)
     if sample < 1 or not 0 <= weight <= 1:
         parser.error("small_per_file must be positive and encode_weight must be between 0 and 1")
+    probe_first = run.getboolean("probe_first", fallback=False)
+    probe_calibration = (run.get("probe_calibration", "auto") or "auto").strip().lower()
+    min_full_tests = run.getint("min_full_tests", 5)
+    if probe_calibration not in ("auto", "none", "file"):
+        parser.error("probe_calibration must be auto, none or file")
+    if min_full_tests < 1:
+        parser.error("min_full_tests must be positive")
+    calibration_file = None
+    if (run.get("probe_calibration_file", "") or "").strip():
+        calibration_file = Path(run.get("probe_calibration_file")).expanduser()
+        if not calibration_file.is_absolute():
+            calibration_file = Path(__file__).resolve().parents[2] / calibration_file
+    if probe_calibration == "file" and (calibration_file is None or not calibration_file.is_file()):
+        parser.error("probe_calibration_file must point to an existing file when probe_calibration is file")
 
     def path(key):
         return Path(run[key]).resolve()
@@ -86,12 +100,19 @@ def main():
     for route, dataset in ((route, dataset) for route in routes for dataset in datasets):
         target = output / route / dataset
         recipe = dict(methods=sorted(methods), route=route, dataset=dataset, benchmark=str(benchmark),
-                      input=str(inputs), baseline=str(baseline), small_per_file=sample, encode_weight=weight)
+                      input=str(inputs), baseline=str(baseline), small_per_file=sample, encode_weight=weight,
+                      probe_first=probe_first, probe_calibration=probe_calibration,
+                      probe_calibration_file=str(calibration_file or ""), min_full_tests=min_full_tests)
         if route != "CPU-CPU":
             recipe["cuda_visible_devices"] = device or os.environ.get("CUDA_VISIBLE_DEVICES", "")
         sample_flag = "--small-per-file" if route == "CPU-CPU" else "--sample"
         route_args = ["--benchmark", str(benchmark), "--input", str(inputs), "--output", str(target),
-                      "--baseline", str(baseline), "--stage", stage, sample_flag, str(sample), "--encode-weight", str(weight)]
+                      "--baseline", str(baseline), "--stage", stage, sample_flag, str(sample), "--encode-weight", str(weight),
+                      "--probe-calibration", probe_calibration, "--min-full-tests", str(min_full_tests)]
+        if probe_first:
+            route_args.append("--probe-first")
+        if calibration_file is not None:
+            route_args += ["--probe-calibration-file", str(calibration_file)]
         if route != "CPU-CPU":
             route_args += ["--path", route]
         jobs.append(dict(route=route, dataset=dataset, target=target, recipe=recipe,

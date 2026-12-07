@@ -68,6 +68,22 @@ def baseline_contract(baseline, row):
     return contract
 
 
+def comparable(identity, scope):
+    """Identity used to decide whether a stored cell can be reused.
+
+    Small-slice cells only order candidates: their throughput is a heuristic
+    input, and every round re-measures the full-slice cells that publish numbers.
+    The scheduling context (GPU assignment, concurrency limits) is still recorded
+    in the identity but no longer invalidates a sample by itself. Full-slice cells
+    keep the strict contract because their values are reported.
+    """
+    if scope != "small" or not isinstance(identity, dict):
+        return identity
+    value = dict(identity)
+    value.pop("scheduling", None)
+    return value
+
+
 def reconcile(database, expected, configs=None):
     database.execute("CREATE TABLE IF NOT EXISTS cell_identity(dataset,config,codec,scope,identity TEXT,"
                      "PRIMARY KEY(dataset,config,codec,scope))")
@@ -76,6 +92,7 @@ def reconcile(database, expected, configs=None):
     counts = dict(reused=0, invalidated=0, failed=0)
     identities = {tuple(row[:4]): row[4] for row in database.execute("SELECT * FROM cell_identity")}
     records = database.execute("SELECT * FROM results").fetchall()
+    reused = set()
     with database:
         for record in records:
             key = tuple(record[:4])
@@ -84,8 +101,10 @@ def reconcile(database, expected, configs=None):
             old = identities.get(key)
             new = expected.get(key)
             success = json.loads(record[4]).get("verify", False)
-            if success and old is not None and new is not None and json.loads(old) == new:
+            if success and old is not None and new is not None and \
+                    comparable(json.loads(old), key[3]) == comparable(new, key[3]):
                 counts["reused"] += 1
+                reused.add(key)
                 continue
             reason = "failed measurement" if not success else "missing identity" if old is None else "contract changed"
             database.execute("INSERT INTO invalidated_cells VALUES (?,?,?,?,?,?,?,?,?)",
@@ -93,6 +112,9 @@ def reconcile(database, expected, configs=None):
             database.execute("DELETE FROM results WHERE dataset=? AND config=? AND codec=? AND scope=?", key)
             counts["failed" if not success else "invalidated"] += 1
         for key, identity in expected.items():
+            if key in reused:
+                # Keep the contract of the measurement that produced the value.
+                continue
             database.execute("INSERT OR REPLACE INTO cell_identity VALUES (?,?,?,?,?)",
                              (*key, json.dumps(identity, sort_keys=True)))
         # Scheduling decisions depend on the current measurements and baseline.
