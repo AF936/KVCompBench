@@ -5,7 +5,7 @@
 KVCompBench is an open benchmark for KV cache compression in LLM serving. It evaluates codecs under consistent data layouts, frame boundaries, correctness requirements, and performance accounting — starting with **lossless compression** of BF16 and FP8 KV data.
 
 <!-- report-site-link:start -->
-**Interactive benchmark report:** [Open online report](https://hpdss-group.github.io/KVCompBench/)
+**Interactive benchmark report:** [Open online report](https://AF936.github.io/KVCompBench/)
 <!-- report-site-link:end -->
 
 <!-- research-blog-link:start -->
