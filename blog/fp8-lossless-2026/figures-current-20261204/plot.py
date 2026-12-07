@@ -32,7 +32,7 @@ for ax,ds,label in zip(axes.flat,datasets,labels):
   gid='pair-'+str(count);count+=1
   artist=ax.scatter(p['balanced_relative'],p['saved_pp'],s=80,color=colors[p['codec']],marker=markers[family(p['config'])],edgecolors='white',linewidths=.65,alpha=.9,zorder=3);artist.set_gid(gid)
   titles[gid]=f"{label}; codec: {p['codec']}; transform: {p['config']}; extra savings: {p['saved_pp']:.3f} pp; proxy/native: {p['balanced_relative']:.4f}; encode/native: {p['enc_relative']:.4f}; decode/native: {p['dec_relative']:.4f}"
- ax.set_xscale('log');ax.set_xlim(.05,1.6);ax.set_ylim(-10,19);ax.set_title(f'{label}  (n={len(ps)})',loc='left',pad=12);ax.set_xlabel('Recorded codec-rate proxy / native',labelpad=8);ax.set_ylabel('Extra storage savings (pp)',labelpad=8);ax.grid(alpha=.16)
+ ax.set_xscale('log');ax.set_xlim(.0001,1.6);ax.set_ylim(-10,19);ax.set_title(f'{label}  (n={len(ps)})',loc='left',pad=12);ax.set_xlabel('Recorded codec-rate proxy / native',labelpad=8);ax.set_ylabel('Extra storage savings (pp)',labelpad=8);ax.grid(alpha=.16)
 fig.subplots_adjust(left=.10,right=.99,top=.96,bottom=.26,hspace=.46,wspace=.30)
 legend=fig.legend(handles=[Line2D([],[],marker='o',linestyle='',color=colors[c],markersize=9,label=short.get(c,c)) for c in codecs],title='COLOR = CODEC',ncol=5,loc='lower center',bbox_to_anchor=(.53,.105),frameon=False,columnspacing=1.1);fig.add_artist(legend)
 fig.legend(handles=[Line2D([],[],marker=m,color='#52616d',linestyle='',markersize=9,label=f) for f,m in markers.items()],title='SHAPE = TRANSFORM FAMILY',ncol=3,loc='lower center',bbox_to_anchor=(.53,.015),frameon=False)
@@ -41,8 +41,8 @@ ns='http://www.w3.org/2000/svg';p=out/'scaled_fp8_tradeoff.svg';tree=ET.parse(p)
 for elem in tree.iter():
  if elem.attrib.get('id') in titles:
   title=ET.Element('{'+ns+'}title');title.text=titles[elem.attrib['id']];elem.insert(0,title)
-ET.register_namespace('',ns);tree.write(p,encoding='utf-8',xml_declaration=True);assert count==len(d['pairs'])==118
+ET.register_namespace('',ns);tree.write(p,encoding='utf-8',xml_declaration=True);assert count==len(d['pairs'])==129
 fig,axes=plt.subplots(1,2,figsize=(13,5.8))
 for ax,key,label in zip(axes,['enc_relative','dec_relative'],['CPU encoding','GPU decoding']):
- values=[c[key] for c in d['cases']];bars=ax.bar(x,values,color='#c16637',width=.6);ax.set_yscale('log');ax.set_ylim(.003,2);ax.axhline(1,color='#23486b',ls='--',lw=1.4,label='Native codec = 1×');ax.set_xticks(x,['Qwen\nE4M3FN','Qwen\nE5M2','DeepSeek\nE4M3FN','DeepSeek\nE5M2']);ax.set_title(label,loc='left',pad=12);ax.set_ylabel('Recorded rate / native (log scale)');ax.bar_label(bars,labels=[f'{100*v:.1f}%' for v in values],padding=6,fontsize=14);ax.legend(frameon=False,loc='upper right');ax.grid(axis='y',alpha=.17)
+ values=[c[key] for c in d['cases']];bars=ax.bar(x,values,color='#c16637',width=.6);ax.set_yscale('log');ax.set_ylim(.0001,2);ax.axhline(1,color='#23486b',ls='--',lw=1.4,label='Native codec = 1×');ax.set_xticks(x,['Qwen\nE4M3FN','Qwen\nE5M2','DeepSeek\nE4M3FN','DeepSeek\nE5M2']);ax.set_title(label,loc='left',pad=12);ax.set_ylabel('Recorded rate / native (log scale)');ax.bar_label(bars,labels=[f'{100*v:.1f}%' for v in values],padding=6,fontsize=14);ax.legend(frameon=False,loc='upper right');ax.grid(axis='y',alpha=.17)
 fig.tight_layout(w_pad=2.5);save(fig,'scaled_fp8_autoselection')
