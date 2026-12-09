@@ -135,6 +135,10 @@ def layered_spec(root, route, provenance, count, encode_batch=1, group_blocks=1)
                 implementation=semantic_digest(framework / 'kv_pages.py'))
     if provenance['layout'].get('native_kv', 'false').lower() == 'true':
         data['native_implementation'] = semantic_digest(framework / 'native_kv_pages.py')
+    if provenance['layout'].get('layout') == 'raw_bundle':
+        data['raw_bundle_implementation'] = semantic_digest(
+            framework / 'raw_bundle_pages.py'
+        )
     installation = portable_installation(provenance['installation'])
     encode_installation = portable_installation(provenance.get('encode_installation', provenance['installation']))
     # CPU timing must not change solely because an unrelated CUDA installation changed.

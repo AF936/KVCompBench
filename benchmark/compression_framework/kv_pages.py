@@ -11,6 +11,9 @@ class Pages:
         if config.get("native_kv", "false").lower() == "true":
             from native_kv_pages import NativePages
             return NativePages(path, config)
+        if config.get("layout") == "raw_bundle":
+            from raw_bundle_pages import RawBundlePages
+            return RawBundlePages(path, config)
         return super().__new__(cls)
 
     def __init__(self, path, config):
@@ -169,8 +172,8 @@ def dataset_configs(settings):
             raise ValueError('Dataset must be a filename')
         section = 'dataset:'+filename
         values = dict(c[section]) if c.has_section(section) else dict(layout='flat')
-        if values.get('layout') not in ('kv', 'flat'):
-            raise ValueError('layout must be kv or flat')
+        if values.get('layout') not in ('kv', 'flat', 'raw_bundle'):
+            raise ValueError('layout must be kv, flat or raw_bundle')
         values['block_bytes'] = int(block)
         result[filename] = values
     return result

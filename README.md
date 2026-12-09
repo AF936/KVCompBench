@@ -213,6 +213,45 @@ Native KV dictionaries can be selected with `native_kv = true` in a dataset sect
 
 Reports expose component and source views, actual batch sizes, byte-weighted throughput and cumulative elapsed time. Source aggregates require complete component coverage; validation-only rows do not qualify. Large single-frame nvCOMP decoding uses the single-array interface with preallocated output; multiple frames continue to use the batch interface. Codec installation manifests, adapters and fixed dependency versions remain managed by the existing setup mechanism.
 
+### Raw tensor bundles
+
+`layout = raw_bundle` combines heterogeneous tensor payloads into one byte-exact
+input while retaining per-record provenance. The bundle uses
+`kvcompbench.raw-bundle.v1`:
+
+- `data` is a one-dimensional `torch.uint8` tensor containing the complete
+  concatenated payload.
+- `block_bytes` is the fixed raw page size.
+- `records` is an ordered, contiguous, non-overlapping list with `id`, `offset`,
+  `bytes`, original `dtype`, `shape`, source file and source hashes.
+- Pages never cross record boundaries. Descriptors include record ID, record
+  offset and page position for result traceability.
+
+Create a bundle from a directory of tensor `.pt` files:
+
+```bash
+python3 scripts/build_raw_bundle.py \
+  --input /path/to/ready/pt \
+  --output /path/to/linear_states_bundle.pt \
+  --block-bytes 1048576
+```
+
+Select it in settings with the same page size:
+
+```ini
+[benchmark_datasets]
+linear_states_bundle.pt = 1048576
+
+[dataset:linear_states_bundle.pt]
+layout = raw_bundle
+```
+
+Raw bundles are intended for byte-oriented raw codec benchmarks. The loader
+marks them as `raw_only`, so token-axis preprocessing and non-byte codec routes
+are not applied. Bundling changes compression context: a result from one
+aggregate stream must not be presented as the same experiment as independently
+compressed records.
+
 ## Adaptive preprocessing selection
 
 `python3 kvbench.py autoselect --baseline benchmark/output/raw/full --gpu GPU-UUID`

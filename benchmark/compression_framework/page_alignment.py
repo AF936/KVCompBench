@@ -38,6 +38,8 @@ def aligned_dataset_configs(settings, input_dir):
         return layouts
     groups = {}
     for name, layout in layouts.items():
+        if layout['layout'] == 'raw_bundle':
+            continue
         probe = Pages(Path(input_dir) / name, dict(layout, page_tokens=1))
         multiplier = multipliers['bf16' if probe.dtype == 'bf16' else 'fp8']
         if multiplier == 0:
