@@ -186,6 +186,6 @@ def compatible_raw_routes(routes, omitted):
     nvcomp = {'nvcomp-bitcomp', 'nvcomp-cascaded', 'nvcomp-lz4', 'nvcomp-snappy', 'nvcomp-gdeflate', 'nvcomp-deflate', 'nvcomp-ans', 'nvcomp-zstd', 'nvcomp-gzip'}
     for name in list(routes):
         if name.split(':')[0] not in byte_codecs and name not in nvcomp:
-            omitted[name] = 'Native mixed/shared-scale payload requires a byte-oriented codec'
+            omitted[name] = 'Mixed tensor/state payload requires a byte-oriented codec'
             del routes[name]
     return routes

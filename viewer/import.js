@@ -40,11 +40,15 @@ if(typeof document!=='undefined'){
  el('show-tab').onclick=()=>switchTab('show');
  el('local-tab').onclick=()=>switchTab('local');
  el('clear').onclick=()=>{version++;cached.local=null;reset();input.value='';status.textContent='已清空自己的结果。';};
- el('open').onclick=async()=>{const ticket=++version;try{
-  const file=input.files[0];if(!file)throw Error('请选择 results.json');if(file.size>100*1024*1024)throw Error('文件超过 100 MiB');
+ async function importLocal(file){const ticket=++version;try{
+  if(!file)throw Error('请选择 results.json');if(file.size>100*1024*1024)throw Error('文件超过 100 MiB');
   const report=validateResults(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));if(ticket!==version||active!=='local')return;
   cached.local={report,label:'自己的结果'};await render(report,'自己的结果');
- }catch(e){if(ticket===version){reset();status.textContent='导入失败：'+e.message;}}};
+ }catch(e){if(ticket===version){reset();status.textContent='导入失败：'+e.message;}}}
+ el('open').onclick=()=>importLocal(input.files[0]);
+ input.onchange=()=>importLocal(input.files[0]);
+ const drop=el('drop-zone');drop.onclick=()=>input.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();}};
+ drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();importLocal(e.dataTransfer.files[0]);};
  async function openShow(){
   const item=entries[Number(select.value)];if(!item)return;
   const ticket=++version;status.textContent='正在加载 '+item.title+'…';

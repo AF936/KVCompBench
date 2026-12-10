@@ -2,8 +2,10 @@
 name = linux-x86_64-paper-cuda13
 
 [benchmark_datasets]
+# Empty: discover supported input files recursively under [paths] input.
 
 [benchmark]
+block_bytes = 1048576
 lcm_bf16 = 0
 lcm_fp8 = 0
 encode_batch_blocks = max

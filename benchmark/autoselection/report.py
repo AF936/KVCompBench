@@ -67,7 +67,7 @@ def dataset_catalog(baseline, rows):
     Measured page geometry comes from result.csv; configured values come from the
     baseline settings and are kept for tooltips so both stay visible.
     """
-    settings = configparser.ConfigParser(interpolation=None)
+    settings = configparser.ConfigParser(interpolation=None);settings.optionxform=str
     path = Path(baseline) / "settings-run.ini"
     if path.is_file():
         with path.open(encoding="utf-8-sig") as handle:
@@ -113,14 +113,31 @@ def dataset_catalog(baseline, rows):
                 entry['input_metadata'] = record.get('dataset_metadata', {})
                 entry['input_file'] = record.get('dataset', dataset+'.pt')
                 entry['measurement_environment'] = record.get('environment', {})
+                resolved_layout = record.get('layout', {})
+                entry['axes'] = resolved_layout.get('axes', entry['axes'])
+                entry['kv_semantics'] = resolved_layout.get('kv_semantics', entry['kv_semantics'])
                 metadata = entry['input_metadata']
-                records = metadata.get('records', [])
+                records = metadata.get('records', metadata.get('tensor_records', []))
                 entry['record_count'] = metadata.get('bundle_records', len(records))
                 entry['original_dtypes'] = sorted({str(r['dtype']) for r in records if 'dtype' in r})
                 if entry['original_dtypes']:
                     entry['dtype_label'] = ', '.join(entry['original_dtypes'])
                 break
         entry['input_collection'] = entry.get('input_metadata', {}).get('input_collection', {})
+        environments = []
+        for fingerprint in sorted(entry['fingerprints']):
+            if not fingerprint:
+                continue
+            try:
+                job = json.loads(job_path(Path(baseline).resolve(), fingerprint).read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                continue
+            environment = job.get('environment', {})
+            measured = dict(codec=job.get('codec', ''), environment=environment,
+                            installation=job.get('installation', {}))
+            if environment and measured not in environments:
+                environments.append(measured)
+        entry['measurement_environments'] = environments
         information = input_information({k:v for k,v in entry.get('input_metadata', {}).items() if k != 'input_collection'})
         entry['input_information'] = information
         for key, candidates in information.items():

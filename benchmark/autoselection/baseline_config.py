@@ -22,7 +22,7 @@ def job_path(baseline, fingerprint):
 
 
 def load_manifest(baseline, input_dir, dataset=None):
-    settings = configparser.ConfigParser(interpolation=None)
+    settings = configparser.ConfigParser(interpolation=None);settings.optionxform=str
     with (baseline / "settings-run.ini").open(encoding="utf-8-sig") as handle:
         settings.read_file(handle)
     with (baseline / "result.csv").open(newline="", encoding="utf-8-sig") as handle:
@@ -45,7 +45,10 @@ def load_manifest(baseline, input_dir, dataset=None):
                 raise ValueError(f"Timing identity mismatch for {filename}")
             if int(row["cpu_encode_threads"]) != 1:
                 raise ValueError("AutoSelection currently supports one CPU encode thread")
-        layout = dict(settings["dataset:" + filename])
+        layout = dict(record.get('layout', {}))
+        if settings.has_section('dataset:' + filename):
+            layout.update(settings['dataset:' + filename])
+        layout.setdefault('layout', 'auto')
         layout["block_bytes"] = int(block_bytes)
         # Raw settings precede LCM alignment; the verified rows record its result.
         for key in ("page_tokens", "block_bytes"):
@@ -78,7 +81,7 @@ def baseline_route(root, baseline, row, record=None):
         record = json.loads(job_path(Path(baseline), row['job_fingerprint']).read_text(encoding='utf-8'))
     options = record.get('options', {})
     mode = options.get('execution_path', row['execution_path'])
-    settings = configparser.ConfigParser(interpolation=None)
+    settings = configparser.ConfigParser(interpolation=None);settings.optionxform=str
     settings.read(Path(baseline) / 'settings-run.ini', encoding='utf-8-sig')
     devices = ('cpu', 'declared') if mode == 'CPU-CPU' else ('declared',)
     for device in devices:

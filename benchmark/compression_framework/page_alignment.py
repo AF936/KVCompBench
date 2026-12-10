@@ -22,7 +22,7 @@ def lcm_multipliers(config):
 
 
 def aligned_dataset_configs(settings, input_dir):
-    config = configparser.ConfigParser(interpolation=None)
+    config = configparser.ConfigParser(interpolation=None);config.optionxform=str
     with Path(settings).open(encoding='utf-8') as handle:
         config.read_file(handle)
     layouts = dataset_configs(settings)
@@ -34,11 +34,20 @@ def aligned_dataset_configs(settings, input_dir):
             layout['_lcm_fp8'] = str(multipliers['fp8'])
         return native_layouts(layouts, input_dir)
     multipliers = lcm_multipliers(config)
+    for name, layout in layouts.items():
+        if layout['layout'] in ('auto', 'tensor_tree') or layout.get('dtype', 'auto') == 'auto':
+            probe = Pages(Path(input_dir)/name, layout)
+            if hasattr(probe, 'config'):
+                layout.update(probe.config)
+            layout.update(layout=probe.layout, dtype=getattr(probe, 'route_dtype', probe.dtype))
+            if getattr(probe, 'raw_only', False):
+                layout['_raw_only'] = 'true'
+            del probe
     if not any(multipliers.values()):
         return layouts
     groups = {}
     for name, layout in layouts.items():
-        if layout['layout'] == 'raw_bundle':
+        if layout['layout'] in ('raw_bundle', 'tensor_tree'):
             continue
         probe = Pages(Path(input_dir) / name, dict(layout, page_tokens=1))
         multiplier = multipliers['bf16' if probe.dtype == 'bf16' else 'fp8']

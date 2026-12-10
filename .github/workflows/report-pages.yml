@@ -6,6 +6,8 @@ on:
       - 'viewer/**'
       - 'show/**'
       - 'scripts/build_report_site.py'
+      - 'benchmark/autoselection/report_template.html'
+      - 'benchmark/autoselection/plotly.min.js'
       - '.github/workflows/report-pages.yml'
   workflow_dispatch:
 permissions:

@@ -16,7 +16,7 @@ def config_path(value):
     return p if p.is_absolute() else ROOT/p
 
 def configuration(settings):
-    c=configparser.ConfigParser(interpolation=None)
+    c=configparser.ConfigParser(interpolation=None);c.optionxform=str
     if not c.read(settings,encoding='utf-8'):raise SystemExit('Missing settings: '+str(settings))
     return c
 

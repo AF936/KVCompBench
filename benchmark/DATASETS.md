@@ -1,8 +1,52 @@
 # 自有输入数据
 
+## 自动读取与兼容范围
+
+`benchmark` 不要求用户将所有 KV cache 转成固定的 `data` 字段。`[benchmark_datasets]` 为空时，自动扫描 input 下的 `.pt`、`.pth`、`.npy`、`.npz`、`.safetensors`、`.bin` 和 `.raw` 文件；保留相对目录和文件名大小写。默认块大小为 1 MiB，可用 `[benchmark] block_bytes` 修改；显式填写数据集列表时只运行列表中的文件。
+
+| 输入 | 处理方式 |
+|---|---|
+| 单个 PyTorch tensor | 直接读取，未知轴按 flat raw 分块 |
+| `data`、`kv`、`kv_cache`、`tensor`、`cache` 等字段 | 自动选择唯一候选字段；多个候选必须显式选择 |
+| 含 `axes` 或 `layout = L,KV,T,H,D` 的 BF16/FP8 tensor | 归一化轴名称后按 KV 分页，不根据维度大小猜轴 |
+| Hugging Face 导出的逐层 `(K,V)` 列表、`key_cache/value_cache` 字典 | 保留每个 tensor 的原始 dtype、shape、路径和字节，按 tensor 边界做 raw 分块 |
+| 混合 dtype 的 linear/recurrent state、嵌套字典或列表 | 同上，使用 byte-oriented codecs，不强制转换成 BF16 |
+| PyTorch quantized tensor / sparse COO、CSR、CSC、BSR、BSC | 分别保留整数表示与量化参数、稀疏索引与 values；记录重建所需 shape、布局及量化方式，不反量化或转 dense |
+| `.npy`、`.npz` | 数值或 bool 数组；禁止 object/pickle，保留各数组 dtype |
+| `.safetensors` | 全部张量与文件 metadata；需要可选依赖 `safetensors` |
+| `.bin`、`.raw` | 原始字节；扩展名不标准时显式指定 `input_format` |
+| 已有 raw bundle、native KV snapshot | 继续支持原有显式配置 |
+
+自动 KV 分页默认 `page_tokens = 32`；可按数据集覆盖。不同页大小会改变评测对象和性能，结果中会保存最终分页参数。语义 FP8 的 scale 要求 FP32、每个末轴向量一个 scale；缺少标准 scale 时，auto 保留全部张量走 byte-oriented raw。确实不带 scale 而需要语义 FP8 分页时，显式设置 `fp8_unscaled = true`，不能把缺失 scale 默认为 1。
+
+可使用以下配置处理本次 M05 合并格式，无需改写输入：
+
+```ini
+[benchmark_datasets]
+CODE-05-prefill/CODE-05-prefill.pt = 131072
+
+[dataset:CODE-05-prefill/CODE-05-prefill.pt]
+layout = auto
+page_tokens = 32
+```
+
+如果只想指定嵌套结构的一个 tensor，使用 `tensor_key`：根字段名，或 JSON Pointer（例如 `/past_key_values/0/1`；`~1` 表示键中的 `/`，`~0` 表示 `~`）。如需包含所有张量，使用 `layout = tensor_tree`。`layout = flat` 保持选择后的单张量字节序；`layout = kv` 必须具备明确轴信息。`axes` 配置优先于文件内的轴元数据。
+
+```ini
+[dataset:custom.pth]
+layout = kv
+tensor_key = /capture/kv
+axes = layer,kv,token,head,dim
+page_tokens = 32
+```
+
+通用 raw 兼容不等于所有 codec 都适用于所有 dtype：混合 tensor/state 只选择支持字节的 codec，不能把 FP32 或整数冒充 BF16 传给数值专用 codec。未知轴、分散的 K/V 或混合 state 可运行 raw；只有已明确 KV 语义的单张量才进入 preprocessing，其他结构会在开始测量前给出错误和配置指引。
+
+读取 `.pt/.pth` 始终使用 `weights_only=True`。框架不反序列化任意模型/缓存 Python 类；请将这类对象导出为 tensor、字典、列表或 tuple。旧 torch.save 非 ZIP 格式保留安全读取但不能 mmap；NPZ 数组解压和旧格式可能需要额外内存。非连续 dense tensor 以逻辑 C 顺序逐页读取，不会先复制整套 cache。此处评测的是原始 tensor payload，不包括 PT/ZIP 文件容器开销。
+
 将自己的文件放入 `benchmark/input/`，结果写入 `benchmark/output/`。两者是本地工作目录，不随网站发布。
 
-复制 `settings.example.txt` 为 `settings.txt`，在 `[benchmark_datasets]` 中填写文件名和块字节数，并为每个文件添加 `[dataset:文件名]`。
+复制 `settings.example.txt` 为 `settings.txt` 即可使用自动发现。需要精确指定输入范围或覆盖格式时，在 `[benchmark_datasets]` 中填写文件名和块字节数，并按需添加 `[dataset:文件名]`。
 
 ## Raw bundle（混合 dtype、linear state）
 

@@ -1,21 +1,38 @@
 # KVCompBench
 
-<!-- report-site-link:start -->
-**Interactive benchmark report:** [Open online report](https://af936.github.io/KVCompBench/)
-<!-- report-site-link:end -->
+**Lossless compression benchmarking and configuration selection for LLM KV caches**
+
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 
 
-用自己的 KV cache 数据评测无损压缩，在浏览器中查看自己的结果。
+Compressing the KV cache is one of the most effective ways to cut the memory footprint and data-movement cost of LLM serving. Most widely used approaches quantize the cache and accept some loss of accuracy. KVCompBench studies the complementary, lossless route: codecs that reconstruct every byte exactly, carry no accuracy risk, and stack on top of quantized caches. It benchmarks user-supplied KV caches and tensor states under consistent frame boundaries, correctness checks, and timing rules. BF16 and scaled FP8 support semantic KV paging; other numeric tensor collections can use byte-oriented raw measurements.
+
+## Key findings
+
+- **Preprocessing matters as much as the codec.** Earlier experiments observed effective-throughput improvements of up to 34% and regressions exceeding 10%; these are historical observations, not guarantees for new inputs. AutoSelection searches codec and preprocessing combinations jointly and reports the Pareto frontier.
+- **Lossless stacks on quantization.** Scaled FP8 E4M3FN/E5M2 caches (data and scales together) still compress losslessly with byte-exact reconstruction, so lossless compression composes with quantization instead of competing with it.
+- **Every reported number is verified.** Each measured page is decompressed and checked byte for byte; unverified results are never reported.
+
+## What KVCompBench covers
+
+- **Data:** user-provided PyTorch, NumPy, Safetensors, raw bundles and byte streams, including nested K/V and heterogeneous states. See the exact compatibility boundaries in [input formats](benchmark/DATASETS.md).
+- **Codecs:** 20+ CPU and GPU codecs, including Zstd, LZ4, Snappy, ZipNN, nvCOMP, and LC, combined with 17 reversible preprocessing configurations.
+- **Metrics:** compression ratio and encode/decode throughput, with byte-exact verification of every measured page.
+- **AutoSelection:** adaptive preprocessing search with Pareto-frontier and knee-point analysis.
+
+Detailed documentation: [installation management](benchmark/compression_framework/INSTALLATION.md), [measurement caching](benchmark/compression_framework/MEASUREMENT_CACHE.md), [codec plugins](benchmark/compression_framework/PLUGINS.md), and [AutoSelection usage](benchmark/autoselection/README.md).
+
 
 ## 安装与运行
 
 ```bash
-git clone https://github.com/AF936/KVCompBench.git
+git clone --branch KVCompBench-lossless https://github.com/AF936/KVCompBench.git
 cd KVCompBench
 python3 kvbench.py setup --codecs identity,gzip,zlib,bz2,lzma
 ```
 
-将输入放入 `benchmark/input/`。复制 `benchmark/settings.example.txt` 为 `benchmark/settings.txt`，配置真实文件名、块大小、dtype 和布局。默认模板没有任何预选数据。参见 [自有数据配置](benchmark/DATASETS.md)。
+将输入放入 `benchmark/input/<数据集名称>/`，可同时放入说明来源的 `README.md`。复制 `benchmark/settings.example.txt` 为 `benchmark/settings.txt`。数据集列表为空时自动发现输入；常见 tensor 字段、嵌套 K/V、混合 state、NumPy 和 Safetensors 无需统一改成 `data` 字段。有轴元数据时按 KV 分页，未知语义按原始字节运行 raw；也可明确配置字段、轴和页大小。兼容范围与示例见 [自有数据配置](benchmark/DATASETS.md)。
 
 ```bash
 python3 kvbench.py benchmark --mode raw --settings benchmark/settings.txt --cpu-only --validate-only
@@ -37,7 +54,7 @@ python3 kvbench.py benchmark --mode raw --settings benchmark/settings.txt --plan
 
 ## 查看自己的结果
 
-网站默认展示 `show/` 中已选定的实验，可切换查看；“查看自己的结果”保留浏览器本地导入功能。选择本次实验的 `results.json`，自动显示原生及可选预处理图表、明细和查找表，不再选择内部 CSV 或多个 table 文件。
+网站默认展示 `show/` 中已选定的实验，可切换查看；“即时添加自己的结果”保留浏览器本地导入功能。选择本次实验的 `results.json`，自动显示原生及可选预处理图表、明细和查找表，不再选择内部 CSV 或多个 table 文件。
 
 访客导入的文件只在浏览器内处理，不发送给服务器、不更新网站。`show/` 中的结果则会随网站发布。刷新或清空后需要重新导入。性能图仅显示完整且通过验证的测量；验证与内部表状态一并保存在同一个文件中。图中编码权重采用本次实验的 `encode_weight`。
 
@@ -52,7 +69,9 @@ python3 -m http.server 8000 --directory _site
 
 ## 展示个人实验
 
-将已完成实验的 `benchmark/output/<实验名>/results.json` 复制到 `show/<实验名>/results.json`。构建会自动生成展示列表，默认打开第一项，不必手动导入。详情见 [show/README.md](show/README.md)。
+将已完成实验的 `benchmark/output/<实验名>/results.json` 复制到 `show/<实验名>/results.json`。推送到 `KVCompBench-lossless` 后，GitHub Actions 自动构建和部署网站；部署完成后，`main` 中现有的在线报告链接会显示更新。构建自动生成展示列表，默认打开第一项，不必手动导入。详情见 [show/README.md](show/README.md)。
+
+每份结果同时保留评测机器的 CPU/GPU、操作系统、Python、PyTorch、NumPy、CUDA 和 codec 安装信息，与输入来源 README 一起展示。旧结果缺失的环境不能从当前机器补写。报告保留 Pareto 图、普通明细表和查找表，不生成热力图。
 
 每份结果同时保留输入数据集名称、来源、dtype、shape、原始大小、页布局、SHA-256 和 bundle record 元信息。图表和数据集说明使用同一份结果，不依赖原始输入。旧结果缺失的字段保持为空，可从原评测目录重新导出。
 
@@ -70,4 +89,16 @@ python3 -m http.server 8000 --directory _site
 
 旧的 catalog、profiles、公开数据下载代码仍作为兼容工具保留，不是默认使用流程。当前使用自己的数据，无需下载公共数据集。
 
-代码许可证见 [LICENSE](LICENSE)。
+## Authors
+
+- **Xinyang Liu** — lead developer and maintainer. Beijing Institute of Technology; joining the University of Chinese Academy of Sciences as a Ph.D. student.
+- **Zedong Liu** — Institute of Computing Technology, Chinese Academy of Sciences.
+- **Xinyang Ma** — Institute of Computing Technology, Chinese Academy of Sciences.
+- **Dingwen Tao** — Institute of Computing Technology, Chinese Academy of Sciences.
+
+KVCompBench is developed by the High-Performance Data Systems and Software Group (HPDSS) at the Institute of Computing Technology, Chinese Academy of Sciences.
+
+
+## License
+
+KVCompBench is released under the [BSD 3-Clause License](LICENSE).

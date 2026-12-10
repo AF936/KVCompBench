@@ -66,7 +66,7 @@ def main():
     p.add_argument('--validate-only',action='store_true');p.add_argument('--codecs',help='Optional comma-separated validation subset');p.add_argument('--cpu-only',action='store_true');p.add_argument('--settings',type=Path);p.add_argument('--scheduler-worker',action='store_true',help=argparse.SUPPRESS);args=p.parse_args()
     root=args.root.resolve();out=(args.output or configured_path(load_settings(args.settings or root/'benchmark/settings.txt'),root,'raw_output','benchmark/output/raw/latest')).resolve()
     if not out.is_relative_to(root/'benchmark/output'):raise ValueError('Output must be under benchmark/output')
-    config=args.settings or root/'benchmark/settings.txt';c=configparser.ConfigParser(interpolation=None)
+    config=args.settings or root/'benchmark/settings.txt';c=configparser.ConfigParser(interpolation=None);c.optionxform=str
     if not c.read(config):raise FileNotFoundError(config)
     if not c.has_section("benchmark_datasets") or not list(c["benchmark_datasets"]):
         raise ValueError("No input datasets configured; see benchmark/DATASETS.md and fill benchmark/settings.txt")
@@ -100,6 +100,8 @@ def main():
         from input_collection import collection_snapshot
         collection = collection_snapshot(input_dir, layout.get('source_file', filename))
         path=input_dir/layout.get('source_file',filename);pages=Pages(path,layout)
+        if hasattr(pages,'config'):layout.update(pages.config)
+        layout['layout']=pages.layout
         pages.dataset_metadata['input_collection'] = collection
         if args.validate_only:pages=validation_subset(pages)
         count=len(pages)
@@ -129,7 +131,8 @@ def main():
                     (r.mode.endswith('-GPU') and r.mode.split('-')[0]+'-CPU' in selected_paths)}
         using_gpu=any(r.mode.endswith('-GPU') for r in routes.values())
         if using_gpu and not os.environ.get('CUDA_VISIBLE_DEVICES'):raise RuntimeError('Set an authorized CUDA_VISIBLE_DEVICES')
-        environment=dict(python=sys.version,torch=torch.__version__,cuda=torch.version.cuda,device=torch.cuda.get_device_name(0) if using_gpu else 'CPU')
+        from measurement_environment import snapshot
+        environment=snapshot(using_gpu)
         if scheduling is not None:environment['scheduling']=scheduling
         input_hash=digest(path);sample=pages[0]
         dataset_pages=pages

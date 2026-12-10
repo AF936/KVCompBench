@@ -37,7 +37,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("settings", type=Path, nargs="?", default=Path(__file__).resolve().parents[1]/"settings.txt")
     args = parser.parse_args()
-    config = configparser.ConfigParser(interpolation=None)
+    config = configparser.ConfigParser(interpolation=None);config.optionxform=str
     filename = args.settings.resolve()
     with filename.open(encoding="utf-8-sig") as handle:
         config.read_file(handle)
@@ -56,7 +56,7 @@ def main():
         return values
 
     routes = selection("paths", ROUTES, str.upper)
-    baseline_settings = configparser.ConfigParser(interpolation=None)
+    baseline_settings = configparser.ConfigParser(interpolation=None);baseline_settings.optionxform=str
     with (Path(run["baseline"]) / "settings-run.ini").open(encoding="utf-8-sig") as handle:
         baseline_settings.read_file(handle)
     allowed_datasets = {dataset_id(name) for name in baseline_settings["benchmark_datasets"]}

@@ -735,7 +735,7 @@ def install(names, profile='cpu', plan=False, base=True, environment_name=None):
                                              reused_build=bool(previous)))
             run([python, '-m', 'pip', 'check'], ROOT, environment, log)
         settings = ROOT / 'benchmark/settings.txt'
-        c = configparser.ConfigParser(interpolation=None)
+        c = configparser.ConfigParser(interpolation=None);c.optionxform=str
         c.read(settings if settings.exists() else ROOT / 'benchmark/settings.example.txt', encoding='utf-8')
         distribution = c.get('environment', 'wsl_distribution', fallback='').strip()
         c['environment'] = {'name': env_name}

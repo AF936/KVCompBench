@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def load_settings(filename):
-    config = configparser.ConfigParser(interpolation=None)
+    config = configparser.ConfigParser(interpolation=None);config.optionxform=str
     with Path(filename).open(encoding="utf-8-sig") as handle:
         config.read_file(handle)
     return config
@@ -36,6 +36,6 @@ def auto_configuration(config, root):
     run["small_per_file"] = section.get("sample_pages", "8")
     if not run.get("datasets"):
         raw = load_settings(baseline / "settings-run.ini")
-        run["datasets"] = ",".join(dataset_id(n) for n in raw["benchmark_datasets"] if n.endswith(".pt"))
+        run["datasets"] = ",".join(dataset_id(n) for n in raw["benchmark_datasets"])
     scheduler = dict(config["autoselection.scheduler"]) if config.has_section("autoselection.scheduler") else {}
     return run, scheduler

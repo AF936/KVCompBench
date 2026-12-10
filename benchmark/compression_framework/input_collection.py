@@ -13,7 +13,10 @@ def relative_input(filename):
 
 
 def dataset_id(filename):
-    return quote(str(relative_input(filename).with_suffix('')), safe='_-.' )
+    path = relative_input(filename)
+    if path.suffix.lower() in {'.pth', '.npy', '.npz', '.safetensors', '.bin', '.raw'}:
+        return '~file~' + quote(str(path), safe='_-.' )
+    return quote(str(path.with_suffix('') if path.suffix == '.pt' else path), safe='_-.' )
 
 
 def collection_snapshot(input_dir, filename):
@@ -37,4 +40,6 @@ def collection_snapshot(input_dir, filename):
 
 
 def dataset_filename(identifier):
+    if identifier.startswith('~file~'):
+        return str(relative_input(unquote(identifier[6:])))
     return str(relative_input(unquote(identifier) + ".pt"))

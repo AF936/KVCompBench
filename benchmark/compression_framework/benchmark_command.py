@@ -27,6 +27,12 @@ def prepare(args, root, config_path):
     if args.input:
         config['paths']['input'] = str(config_path(str(args.input)).resolve())
     datasets = dict(config['benchmark_datasets']) if config.has_section('benchmark_datasets') else {}
+    if not datasets:
+        from input_formats import discover_inputs
+        inputs = configured_path(config, root, 'input', 'benchmark/input')
+        datasets = {name: str(config.getint('benchmark', 'block_bytes', fallback=1048576))
+                    for name in discover_inputs(inputs)}
+        config['benchmark_datasets'] = datasets
     if args.datasets:
         selected = {dataset_id(n.strip()) for n in args.datasets.split(',')}
         unknown = selected - {dataset_id(n) for n in datasets}
@@ -88,6 +94,18 @@ def run(args, root, interpreter, environment, config_path):
                               stages=['native'] + (['preprocessing'] if mode == 'preprocessing' else []) + ['results.json', 'index.html'],
                               encode_weight=weight), indent=2))
         return 0
+    if mode == 'preprocessing':
+        from kv_pages import Pages
+        inputs = configured_path(config, root, 'input', 'benchmark/input')
+        for filename, block in config['benchmark_datasets'].items():
+            section = 'dataset:' + filename
+            layout = dict(config[section]) if config.has_section(section) else {}
+            layout.setdefault('layout', 'auto')
+            pages = Pages(inputs/filename, dict(layout, block_bytes=int(block)))
+            if getattr(pages, 'raw_only', False) or pages.layout != 'kv':
+                raise ValueError(filename + ': preprocessing requires semantic KV pages; use mode raw or configure a single tensor and axes')
+            config[section] = {key: str(value) for key, value in pages.config.items() if key != 'block_bytes'}
+            del pages
     sys.path.insert(0, str(root / 'benchmark/autoselection'))
     from table_scheduler import output_lock
     env = environment(config_path(args.settings))

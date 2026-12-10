@@ -19,6 +19,8 @@ python -m http.server 8000 --directory _site
 
 访问 http://localhost:8000。构建只复制本目录内名为 `results.json` 的完整性能结果，不复制输入、日志、帧或缓存。结果中保留的来源、路径及硬件信息也会随结果发布，选择展示文件时请一并检查。
 
-当前尚无待展示结果；完成新数据的 benchmark 后再放入。
+推送本目录到 `KVCompBench-lossless` 后，`Publish report website` Actions 工作流会自动构建并部署。部署成功后，main README 中既有的在线报告链接会显示这些结果；无需修改 main 或手写实验列表。
+
+访客可通过“即时添加自己的结果”选择或拖入 results.json，立即查看，文件不会上传到仓库或修改公开展示。
 
 展示中的输入文件夹名称及 README 来自 results.json 的运行时快照，无需将原始 input 复制到 show。

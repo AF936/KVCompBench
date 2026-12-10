@@ -16,7 +16,7 @@ def settings(path):
     import configparser,re
     from pathlib import Path
     path=Path(path).resolve()
-    config=configparser.ConfigParser(interpolation=None)
+    config=configparser.ConfigParser(interpolation=None);config.optionxform=str
     with path.open(encoding='utf-8') as handle:config.read_file(handle)
     allowed={
         'environment':{'name','python','wsl_distribution','wsl_env_path'},

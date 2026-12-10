@@ -107,7 +107,7 @@ def merge_results(root,out,folders,config):
 def run(args,config,out):
     if not hasattr(os,'sched_setaffinity'):raise RuntimeError('Parallel scheduler requires Linux CPU affinity')
     root=args.root.resolve()
-    c=configparser.ConfigParser(interpolation=None);c.read(config)
+    c=configparser.ConfigParser(interpolation=None);c.optionxform=str;c.read(config)
     phase_order=c.get('scheduler','phase_order',fallback='gpu-first').strip()
     phases=phase_sequence(phase_order)
     workers=c.getint('scheduler','cpu_workers',fallback=2)
@@ -124,7 +124,11 @@ def run(args,config,out):
     for layout in layouts.values():
         dtype=layout.get('dtype','bf16')
         for fmt in ({dtype,'bf16'} if layout.get('native_kv') else {dtype}):
-            routes.update(select_routes(root/'benchmark/compressors',codec_set=c.get('benchmark','codec_set',fallback='core'),execution_device='cpu' if args.cpu_only else c.get('benchmark','execution_device',fallback='cpu'),codecs=args.codecs if args.codecs is not None else c.get('benchmark','codecs',fallback=None),dtype=fmt,skip_incompatible=True))
+            selected=select_routes(root/'benchmark/compressors',codec_set=c.get('benchmark','codec_set',fallback='core'),execution_device='cpu' if args.cpu_only else c.get('benchmark','execution_device',fallback='cpu'),codecs=args.codecs if args.codecs is not None else c.get('benchmark','codecs',fallback=None),dtype=fmt,skip_incompatible=True)
+            if layout.get('_raw_only') == 'true' or layout['layout'] in ('raw_bundle','tensor_tree'):
+                from native_kv_pages import compatible_raw_routes
+                selected=compatible_raw_routes(selected,{})
+            routes.update(selected)
     if args.cpu_only:routes={n:r for n,r in routes.items() if r.mode=='CPU-CPU'}
     selected_paths={p.strip() for p in c.get('benchmark','execution_paths',fallback='').split(',') if p.strip()}
     if selected_paths:
@@ -166,7 +170,7 @@ def run(args,config,out):
                         context=dict(policy=state['policy'],phase_order=phase_order,phase='gpu' if gpu else 'cpu',cpu_affinity=affinity,phase_workers=len(devices) if gpu else workers,gpu_uuid=device)
                         if phase_order=='simultaneous':context['concurrency_limits']={'cpu':workers,'gpu':len(devices)}
                         folder=out/'workers'/hashlib.sha256(name.encode()).hexdigest()[:16];folder.mkdir(parents=True,exist_ok=True);folders.append(folder)
-                        child=c.__class__(interpolation=None);child.read(config)
+                        child=c.__class__(interpolation=None);child.optionxform=str;child.read(config)
                         if not child.has_section('scheduler'):child.add_section('scheduler')
                         child.set('scheduler','enabled','false')
                         settings=folder/'settings.ini'
