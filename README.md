@@ -32,17 +32,24 @@ python3 kvbench.py benchmark --mode raw --settings benchmark/settings.txt --plan
 
 ## 查看自己的结果
 
-网站是固定的查看模板。选择本次实验的 `results.json`，自动显示原生及可选预处理图表、明细和查找表，不再选择内部 CSV 或多个 table 文件。
+网站默认展示 `show/` 中已选定的实验，可切换查看；“查看自己的结果”保留浏览器本地导入功能。选择本次实验的 `results.json`，自动显示原生及可选预处理图表、明细和查找表，不再选择内部 CSV 或多个 table 文件。
 
-文件只在浏览器内处理，不发送给服务器、不更新网站。刷新或清空后需要重新导入。性能图仅显示完整且通过验证的测量；验证与内部表状态一并保存在同一个文件中。图中编码权重采用本次实验的 `encode_weight`。
+访客导入的文件只在浏览器内处理，不发送给服务器、不更新网站。`show/` 中的结果则会随网站发布。刷新或清空后需要重新导入。性能图仅显示完整且通过验证的测量；验证与内部表状态一并保存在同一个文件中。图中编码权重采用本次实验的 `encode_weight`。
 
 本地打开查看器：
 
 ```bash
-python3 -m http.server 8000 --directory viewer
+python3 scripts/build_report_site.py
+python3 -m http.server 8000 --directory _site
 ```
 
-浏览器访问 `http://localhost:8000`。也可用 `python3 scripts/build_report_site.py` 构建 `_site/`，供 GitHub Pages 等静态托管发布。发布包只包含查看器，不包含 input/output 的私有数据和结果。
+浏览器访问 `http://localhost:8000`。也可用 `python3 scripts/build_report_site.py` 构建 `_site/`，供 GitHub Pages 等静态托管发布。发布包包含查看器和 `show/` 中选定的结果，不包含 input/output 的私有数据和内部运行文件。
+
+## 展示个人实验
+
+将已完成实验的 `benchmark/output/<实验名>/results.json` 复制到 `show/<实验名>/results.json`。构建会自动生成展示列表，默认打开第一项，不必手动导入。详情见 [show/README.md](show/README.md)。
+
+每份结果同时保留输入数据集名称、来源、dtype、shape、原始大小、页布局、SHA-256 和 bundle record 元信息。图表和数据集说明使用同一份结果，不依赖原始输入。旧结果缺失的字段保持为空，可从原评测目录重新导出。
 
 ## 目录
 
@@ -50,7 +57,8 @@ python3 -m http.server 8000 --directory viewer
 - `benchmark/compression_framework/`：测量、调度、结果整理和 codec 运行框架。
 - `benchmark/compressors/`：codec 适配及安装清单。
 - `benchmark/autoselection/`：预处理搜索与报告模板。
-- `viewer/`：固定的结果导入与可视化网站。
+- `viewer/`：已发布实验展示与访客本地导入共用的可视化网站。
+- `show/`：已经选定、随网站发布的个人实验结果。
 - `scripts/`：bundle 构建、结果处理及发布工具。
 - `tests/`：本地回归测试；推送范围见 [PUSH.md](PUSH.md)。
 - `history/`、`blog/`：历史实验资料，不作为用户输入或默认网站内容。

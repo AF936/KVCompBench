@@ -50,6 +50,8 @@ class Pages:
                 'source_file', 'source_format', 'source_dtype', 'pre_quantization_dtype', 'stored_dtype', 'scheme',
                 'shape_semantics', 'quantization_metrics')
         self.dataset_metadata = {k: self.metadata[k] for k in keys if k in self.metadata}
+        from input_metadata import metadata_snapshot
+        self.dataset_metadata.update(metadata_snapshot(self.metadata))
         source_dtype = self.metadata.get('pre_quantization_dtype', self.metadata.get('source_dtype'))
         self.quantization_origin = 'requantized_bf16' if self.scale is not None and source_dtype == 'torch.bfloat16' else 'unspecified'
         self.dataset_metadata.update(storage_dtype=self.dtype, page_format=self.page_format, quantization_origin=self.quantization_origin)
@@ -168,8 +170,8 @@ def dataset_configs(settings):
     c.read(settings, encoding='utf-8')
     result = {}
     for filename, block in c['benchmark_datasets'].items():
-        if Path(filename).name != filename:
-            raise ValueError('Dataset must be a filename')
+        from input_collection import relative_input
+        relative_input(filename)
         section = 'dataset:'+filename
         values = dict(c[section]) if c.has_section(section) else dict(layout='flat')
         if values.get('layout') not in ('kv', 'flat', 'raw_bundle'):

@@ -1,4 +1,5 @@
 """Project-root paths and AutoSelection settings from one INI configuration."""
+from input_collection import dataset_id
 import configparser
 from pathlib import Path
 
@@ -35,6 +36,6 @@ def auto_configuration(config, root):
     run["small_per_file"] = section.get("sample_pages", "8")
     if not run.get("datasets"):
         raw = load_settings(baseline / "settings-run.ini")
-        run["datasets"] = ",".join(Path(n).stem for n in raw["benchmark_datasets"] if n.endswith(".pt"))
+        run["datasets"] = ",".join(dataset_id(n) for n in raw["benchmark_datasets"] if n.endswith(".pt"))
     scheduler = dict(config["autoselection.scheduler"]) if config.has_section("autoselection.scheduler") else {}
     return run, scheduler

@@ -1,4 +1,9 @@
 """Successive KV-page codec selection with an external KVCompBench baseline."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
+from input_collection import dataset_id, dataset_filename
+
 import argparse
 import csv
 import hashlib
@@ -7,9 +12,7 @@ import math
 import platform
 import sqlite3
 import statistics as stats
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -272,7 +275,7 @@ def main(dataset=None):
     omissions = {}
     candidates = {}
     for row in csv.DictReader((result/"result.csv").open(newline="", encoding="utf-8")):
-        if row["dataset"] + ".pt" not in manifest:
+        if dataset_filename(row["dataset"]) not in manifest:
             continue
         key = row["dataset"], row["codec"]
         if row["execution_path"] != "CPU-CPU":
@@ -316,7 +319,7 @@ def main(dataset=None):
             if digest.hexdigest() != info["sha256"]:
                 raise ValueError(f"Data hash mismatch: {path}")
         pages = Pages(path, info["layout"])
-        dataset = path.stem
+        dataset = dataset_id(filename)
         datasets[dataset] = pages
         routes = discover_routes(root/"benchmark/compressors", execution_device="declared", dtype=pages.dtype)
         for key, row in candidates.items():

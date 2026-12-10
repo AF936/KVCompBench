@@ -1,6 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KV 缓存无损压缩评测与配置优选</title>
-
 <style>
 :root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"Noto Sans SC",sans-serif;font-family:var(--font)}
 *{box-sizing:border-box}
@@ -93,6 +92,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <div><h2>输入数据</h2><p class="sub">一行一个输入文件。点击一行切换下方所有图表；页几何是实测值，配置值与输入 sha256 在悬停中显示。</p></div>
 </div>
 <div id="dataset-table"></div>
+<div id="dataset-details"></div>
 </section>
 <section>
 <div class="section-head">
@@ -4039,8 +4039,8 @@ const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Opti
 function humanBytes(value){const n=Number(value)||0;if(n>=1073741824)return (n/1073741824).toFixed(2)+' GiB';if(n>=1048576)return (n/1048576).toFixed(1)+' MiB';if(n>=1024)return (n/1024).toFixed(1)+' KiB';return n+' B';}
 function datasetLabel(name){
  const meta=DATASETS.get(name);
- if(meta)return meta.model+' · '+meta.dtype_label+' · '+(meta.page_tokens||meta.page_tokens_config||'?')+' tok/'+humanBytes(meta.block_bytes);
- const raw=String(name).replace(/^common_/,'');const model=raw.startsWith('qwen')?'qwen3_32b':raw.startsWith('deepseek')?'deepseek_v4_flash':'';if(!model)return raw;const dtype=raw.endsWith('_bf16')?'BF16':raw.includes('e4m3')?'FP8 E4M3':raw.includes('e5m2')?'FP8 E5M2':'';return dtype?model+' ('+dtype+')':model;
+ if(meta)return (meta.input_collection?.name ? meta.input_collection.name+' / '+meta.input_collection.file.split('/').pop() : (meta.display_name||meta.model||name))+' · '+meta.dtype_label+' · '+(meta.layout==='raw_bundle'?humanBytes(meta.block_bytes)+'/页':(meta.page_tokens||meta.page_tokens_config||'?')+' tok/'+humanBytes(meta.block_bytes));
+ return String(name);
 }
 function rowLabel(row){return codecIndex.has(row)?codecLabel(row,[...codecIndex.keys()]):datasetLabel(row);}
 const datasetValues=[...new Set(report.groups.map(g=>g.dataset))];
@@ -4253,14 +4253,32 @@ function renderDatasets(){
  node.replaceChildren();
  const table=document.createElement('table');node.appendChild(table);
  const head=table.createTHead().insertRow();
- ['输入','页数','原始大小','tokens/页','页大小','布局','KV 语义','页格式','量化来源','路径'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
+ ['输入','原始 dtype','记录数','页数','原始大小','tokens/页','页大小','布局','KV 语义','页格式','量化来源','路径'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
  const body=table.createTBody();
  list.forEach(item=>{
   const row=body.insertRow();row.dataset.id=item.id;
   const name=row.insertCell();name.textContent=datasetLabel(item.id);
   name.title=(item.sha256?'sha256 '+item.sha256+'\n':'')+'配置：'+[item.layout_config&&('layout '+item.layout_config),item.page_tokens_config&&(item.page_tokens_config+' tokens/页'),item.axes&&('axes '+item.axes)].filter(Boolean).join(' · ');
-  [item.pages,humanBytes(item.bytes),item.page_tokens||'—',humanBytes(item.block_bytes),item.layout||'—',item.kv_semantics||'—',item.page_format||'—',item.quantization_origin||'—',item.routes.join(' ')].forEach(text=>{const cell=row.insertCell();cell.textContent=text;});
-  row.onclick=()=>{if(el('dataset').value===item.id)return;el('dataset').value=item.id;el('dataset').dispatchEvent(new Event('change'));};
+  [item.dtype_label||item.storage_dtype||'—',item.record_count||'—',item.pages,humanBytes(item.bytes),item.page_tokens||'—',humanBytes(item.block_bytes),item.layout||'—',item.kv_semantics||'—',item.page_format||'—',item.quantization_origin||'—',item.routes.join(' ')].forEach(text=>{const cell=row.insertCell();cell.textContent=text;});
+  row.onclick=()=>{const peer=list.find(i=>(i.input_collection?.directory??i.id)===(item.input_collection?.directory??item.id));const box=document.getElementById('collection-'+peer.id);if(box){box.open=true;box.scrollIntoView({block:'nearest'});}if(el('dataset').value===item.id)return;el('dataset').value=item.id;el('dataset').dispatchEvent(new Event('change'));};
+ });
+ const details=el('dataset-details');details.replaceChildren();
+ const collections=new Map();
+ list.forEach(item=>{const key=item.input_collection?.directory??item.id;if(!collections.has(key))collections.set(key,[]);collections.get(key).push(item);});
+ collections.forEach(items=>{
+  const item=items[0],collection=item.input_collection||{};
+  const box=document.createElement('details'),summary=document.createElement('summary');
+  box.id='collection-'+item.id;
+  summary.textContent=(collection.name||item.display_name||datasetLabel(item.id))+' · 数据集来源与详细信息';box.appendChild(summary);
+  const heading=document.createElement('p');heading.textContent='README · 输入目录中的作者说明';box.appendChild(heading);
+  const readme=document.createElement('pre');readme.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';readme.textContent=collection.readme?.text||'输入目录未提供 README.md';box.appendChild(readme);
+  const files=document.createElement('p');files.textContent='已评测文件：'+items.map(i=>i.input_collection?.file||i.input_file||i.id).join('、');box.appendChild(files);
+  items.forEach(item=>{
+  if(item.description){const description=document.createElement('p');description.textContent=item.description;box.appendChild(description);}
+  const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;font-size:14px';
+  pre.textContent=JSON.stringify({name:item.display_name||item.id,model:item.model||'输入未提供',source:item.source||'输入未提供；请查看下面保留的来源元信息',input_information:item.input_information,input_file:item.input_file,sha256:item.sha256,shape:item.shape,original_dtypes:item.original_dtypes,records:item.record_count,input_metadata:item.input_metadata,measurement_environment:item.measurement_environment},null,2);
+  box.appendChild(pre);
+  });details.appendChild(box);
  });
  markDatasetRow();
 }

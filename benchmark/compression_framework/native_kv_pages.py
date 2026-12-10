@@ -1,4 +1,5 @@
 """Lossless component pages for native DeepSeek V4 and Qwen3 KV snapshots."""
+from input_collection import dataset_id
 import bisect
 import json
 from functools import lru_cache
@@ -24,7 +25,7 @@ def native_layouts(layouts, input_dir):
             components.append('shared_scales')
         sizes = json.loads(config['component_page_tokens'])
         for component in components:
-            name = Path(source).stem + '__' + component + '.pt'
+            name = str(Path(source).with_suffix('')).replace('\\', '/') + '__' + component + '.pt'
             result[name] = dict(config, source_file=source, component=component,
                                 page_tokens=str(sizes.get(component, sizes.get('default', 1))))
     import configparser, math
@@ -125,6 +126,8 @@ class NativePages:
             native_planes=[dict(name=n, shape=list(t.shape), dtype=str(t.dtype), scale=s) for n,t,s in self.planes],
             request_boundaries_preserved=True, shared_scales_once=self.shared,
             source_scale_encoding=value.get('scale_encoding', {}))
+        from input_metadata import metadata_snapshot
+        self.dataset_metadata['input_metadata'] = metadata_snapshot(value)
 
     def _range(self, coordinates, start, stop):
         if stop > start:

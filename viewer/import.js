@@ -16,14 +16,58 @@ function validateResults(report){
 }
 if(typeof module!=='undefined')module.exports={validateResults};
 if(typeof document!=='undefined'){
- const status=document.getElementById('status'),frame=document.querySelector('iframe'),input=document.getElementById('files');
- document.getElementById('clear').onclick=()=>{frame.srcdoc='';frame.hidden=true;input.value='';status.textContent='已清空。';};
- document.getElementById('open').onclick=async()=>{try{
+ const el=id=>document.getElementById(id);
+ const status=el('status'),frame=document.querySelector('iframe'),input=el('files'),select=el('show-results');
+ let active='show',version=0,entries=[],templatePromise;
+ const cached={show:null,local:null};
+ const reset=()=>{frame.srcdoc='';frame.hidden=true;};
+ const switchTab=source=>{
+  active=source;version++;reset();
+  for(const name of ['show','local']){el(name+'-panel').hidden=name!==source;el(name+'-tab').setAttribute('aria-selected',String(name===source));}
+  if(cached[source])render(cached[source].report,cached[source].label);
+  else status.textContent=source==='local'?'请选择自己的 results.json。':entries.length?'请选择实验。':'尚无展示结果。';
+ };
+ async function render(report,label){
+  const ticket=++version;
+  if(!report.groups.length){reset();status.textContent='该结果尚无完整性能测量；数据集信息和验证状态仍保存在 results.json 中。';return;}
+  try{
+  templatePromise??=fetch('template.html').then(async r=>{if(!r.ok)throw Error('无法加载报告模板');return r.text();}).catch(e=>{templatePromise=null;throw e;});
+  const template=await templatePromise;if(ticket!==version)return;
+  frame.srcdoc=template.replace('__REPORT_DATA__',()=>JSON.stringify(report).replace(/</g,'\\u003c'));frame.hidden=false;
+  status.textContent=label+' · '+report.groups.length+' 个分组 · '+report.datasets.length+' 个输入数据集 · 模式：'+report.mode;
+  }catch(e){if(ticket===version){reset();status.textContent='展示失败：'+e.message;}}
+ }
+ el('show-tab').onclick=()=>switchTab('show');
+ el('local-tab').onclick=()=>switchTab('local');
+ el('clear').onclick=()=>{version++;cached.local=null;reset();input.value='';status.textContent='已清空自己的结果。';};
+ el('open').onclick=async()=>{const ticket=++version;try{
   const file=input.files[0];if(!file)throw Error('请选择 results.json');if(file.size>100*1024*1024)throw Error('文件超过 100 MiB');
-  const report=validateResults(JSON.parse(await file.text()));
-  if(!report.groups.length){frame.hidden=true;status.textContent='该结果尚无完整性能测量；验证状态保存在 native_records 中。请完成完整 benchmark 后再查看性能图。';return;}
-  const response=await fetch('template.html');if(!response.ok)throw Error('无法加载报告模板');const template=await response.text();
-  frame.srcdoc=template.replace('__REPORT_DATA__',()=>JSON.stringify(report).replace(/</g,'\u003c'));frame.hidden=false;
-  status.textContent='已导入 '+report.groups.length+' 个分组；模式：'+report.mode+'；编码权重：'+report.encode_weight+'。';
- }catch(e){frame.hidden=true;status.textContent='导入失败：'+e.message;}};
+  const report=validateResults(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));if(ticket!==version||active!=='local')return;
+  cached.local={report,label:'自己的结果'};await render(report,'自己的结果');
+ }catch(e){if(ticket===version){reset();status.textContent='导入失败：'+e.message;}}};
+ async function openShow(){
+  const item=entries[Number(select.value)];if(!item)return;
+  const ticket=++version;status.textContent='正在加载 '+item.title+'…';
+  try{
+   const url=new URL('show/'+item.file.split('/').map(encodeURIComponent).join('/'),location.href);
+   const base=new URL('show/',location.href);if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname))throw Error('无效的展示路径');
+   const response=await fetch(url);if(!response.ok)throw Error('无法加载实验结果');
+   const report=validateResults(JSON.parse((await response.text()).replace(/^\uFEFF/,'')));if(ticket!==version||active!=='show')return;
+   cached.show={report,label:item.title};await render(report,item.title);
+  }catch(e){if(ticket===version){reset();status.textContent='展示失败：'+e.message;}}
+ }
+ el('open-show').onclick=openShow;
+ select.onchange=openShow;
+ async function loadShow(){
+  try{
+   const response=await fetch('show/index.json');if(!response.ok)throw Error('暂无展示列表');
+   const catalog=await response.json();if(catalog.schema!=='kvcompbench.show.v1'||!Array.isArray(catalog.results))throw Error('无效的展示列表');
+   entries=catalog.results;
+   select.replaceChildren(...entries.map((entry,i)=>new Option(entry.title,String(i))));
+   select.disabled=el('open-show').disabled=!entries.length;
+   if(!entries.length){select.replaceChildren(new Option('暂无展示结果',''));el('show-note').textContent='完成 benchmark 后，将 results.json 放入 show/<实验名>/，重新构建网站即可展示。';if(active==='show')status.textContent='尚无展示结果，可切换到“查看自己的结果”。';}
+   else if(active==='show')await openShow();
+  }catch(e){select.replaceChildren(new Option('暂无展示结果',''));el('show-note').textContent='展示列表未加载。请构建网站后访问，或导入自己的结果。';if(active==='show')status.textContent='可以切换到“查看自己的结果”导入 results.json。';}
+ }
+ loadShow();
 }

@@ -1,4 +1,5 @@
 """Generic benchmark with KV pages, shared encoding and fingerprinted JSONL resume."""
+from input_collection import dataset_id
 from pathlib import Path
 import argparse,concurrent.futures,configparser,csv,hashlib,importlib.metadata as md,json,os,sys,time
 sys.path[:0]=[str(Path(__file__).resolve().parent),str(Path(__file__).resolve().parents[1])]
@@ -96,7 +97,10 @@ def main():
     common['runner']=digest(__file__);rows=[];capabilities=[]
     input_dir=configured_path(c,root,'input','benchmark/input')
     for filename,layout in aligned_dataset_configs(config, input_dir).items():
+        from input_collection import collection_snapshot
+        collection = collection_snapshot(input_dir, layout.get('source_file', filename))
         path=input_dir/layout.get('source_file',filename);pages=Pages(path,layout)
+        pages.dataset_metadata['input_collection'] = collection
         if args.validate_only:pages=validation_subset(pages)
         count=len(pages)
         dataset_omitted={}
@@ -237,7 +241,7 @@ def main():
             if not any(cache.iterdir()):cache.rmdir()
             for mode,job in jobs.items():
                 records=[done[(job,i)] for i in range(count)];raw=sum(r['raw_bytes'] for r in records);packed=sum(r['compressed_bytes'] for r in records)
-                row=dict(quantization_metrics=json.dumps(pages.dataset_metadata.get('quantization_metrics',{}),sort_keys=True),storage_dtype=pages.dtype,page_format=pages.page_format,quantization_origin=pages.quantization_origin,data_bytes=sum(r['page']['data_bytes'] for r in records),scale_bytes=sum(r['page']['scale_bytes'] for r in records),dataset=Path(filename).stem,validation_only=args.validate_only,codec=name,execution_path=mode,job_fingerprint=job,encode_job=encjob,frame_format=route.backend_id,layout=layout['layout'],page_tokens=layout.get('page_tokens',''),block_bytes=pages.block_bytes,cpu_encode_threads=effective,decode_batch_blocks=batch_size if mode.endswith('-GPU') else 1,decode_batch_kind=records[0]['decode_batch_kind'],blocks=count,verified_blocks=count,raw_bytes=raw,compressed_bytes=packed,compression_ratio=raw/packed,encode_mib_s=raw/1048576/sum(r['encode_seconds'] for r in records),decode_mib_s=raw/1048576/sum(r['decode_seconds'] for r in records),encode_page_mib_s=raw/1048576/sum(r['encode_page_seconds'] for r in records),decode_page_mib_s=raw/1048576/sum(r['decode_page_seconds'] for r in records),setup_seconds=records[0].get('setup_seconds',0),timing_version=TIMING_VERSION,fingerprint_schema='layered-measurement-v1',frames_retained=retain_frames,encode_batch_blocks=1,encode_batch_min_blocks=1,encode_batch_requested_blocks=1,encode_timing_scope='gpu_codec_call_cuda_events' if mode.startswith('GPU-') else 'cpu_codec_call_perf_counter',decode_timing_scope='gpu_codec_call_cuda_events' if mode.endswith('-GPU') else 'cpu_codec_call_perf_counter')
+                row=dict(quantization_metrics=json.dumps(pages.dataset_metadata.get('quantization_metrics',{}),sort_keys=True),storage_dtype=pages.dtype,page_format=pages.page_format,quantization_origin=pages.quantization_origin,data_bytes=sum(r['page']['data_bytes'] for r in records),scale_bytes=sum(r['page']['scale_bytes'] for r in records),dataset=dataset_id(filename),validation_only=args.validate_only,codec=name,execution_path=mode,job_fingerprint=job,encode_job=encjob,frame_format=route.backend_id,layout=layout['layout'],page_tokens=layout.get('page_tokens',''),block_bytes=pages.block_bytes,cpu_encode_threads=effective,decode_batch_blocks=batch_size if mode.endswith('-GPU') else 1,decode_batch_kind=records[0]['decode_batch_kind'],blocks=count,verified_blocks=count,raw_bytes=raw,compressed_bytes=packed,compression_ratio=raw/packed,encode_mib_s=raw/1048576/sum(r['encode_seconds'] for r in records),decode_mib_s=raw/1048576/sum(r['decode_seconds'] for r in records),encode_page_mib_s=raw/1048576/sum(r['encode_page_seconds'] for r in records),decode_page_mib_s=raw/1048576/sum(r['decode_page_seconds'] for r in records),setup_seconds=records[0].get('setup_seconds',0),timing_version=TIMING_VERSION,fingerprint_schema='layered-measurement-v1',frames_retained=retain_frames,encode_batch_blocks=1,encode_batch_min_blocks=1,encode_batch_requested_blocks=1,encode_timing_scope='gpu_codec_call_cuda_events' if mode.startswith('GPU-') else 'cpu_codec_call_perf_counter',decode_timing_scope='gpu_codec_call_cuda_events' if mode.endswith('-GPU') else 'cpu_codec_call_perf_counter')
                 row.update(encode_batch_policy=encode_request,decode_batch_policy=decode_request,batch_selection=json.dumps(batch_plan,sort_keys=True))
                 if hasattr(runtime,'result_metadata'):row.update(runtime.result_metadata())
                 rows.append(row)

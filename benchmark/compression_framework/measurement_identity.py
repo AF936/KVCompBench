@@ -133,6 +133,10 @@ def layered_spec(root, route, provenance, count, encode_batch=1, group_blocks=1)
                 dtype=provenance['storage_dtype'], page_format=provenance['page_format'],
                 layout=provenance['layout'], count=count, validation=provenance['validation'],
                 implementation=semantic_digest(framework / 'kv_pages.py'))
+    collection = provenance.get('dataset_metadata', {}).get('input_collection')
+    if collection is not None:
+        # Equal tensor bytes from different captures must retain distinct provenance.
+        data['input_collection'] = fingerprint(collection)
     if provenance['layout'].get('native_kv', 'false').lower() == 'true':
         data['native_implementation'] = semantic_digest(framework / 'native_kv_pages.py')
     if provenance['layout'].get('layout') == 'raw_bundle':

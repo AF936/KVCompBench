@@ -1,9 +1,11 @@
 """Offline interactive AutoSelection report."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
 import argparse
 import configparser
 import csv
 import json
-from pathlib import Path
 from preprocessing_configs import CONFIGS
 
 
@@ -19,7 +21,6 @@ _ERROR_RULES = (
     ("timed out", "测量超时"),
 )
 
-MODEL_NAMES = (("qwen", "Qwen3-32B"), ("deepseek", "DeepSeek V4 Flash"))
 DTYPE_NAMES = {"bf16": "BF16", "fp8_e4m3fn": "FP8 E4M3", "fp8_e5m2": "FP8 E5M2"}
 
 
@@ -34,10 +35,30 @@ def friendly_error(raw):
 
 def display_labels(dataset, dtype):
     """Return the reader-facing model and storage-format labels."""
-    name = str(dataset).lower()
-    body = name[len("common_"):] if name.startswith("common_") else name
-    model = next((label for prefix, label in MODEL_NAMES if body.startswith(prefix)), str(dataset))
-    return model, DTYPE_NAMES.get(str(dtype or "").lower(), str(dtype or "").upper())
+    return '', DTYPE_NAMES.get(str(dtype or "").lower(), str(dtype or "").upper())
+
+
+def input_information(metadata):
+    """Extract explicit input fields and their locations; never infer from names."""
+    aliases = {'display_name': ('display_name', 'dataset_name'),
+               'model': ('model', 'model_name', 'model_id'),
+               'description': ('description',),
+               'source': ('source', 'source_dataset', 'source_run')}
+    fields = {key: [] for key in aliases}
+
+    def visit(value, path):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                location = path+'.'+key
+                for field, names in aliases.items():
+                    if key in names and isinstance(item, str) and item.strip():
+                        fields[field].append(dict(value=item, path=location))
+                visit(item, location)
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                visit(item, path+'['+str(index)+']')
+    visit(metadata, 'input_metadata')
+    return fields
 
 
 def dataset_catalog(baseline, rows):
@@ -66,7 +87,9 @@ def dataset_catalog(baseline, rows):
         entry["fingerprints"].add(row.get("job_fingerprint", ""))
     seen = {}
     for dataset, entry in catalog.items():
-        section = "dataset:" + dataset + ".pt"
+        from input_collection import dataset_id
+        filename = next((f for f in settings["benchmark_datasets"] if dataset_id(f) == dataset), dataset + ".pt") if settings.has_section("benchmark_datasets") else dataset + ".pt"
+        section = "dataset:" + filename
         has_section = settings.has_section(section)
         entry["model"], entry["dtype_label"] = display_labels(dataset, entry["storage_dtype"])
         entry["axes"] = settings.get(section, "axes", fallback="") if has_section else ""
@@ -80,12 +103,29 @@ def dataset_catalog(baseline, rows):
             if fingerprint not in seen:
                 try:
                     record = json.loads(job_path(Path(baseline).resolve(), fingerprint).read_text(encoding="utf-8"))
-                    seen[fingerprint] = record.get("input_sha256", "")
+                    seen[fingerprint] = record
                 except Exception:
-                    seen[fingerprint] = ""
+                    seen[fingerprint] = {}
             if seen[fingerprint]:
-                entry["sha256"] = seen[fingerprint]
+                record = seen[fingerprint]
+                entry["sha256"] = record.get('input_sha256', '')
+                entry['shape'] = record.get('shape', [])
+                entry['input_metadata'] = record.get('dataset_metadata', {})
+                entry['input_file'] = record.get('dataset', dataset+'.pt')
+                entry['measurement_environment'] = record.get('environment', {})
+                metadata = entry['input_metadata']
+                records = metadata.get('records', [])
+                entry['record_count'] = metadata.get('bundle_records', len(records))
+                entry['original_dtypes'] = sorted({str(r['dtype']) for r in records if 'dtype' in r})
+                if entry['original_dtypes']:
+                    entry['dtype_label'] = ', '.join(entry['original_dtypes'])
                 break
+        entry['input_collection'] = entry.get('input_metadata', {}).get('input_collection', {})
+        information = input_information({k:v for k,v in entry.get('input_metadata', {}).items() if k != 'input_collection'})
+        entry['input_information'] = information
+        for key, candidates in information.items():
+            values = sorted({item['value'] for item in candidates})
+            entry[key] = values[0] if len(values) == 1 else ''
         entry["routes"] = sorted(entry["routes"])
         del entry["fingerprints"]
     return [catalog[key] for key in sorted(catalog)]
@@ -155,9 +195,10 @@ def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
     library_source = library.read_text(encoding="utf-8")
     with (baseline/'result.csv').open(encoding='utf-8-sig',newline='') as handle:
         native_records=list(csv.DictReader(handle))
+    catalog_rows = {(r['dataset'], r['execution_path'], r['codec']): r for r in native_records}
     artifact=dict(schema='kvcompbench.results.v1', mode='raw' if raw_only else 'preprocessing',
                   encode_weight=encode_weight, groups=groups,
-                  configs=[] if raw_only else list(CONFIGS), datasets=dataset_catalog(baseline,native),
+                  configs=[] if raw_only else list(CONFIGS), datasets=dataset_catalog(baseline,catalog_rows),
                   details={}, raw_only=raw_only, native_records=native_records,
                   tables=[dict(route=f.parent.parent.name,dataset=f.parent.name,
                                **json.loads(f.read_text(encoding='utf-8'))) for f in tables])

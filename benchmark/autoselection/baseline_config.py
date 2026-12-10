@@ -1,9 +1,13 @@
 """Baseline input identity and measurement compatibility checks."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
+from input_collection import dataset_id, dataset_filename
+
 import configparser
 import csv
 import hashlib
 import json
-from pathlib import Path
 
 
 def job_path(baseline, fingerprint):
@@ -25,9 +29,9 @@ def load_manifest(baseline, input_dir, dataset=None):
         rows = list(csv.DictReader(handle))
     manifest = {}
     for filename, block_bytes in settings["benchmark_datasets"].items():
-        if dataset is not None and filename != dataset + ".pt":
+        if dataset is not None and dataset_id(filename) != dataset:
             continue
-        selected = [row for row in rows if row["dataset"] == Path(filename).stem]
+        selected = [row for row in rows if row["dataset"] == dataset_id(filename)]
         if not selected:
             raise ValueError(f"Missing raw baseline for {filename}")
         hashes = set()

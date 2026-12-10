@@ -91,14 +91,17 @@ class RawBundlePages:
 
         self.count = page_count
         self.per_outer = self.count
+        from input_metadata import metadata_snapshot
+        snapshot = metadata_snapshot(value)
         self.dataset_metadata = {
             'source_file': self.path.name,
             'bundle_schema': SCHEMA,
             'bundle_records': len(self.records),
             'bundle_bytes': len(self.data),
+            'records': snapshot['records'],
             'bundle_metadata': {
                 key: item
-                for key, item in value.items()
+                for key, item in snapshot.items()
                 if key not in ('data', 'records')
             },
         }

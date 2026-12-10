@@ -1,4 +1,5 @@
 """GPU joined-page encoding with independent encode/decode checkpoints."""
+from input_collection import dataset_id
 import hashlib
 import json
 import os
@@ -140,7 +141,7 @@ def run_batched_codec(out, route, runtime, pages, count, name, filename, layout,
         records = [done[(jobs[mode], i)] for i in starts]
         raw = sum(r['raw_bytes'] for r in records)
         packed = sum(r['compressed_bytes'] for r in records)
-        rows.append(dict(dataset=Path(filename).stem, storage_dtype=pages.dtype,
+        rows.append(dict(dataset=dataset_id(filename), storage_dtype=pages.dtype,
             page_format=pages.page_format, quantization_origin=pages.quantization_origin,
             quantization_metrics=json.dumps(pages.dataset_metadata.get('quantization_metrics', {}), sort_keys=True),
             data_bytes=sum(pages.descriptor(i)['data_bytes'] for i in range(count)),

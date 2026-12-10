@@ -1,3 +1,31 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KVCompBench · 查看自己的结果</title>
-<style>body{margin:0;background:#f5f6f8;color:#172033;font:15px system-ui}header{max-width:1180px;margin:auto;padding:32px 24px}h1{font-size:30px}p{line-height:1.7;color:#536174}button,input{font:inherit;margin:8px 12px 8px 0}button{background:#334bd3;color:white;padding:10px 20px;border:0;border-radius:8px}iframe{border:0;width:100%;height:85vh;background:white}#status{white-space:pre-wrap}a{color:#334bd3}</style>
-<header><h1>你的 KV cache，你的评测结果</h1><p>Clone 仓库，安装 codec，用自己的数据运行 benchmark，再将结果文件导入这里。文件仅在当前浏览器内解析，不上传、不保存到网站。</p><p><a href="https://github.com/AF936/KVCompBench">获取 benchmark 与安装说明</a> · 支持原生 codec 与 AutoSelection 图表、明细和查找表。</p><label>选择 benchmark 输出的 results.json<br><input id="files" type="file" accept=".json,application/json"></label><button id="open">查看结果</button><button id="clear">清空</button><p>Raw 和预处理模式使用同一种结果文件，页面自动展示对应图表与明细。</p><p id="status" role="status">尚未导入结果。</p></header><iframe title="完整评测可视化" sandbox="allow-scripts allow-downloads" hidden></iframe><script src="import.js"></script></html>
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KVCompBench · 评测结果</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#172033;font:16px system-ui}header{max-width:1180px;margin:auto;padding:32px 24px 24px}h1{font-size:32px;margin:8px 0 16px}p{line-height:1.7;color:#536174}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}button,select,input{font:inherit}button{cursor:pointer;background:#334bd3;color:white;padding:10px 18px;border:1px solid #334bd3;border-radius:8px}button[aria-selected=false]{background:white;color:#334bd3}button:disabled{opacity:.5;cursor:default}label{display:block;margin-bottom:8px}select{max-width:100%;padding:10px;margin:0 12px 12px 0;background:white;border:1px solid #aab3c7;border-radius:6px}input{max-width:100%;margin:0 12px 12px 0}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}iframe{border:0;width:100%;height:85vh;background:white}#status{white-space:pre-wrap}a{color:#334bd3}[hidden]{display:none!important}
+</style>
+<header>
+<h1>KVCompBench 评测结果</h1>
+<p>查看已发布的实验及其输入数据集，或用同一套图表浏览你自己的结果。</p>
+<p><a href="https://github.com/AF936/KVCompBench">获取 benchmark 与安装说明</a></p>
+<div class="tabs" role="tablist" aria-label="结果来源">
+<button id="show-tab" role="tab" aria-selected="true" aria-controls="show-panel">展示结果</button>
+<button id="local-tab" role="tab" aria-selected="false" aria-controls="local-panel">查看自己的结果</button>
+</div>
+<section id="show-panel" role="tabpanel" aria-labelledby="show-tab">
+<label for="show-results">选择已发布的实验</label>
+<div class="actions"><select id="show-results" disabled><option>正在加载实验列表…</option></select><button id="open-show" disabled>查看实验</button></div>
+<p id="show-note">这些结果由仓库的 show/ 目录提供。</p>
+</section>
+<section id="local-panel" role="tabpanel" aria-labelledby="local-tab" hidden>
+<label for="files">选择 benchmark 输出的 results.json</label>
+<input id="files" type="file" accept=".json,application/json">
+<div class="actions"><button id="open">查看结果</button><button id="clear">清空</button></div>
+<p>文件仅在当前浏览器内解析，不上传、不保存到网站。Raw 和预处理模式使用同一种结果文件。</p>
+</section>
+<p id="status" role="status" aria-live="polite">正在加载展示结果。</p>
+</header>
+<iframe title="完整评测可视化" sandbox="allow-scripts allow-downloads" hidden></iframe>
+<script src="import.js"></script>
+</html>

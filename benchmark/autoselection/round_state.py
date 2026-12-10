@@ -1,5 +1,9 @@
 """Independent experiment rounds with history as a prior, not a measured budget."""
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
+from input_collection import dataset_id, dataset_filename
+
 import json
 import re
 import statistics
@@ -46,7 +50,7 @@ def check_inputs(db, manifest):
             raise ValueError("Input content changed; use a new raw baseline and lookup-table directory")
     elif db.execute("SELECT 1 FROM sqlite_master WHERE name='cell_identity'").fetchone():
         for dataset, identity in db.execute("SELECT DISTINCT dataset,identity FROM cell_identity"):
-            filename = dataset + ".pt"
+            filename = dataset_filename(dataset)
             saved = json.loads(identity).get("baseline", {}).get("input_sha256")
             if saved and filename in manifest and saved != manifest[filename]["sha256"]:
                 raise ValueError("Input content changed; use a new raw baseline and lookup-table directory")

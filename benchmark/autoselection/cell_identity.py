@@ -1,13 +1,16 @@
 """Per-cell measurement contracts, installation provenance and audit-preserving invalidation."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
+from input_collection import dataset_id, dataset_filename
+
 import ast
 from contextlib import closing
 import copy
 import hashlib
 import json
-from pathlib import Path
 import platform
 import sqlite3
-import sys
 import time
 
 SCHEMA = "autoselection-cell-v1"
@@ -131,7 +134,7 @@ def prepare(database, args, manifest, rows, route_name, configs):
     expected, provenance, failures = {}, {}, {}
     sampling = getattr(args, "sample", getattr(args, "small_per_file", 8))
     for (dataset, codec), row in rows.items():
-        spec = manifest[dataset + ".pt"]
+        spec = manifest[dataset_filename(dataset)]
         try:
             routes = discover_routes(root / "benchmark/compressors", execution_device="declared",
                                      dtype=row["storage_dtype"])

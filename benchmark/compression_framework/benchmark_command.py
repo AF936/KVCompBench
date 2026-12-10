@@ -1,4 +1,5 @@
 """One benchmark pipeline: native measurement, optional search, one report artifact."""
+from input_collection import dataset_id
 import csv
 import json
 from pathlib import Path
@@ -27,11 +28,11 @@ def prepare(args, root, config_path):
         config['paths']['input'] = str(config_path(str(args.input)).resolve())
     datasets = dict(config['benchmark_datasets']) if config.has_section('benchmark_datasets') else {}
     if args.datasets:
-        selected = {Path(n.strip()).stem for n in args.datasets.split(',')}
-        unknown = selected - {Path(n).stem for n in datasets}
+        selected = {dataset_id(n.strip()) for n in args.datasets.split(',')}
+        unknown = selected - {dataset_id(n) for n in datasets}
         if unknown:
             raise ValueError('Unknown datasets: ' + ', '.join(sorted(unknown)))
-        datasets = {n: b for n, b in datasets.items() if Path(n).stem in selected}
+        datasets = {n: b for n, b in datasets.items() if dataset_id(n) in selected}
         config['benchmark_datasets'] = datasets
     if not datasets:
         raise ValueError('Configure your input datasets in benchmark/settings.txt; see benchmark/DATASETS.md')
@@ -119,7 +120,7 @@ def run(args, root, interpreter, environment, config_path):
                 raise ValueError('Preprocessing routes lack verified native baseline: ' + str(sorted(selected - routes)))
             # Translate only at the internal search boundary; users configure one scheduler.
             config['autoselection'] = dict(config['preprocessing'])
-            config['autoselection'].update(baseline=str(native), datasets=','.join(Path(n).stem for n in config['benchmark_datasets']),
+            config['autoselection'].update(baseline=str(native), datasets=','.join(dataset_id(n) for n in config['benchmark_datasets']),
                                           paths=','.join(sorted(selected)))
             config['autoselection.scheduler'] = dict(config['scheduler'])
             config['paths']['auto_output'] = str(search)

@@ -4,6 +4,7 @@ on:
     branches: [KVCompBench-lossless]
     paths:
       - 'viewer/**'
+      - 'show/**'
       - 'scripts/build_report_site.py'
       - '.github/workflows/report-pages.yml'
   workflow_dispatch:
@@ -26,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.10'
-      - name: Build browser-local result viewer
+      - name: Build viewer and selected showcase results
         run: python scripts/build_report_site.py
       - uses: actions/upload-pages-artifact@v5.0.0
         with:

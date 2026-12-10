@@ -1,14 +1,17 @@
 """AutoSelection with the KVCompBench CPU-GPU or GPU-GPU route."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
+from input_collection import dataset_id, dataset_filename
+
 import argparse
 import csv
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import sqlite3
 import statistics
-import sys
 import time
 
 import torch
@@ -138,7 +141,7 @@ def main(dataset=None):
     manifest = load_manifest(result, args.input, dataset)
     with (result/"result.csv").open(newline="", encoding="utf-8") as handle:
         rows = {(row["dataset"], row["codec"]): row for row in csv.DictReader(handle)
-                if row["dataset"] + ".pt" in manifest
+                if row["dataset"] in {dataset_id(f) for f in manifest}
                 and row["execution_path"] == args.path and row["validation_only"] == "False"
                 and row["verified_blocks"] == row["blocks"]}
     routes_by_dtype = {}
@@ -146,7 +149,7 @@ def main(dataset=None):
     runtimes = {}
     omissions = {}
     for filename, spec in manifest.items():
-        name = Path(filename).stem
+        name = dataset_id(filename)
         if args.check_only and name != "qwen_fp8_e5m2":
             continue
         path = args.input/filename
@@ -252,8 +255,8 @@ def main(dataset=None):
                     from measurement_worker import isolated_gpu
                     encode_batch, decode_batch = batch_sizes(rows[dataset, codec])
                     measured = isolated_gpu(dict(
-                        benchmark=str(root), input=str(args.input / (dataset + ".pt")),
-                        layout=manifest[dataset + ".pt"]["layout"], codec=codec, config=config,
+                        benchmark=str(root), input=str(args.input / (dataset_filename(dataset))),
+                        layout=manifest[dataset_filename(dataset)]["layout"], codec=codec, config=config,
                         scope=scope, sample=args.sample, encode_batch=encode_batch,
                         decode_batch=decode_batch, scratch=str(args.output)))
                 except Exception as exc:
