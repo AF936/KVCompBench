@@ -1,10 +1,5 @@
-# Published benchmark results
+# 本地实验结果
 
-- [Combined BF16 and FP8 AutoSelection](index.html)
-- [Native benchmark heatmap](heatmap.html)
-- Raw benchmark: `raw/full/` (360 verified rows).
-- Original BF16 AutoSelection: `auto/bf16/` (1,930 measurements).
-- Original FP8 AutoSelection: `auto/fp8/` (3,773 measurements).
-- Combined display snapshot: `auto/full/` (18 tables, 5,703 measurements).
-
-Separate model, precision and route tables are retained. Original measurement directories are preserved. Generate reports with `python scripts/build_report_site.py`. Throughput is displayed in decimal GB/s. The combined snapshot is for report generation, not resuming measurement rounds.
+默认每次实验保存在 `latest/`。使用 `--output benchmark/output/<name>` 隔离实验。
+每个目录生成 `results.json` 和 `index.html`，native/ 和 preprocessing/ 是续跑所需内部状态。
+网页只需导入同一份 `results.json`。本目录不随查看网站发布。

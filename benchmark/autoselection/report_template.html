@@ -68,6 +68,15 @@ footer a:hover{text-decoration:underline}
 .fixed th,.fixed td{width:92px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px;padding:6px 5px}
 .fixed thead th:first-child,.fixed tbody th{width:248px;max-width:248px;text-align:left;background:#fff;position:sticky;left:0;z-index:1}
 .heat-table .empty{background:#f1f5f9;color:#64748b}
+#dataset-table{overflow:auto;border:1px solid var(--line);border-radius:14px}
+#dataset-table table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+#dataset-table th,#dataset-table td{padding:9px 10px;text-align:center;border-bottom:1px solid #eef0f4;white-space:nowrap}
+#dataset-table thead th{color:#475569;font-weight:600;background:#fff;position:sticky;top:0;z-index:2}
+#dataset-table tbody tr{cursor:pointer}
+#dataset-table tbody tr:hover td{background:#f8fafc}
+#dataset-table tbody tr.on td{background:#eef2ff}
+#dataset-table tbody tr td:first-child,#dataset-table thead th:first-child{text-align:left;font-weight:650}
+#dataset-table tbody tr:last-child td{border-bottom:0}
 .sheet td,.sheet th{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;border-bottom:1px solid #eef0f4;text-align:left;font-size:13px}
 .scale{display:inline-block;width:120px;height:8px;border-radius:99px;margin-right:8px;vertical-align:middle}
 details summary{cursor:pointer;color:#3730a3;font-weight:600}
@@ -79,13 +88,19 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <header class="page-head">
 <div><p class="eyebrow">KVCompBench</p><h1>KV 缓存无损压缩评测与配置优选</h1><p class="sub">覆盖主流无损 codec 与预处理组合在真实模型 KV 缓存数据上的压缩率与编解码吞吐，支持按数据、路径与预处理方法筛选，并标出 Pareto 前沿与更优象限。</p></div><a class="pill" href="https://github.com/hpdss-group/KVCompBench" target="_blank" rel="noopener">GitHub 仓库</a>
 </header>
+<section id="datasets-section">
+<div class="section-head">
+<div><h2>输入数据</h2><p class="sub">一行一个输入文件。点击一行切换下方所有图表；页几何是实测值，配置值与输入 sha256 在悬停中显示。</p></div>
+</div>
+<div id="dataset-table"></div>
+</section>
 <section>
 <div class="section-head">
 <div><h2>压缩率与吞吐量</h2><p class="sub">纵轴是压缩率，越高越好。横轴是加权编解码吞吐，对数坐标，越靠右越快。浅绿色是更优象限：吞吐高于当前点的几何平均，且压缩率高于中位数。</p></div>
 <div class="route-switch" id="route-switch" role="group" aria-label="路径"></div>
 <select id="route" hidden></select>
 </div>
-<div class="tools"><label class="field">数据<select id="dataset"></select></label><label class="field">预处理方法<select id="config"></select></label><label class="check"><input id="gains" type="checkbox" checked>只显示有效预处理</label><span class="pill" id="pareto-count" title="当前显示 / 该路径的全部全切片结果"></span></div>
+<div class="tools"><label class="field">数据<select id="dataset"></select></label><label class="field" id="config-field">预处理方法<select id="config"></select></label><label class="check" id="gains-field"><input id="gains" type="checkbox" checked>只显示有效预处理</label><span class="pill" id="pareto-count" title="当前显示 / 该路径的全部全切片结果"></span></div>
 <div class="legend-row" id="pareto-legend"></div>
 <div id="pareto" class="chart"></div>
 <p class="hint">点击图例隐藏或显示 codec，双击只看该 codec。</p>
@@ -94,12 +109,11 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <section id="benchmark-details">
 <div class="section-head">
 <div><h2>详细数据</h2><p class="sub">列名是简称。格子宽度固定，放不下的字会隐藏，悬停表头可以看到完整 codec 名。</p></div>
-<a class="report-link" href="heatmap.html">打开完整 Benchmark 热力图 →</a>
 <div class="tools"><span class="switch-label">解码设备</span><div class="route-switch" id="decoder-switch" role="group" aria-label="解码设备"></div><select id="native-decoder" hidden><option value="CPU">CPU</option><option value="GPU">GPU</option></select><span class="switch-label">指标</span><div class="route-switch" id="metric-switch" role="group" aria-label="指标"></div><select id="native-metric" hidden><option value="cr">压缩率</option><option value="enc">编码</option><option value="dec">解码</option><option value="tp">加权</option></select></div>
 </div>
 <div id="native-heat"></div>
 </section>
-<section>
+<section id="prep-section">
 <div class="section-head">
 <div><h2>预处理效果</h2><p class="sub">全切片和小切片放在一起。悬停表头查看完整名称。</p></div>
 </div>
@@ -119,6 +133,8 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 </main>
 <script src="plotly.min.js"></script><script>
 const report=__REPORT_DATA__;
+const RAW_ONLY=report.raw_only===true;
+const DATASETS=new Map((report.datasets||[]).map(d=>[d.id,d]));
 const el=id=>document.getElementById(id);
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PALETTE=['#2563eb','#0f766e','#ea580c','#7c3aed','#0891b2','#16a34a','#111827','#e11d48','#ca8a04','#4f46e5','#c2410c','#65a30d','#db2777','#0369a1','#9333ea','#475569','#0d9488','#b45309','#be123c','#1d4ed8'];
@@ -139,13 +155,18 @@ function prettyStem(stem){
 function variantMark(name){if(/^loomkv(?:-|$)/i.test(name))return '';if(/-cpu-gpu$/.test(name))return '·双';if(/-gpu$/.test(name))return '·G';if(/-cpu$/.test(name))return '·C';return '';}
 function codecLabel(name,peers){const stem=prettyStem(codecStem(name));if(!peers)return stem;const group=peers.filter(n=>prettyStem(codecStem(n))===stem);if(group.length<2)return stem;const mark=variantMark(name);return mark?stem+mark:stem;}
 const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Option(value,value)));};
-function datasetLabel(name){const raw=String(name).replace(/^common_/,'');const model=raw.startsWith('qwen')?'qwen3_32b':raw.startsWith('deepseek')?'deepseek_v4_flash':'';if(!model)return raw;const dtype=raw.endsWith('_bf16')?'BF16':raw.includes('e4m3')?'FP8 E4M3':raw.includes('e5m2')?'FP8 E5M2':'';return dtype?model+' ('+dtype+')':model;}
+function humanBytes(value){const n=Number(value)||0;if(n>=1073741824)return (n/1073741824).toFixed(2)+' GiB';if(n>=1048576)return (n/1048576).toFixed(1)+' MiB';if(n>=1024)return (n/1024).toFixed(1)+' KiB';return n+' B';}
+function datasetLabel(name){
+ const meta=DATASETS.get(name);
+ if(meta)return meta.model+' · '+meta.dtype_label+' · '+(meta.page_tokens||meta.page_tokens_config||'?')+' tok/'+humanBytes(meta.block_bytes);
+ const raw=String(name).replace(/^common_/,'');const model=raw.startsWith('qwen')?'qwen3_32b':raw.startsWith('deepseek')?'deepseek_v4_flash':'';if(!model)return raw;const dtype=raw.endsWith('_bf16')?'BF16':raw.includes('e4m3')?'FP8 E4M3':raw.includes('e5m2')?'FP8 E5M2':'';return dtype?model+' ('+dtype+')':model;
+}
 function rowLabel(row){return codecIndex.has(row)?codecLabel(row,[...codecIndex.keys()]):datasetLabel(row);}
 const datasetValues=[...new Set(report.groups.map(g=>g.dataset))];
 el('dataset').replaceChildren(...datasetValues.map(value=>new Option(datasetLabel(value),value)));
 const routeValues=['CPU-CPU','CPU-GPU','GPU-GPU'];
 el('route').replaceChildren(...routeValues.map(value=>new Option(value,value)));
-el('route').value='CPU-CPU';
+el('route').value=report.groups.some(g=>g.route==='CPU-CPU')?'CPU-CPU':(report.groups[0]?.route||'CPU-CPU');
 function mountSwitch(boxId,selectId,pairs){const box=el(boxId);const paint=()=>{const current=el(selectId).value;[...box.children].forEach(node=>node.classList.toggle('on',node.dataset.value===current));};box.replaceChildren(...pairs.map(([value,label])=>{const button=document.createElement('button');button.type='button';button.dataset.value=value;button.textContent=label;button.onclick=()=>{if(el(selectId).value===value)return;el(selectId).value=value;paint();el(selectId).dispatchEvent(new Event('change'));};return button;}));paint();}
 mountSwitch('route-switch','route',routeValues.map(value=>[value,value]));
 if(datasetValues.includes('common_qwen_bf16'))el('dataset').value='common_qwen_bf16';
@@ -250,6 +271,7 @@ function renderFullValidation(root,codecs,points,all,group){
  if(!points.length){const note=document.createElement('p');note.className='hint';note.textContent='当前数据和路径尚无成功的全切片预处理结果。';root.appendChild(note);}
 }
 function heat(){
+ if(RAW_ONLY)return;
  const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
  const all=group?group.points:[],points=all.filter(p=>p.config!=='native'),codecs=[...new Set(all.map(p=>p.codec))].sort(),view=el('auto-view').value;
  const metric=el('auto-metric').value,gain=metric==='gain';
@@ -272,6 +294,7 @@ function heat(){
  renderPrepHeat();
 }
 function renderPrepHeat(){
+ if(RAW_ONLY)return;
  const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
  const node=el('prep-heat');
  const all=group?group.points:[];
@@ -332,13 +355,40 @@ function showTip(event){
  tip.style.left=Math.max(8,left)+'px';
  tip.style.top=top+'px';
 }
-el('dataset').onchange=()=>{hidden.clear();heat();draw();};
+el('dataset').onchange=()=>{hidden.clear();heat();draw();markDatasetRow();};
 el('native-metric').onchange=nativeHeat;
 el('native-decoder').onchange=nativeHeat;
 ['config','gains'].forEach(id=>el(id).onchange=draw);
 el('route').onchange=()=>{hidden.clear();heat();draw();};
 el('auto-metric').onchange=heat;
 el('auto-view').onchange=heat;
+function markDatasetRow(){
+ const current=el('dataset').value;
+ document.querySelectorAll('#dataset-table tbody tr').forEach(row=>row.classList.toggle('on',row.dataset.id===current));
+}
+function renderDatasets(){
+ const node=el('dataset-table');const list=report.datasets||[];
+ if(!node||!list.length){if(node)node.hidden=true;return;}
+ node.replaceChildren();
+ const table=document.createElement('table');node.appendChild(table);
+ const head=table.createTHead().insertRow();
+ ['输入','页数','原始大小','tokens/页','页大小','布局','KV 语义','页格式','量化来源','路径'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
+ const body=table.createTBody();
+ list.forEach(item=>{
+  const row=body.insertRow();row.dataset.id=item.id;
+  const name=row.insertCell();name.textContent=datasetLabel(item.id);
+  name.title=(item.sha256?'sha256 '+item.sha256+'\n':'')+'配置：'+[item.layout_config&&('layout '+item.layout_config),item.page_tokens_config&&(item.page_tokens_config+' tokens/页'),item.axes&&('axes '+item.axes)].filter(Boolean).join(' · ');
+  [item.pages,humanBytes(item.bytes),item.page_tokens||'—',humanBytes(item.block_bytes),item.layout||'—',item.kv_semantics||'—',item.page_format||'—',item.quantization_origin||'—',item.routes.join(' ')].forEach(text=>{const cell=row.insertCell();cell.textContent=text;});
+  row.onclick=()=>{if(el('dataset').value===item.id)return;el('dataset').value=item.id;el('dataset').dispatchEvent(new Event('change'));};
+ });
+ markDatasetRow();
+}
+if(RAW_ONLY){
+ el('prep-section').hidden=true;el('config-field').hidden=true;el('gains-field').hidden=true;
+ const sub=document.querySelector('.page-head .sub');
+ if(sub)sub.textContent='原生无损 codec 在真实模型 KV 缓存数据上的压缩率与编解码吞吐；本页由 raw benchmark 生成，不包含预处理组合。';
+}
+renderDatasets();
 nativeHeat();heat();draw();
 el('pareto').on('plotly_hover',showTip);
 el('pareto').on('plotly_unhover',hideTip);

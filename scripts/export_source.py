@@ -20,7 +20,7 @@ def export(output):
                 if (folder / name).exists():
                     raise ValueError('Archive the legacy third-party tree before export: ' + str(folder / name))
     files = {}
-    roots = [ROOT / name for name in ('benchmark', 'tests', 'scripts', 'docs')]
+    roots = [ROOT / name for name in ('benchmark', 'scripts', 'docs', 'viewer')]
     candidates = [p for p in ROOT.iterdir() if p.is_file()]
     for folder in roots:
         if folder.is_dir():

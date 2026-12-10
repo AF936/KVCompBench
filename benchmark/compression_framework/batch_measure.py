@@ -56,7 +56,7 @@ def run_batched_codec(out, route, runtime, pages, count, name, filename, layout,
                       jobs, encjob, modes, gpu, decode_batch, encode_batch,
                       setup_seconds=0, validation_only=False, retain_frames=True, group_blocks=None):
     # Import from the runner instance rather than invoking its main entry point.
-    from run_full_cpu_encode_gpu_decode import load_journal, append
+    from runner import load_journal, append
     journal = out / 'batch-progress.jsonl'
     done, encodes = load_journal(journal)
     group = group_blocks if group_blocks is not None else max(1, min(encode_batch, count))

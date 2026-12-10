@@ -78,10 +78,20 @@ def main():
         sys.path.insert(0, str(B))
         from dataset_download import main as data_main
         raise SystemExit(data_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == 'catalog':
+        sys.path.insert(0, str(B))
+        from benchmark_catalog import main as catalog_main
+        raise SystemExit(catalog_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == 'profiles':
+        sys.path.insert(0, str(B))
+        from benchmark_profiles import main as profiles_main
+        raise SystemExit(profiles_main(sys.argv[2:]))
     from codec_manager import install,inventory,select
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='command',required=True)
     sub.add_parser('data', help='List, download or verify public KV data (use data --help)')
+    sub.add_parser('catalog', help='List and resolve versioned benchmark datasets')
+    sub.add_parser('profiles', help='List and apply benchmark profiles')
     setup=sub.add_parser('setup',help='Install only selected codecs from pinned manifests')
     setup.add_argument('--codecs')
     setup.add_argument('--device',choices=['cpu','cuda13'],default='cpu')
@@ -90,37 +100,37 @@ def main():
     setup.add_argument('--optional',action='store_true',help='Compatibility alias: all packages with CUDA13')
     setup.add_argument('--external',type=Path,help='Validate an existing interpreter/native installation lock JSON')
     setup.add_argument('--python',type=Path,help='Explicit existing interpreter (native/source codecs also require --external)')
-    for name in ['run','cli']:
-        command=sub.add_parser(name);command.add_argument('--settings')
     codecs=sub.add_parser('codecs',help='List manifests and installed versions')
     codecs.add_argument('--status',action='store_true');codecs.add_argument('--codecs');codecs.add_argument('--settings')
     doctor=sub.add_parser('doctor',help='Check versions, interfaces and byte-exact round trips')
     doctor.add_argument('--codecs');doctor.add_argument('--settings')
     doctor.add_argument('--gpu',action='store_true',help='Opt in to GPU allocation and correctness checks')
     doctor.add_argument('--report',type=Path)
-    auto=sub.add_parser("autoselect", help="Run adaptive preprocessing with per-cell validation")
-    auto.add_argument("--baseline", type=Path)
-    auto.add_argument("--settings")
-    auto.add_argument("--input", type=Path)
-    auto.add_argument("--output", type=Path)
-    auto.add_argument("--datasets")
-    auto.add_argument("--paths", default=None)
-    auto.add_argument("--methods")
-    auto.add_argument("--stage", choices=("A","B","C"), default=None)
-    auto.add_argument("--sample", type=int, default=None)
-    auto.add_argument("--encode-weight", type=float, default=None)
-    auto.add_argument("--gpu")
-    auto.add_argument("--plan", action="store_true")
-    args,extra=parser.parse_known_args()
-    if args.command not in ('run','cli') and extra:parser.error('Unexpected arguments: '+' '.join(extra))
+    bench=sub.add_parser('benchmark',help='Benchmark native codecs, optionally with preprocessing')
+    bench.add_argument('--mode',choices=('raw','preprocessing'))
+    bench.add_argument('--settings')
+    bench.add_argument('--output',type=Path)
+    bench.add_argument('--input',type=Path)
+    bench.add_argument('--datasets',help='Comma-separated dataset stems or filenames')
+    bench.add_argument('--methods',help='Comma-separated preprocessing methods')
+    bench.add_argument('--paths',help='Comma-separated execution routes')
+    bench.add_argument('--stage',choices=('A','B','C'))
+    bench.add_argument('--sample',type=int)
+    bench.add_argument('--encode-weight',type=float)
+    bench.add_argument('--gpu')
+    bench.add_argument('--codecs')
+    bench.add_argument('--cpu-only',action='store_true')
+    bench.add_argument('--validate-only',action='store_true')
+    bench.add_argument('--plan',action='store_true')
+    args=parser.parse_args()
     settings = config_path(getattr(args, 'settings', None))
     if settings.exists():
         delegated = wsl_command(args, settings, sys.argv[1:])
         if delegated:
             call(delegated)
             return
-    if args.command == "autoselect":
-        from autoselect_command import run
+    if args.command == 'benchmark':
+        from benchmark_command import run
         return run(args, ROOT, interpreter, environment, config_path)
     if args.command=='setup':
         names=args.codecs
@@ -178,10 +188,6 @@ def main():
             command=[py,'-B',FRAMEWORK/'codec_manager.py','doctor','--codecs',names]
             if args.gpu:command.append('--gpu')
             if args.report:command+=['--report',args.report.resolve()]
-        else:
-            py=interpreter(settings)
-            target=B/'run_full_cpu_encode_gpu_decode.py' if args.command=='run' else FRAMEWORK/'cli.py'
-            command=[py,'-u','-B',target,'--settings',settings,*extra]
         call(command,environment(settings))
 if __name__=='__main__':
     try:main()

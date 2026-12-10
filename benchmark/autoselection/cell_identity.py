@@ -211,6 +211,20 @@ def check_report(run_dir, baseline):
     with (Path(baseline) / "result.csv").open(newline="", encoding="utf-8-sig") as handle:
         for row in csv.DictReader(handle):
             rows[row["dataset"], row["execution_path"], row["codec"]] = row
+    # Baseline and method contracts only depend on the codec row and config name.
+    contracts = {}
+    methods = {}
+    folder = Path(__file__).parent
+    def baseline_identity(dataset, route, codec, row):
+        key = dataset, route, codec
+        if key not in contracts:
+            contracts[key] = baseline_contract(baseline, row)
+        return contracts[key]
+    def method(config, legacy=False):
+        key = config, legacy
+        if key not in methods:
+            methods[key] = method_contract(folder, config, legacy_ast=legacy)
+        return methods[key]
     for table in Path(run_dir).glob("*/*/table.json"):
         route, dataset = table.parent.parent.name, table.parent.name
         path = table.with_name("progress.sqlite")
@@ -225,10 +239,9 @@ def check_report(run_dir, baseline):
             row = rows.get((dataset, route, item["codec"]))
             key = dataset, item["config"], item["codec"], item["scope"]
             saved = identities.get(key)
-            if row is None or saved is None or saved["baseline"] != baseline_contract(baseline, row):
+            if row is None or saved is None or saved["baseline"] != baseline_identity(dataset, route, item["codec"], row):
                 raise ValueError(f"Baseline changed for {key}; run autoselect to validate and supplement")
-            current = method_contract(Path(__file__).parent, item["config"])
+            current = method(item["config"])
             if saved["preprocessing"] != current:
-                legacy = method_contract(Path(__file__).parent, item["config"], legacy_ast=True)
-                if saved["preprocessing"] != legacy:
+                if saved["preprocessing"] != method(item["config"], legacy=True):
                     raise ValueError(f"Preprocessing changed for {key}; run autoselect first")

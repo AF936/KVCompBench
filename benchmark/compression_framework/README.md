@@ -5,9 +5,9 @@ The project entry point is `python3 kvbench.py`; see the [project README](../../
 ```bash
 python3 kvbench.py setup
 python3 kvbench.py codecs
-python3 kvbench.py cli list
-python3 kvbench.py cli compress kv.raw kv.kvc --codec gzip
-python3 kvbench.py cli decompress kv.kvc restored.raw
+python3 benchmark/compression_framework/cli.py list
+python3 benchmark/compression_framework/cli.py compress kv.raw kv.kvc --codec gzip
+python3 benchmark/compression_framework/cli.py decompress kv.kvc restored.raw
 ```
 
 The default installation uses CPU PyTorch and core dependencies. Optional codec dependencies and GPU execution require the corresponding environment and an assigned device. `benchmark/settings.txt` is local configuration and is not published.

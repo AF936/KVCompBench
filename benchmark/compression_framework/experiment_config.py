@@ -22,7 +22,7 @@ def auto_configuration(config, root):
     inputs = configured_path(config, root, "input", "benchmark/input")
     output = configured_path(config, root, "auto_output", "benchmark/output/auto/latest")
     run = dict(benchmark=str(Path(root).resolve()), baseline=str(baseline), input=str(inputs),
-               output=str(output / "run"), paths="GPU-GPU,CPU-GPU,CPU-CPU", stage="C",
+               output=str(output / "run"), paths="GPU-GPU,CPU-GPU,CPU-CPU", stage="C", methods="bitplanes,bytesplit,delta,xor",
                small_per_file="8", encode_weight="0.5", round_mode="new", round_id="",
                cuda_visible_devices="", probe_first="false", probe_calibration="auto",
                probe_calibration_file="", min_full_tests="5")
@@ -35,6 +35,6 @@ def auto_configuration(config, root):
     run["small_per_file"] = section.get("sample_pages", "8")
     if not run.get("datasets"):
         raw = load_settings(baseline / "settings-run.ini")
-        run["datasets"] = ",".join(Path(n).stem for n in raw["benchmark_datasets"] if n.endswith("bf16.pt"))
+        run["datasets"] = ",".join(Path(n).stem for n in raw["benchmark_datasets"] if n.endswith(".pt"))
     scheduler = dict(config["autoselection.scheduler"]) if config.has_section("autoselection.scheduler") else {}
     return run, scheduler

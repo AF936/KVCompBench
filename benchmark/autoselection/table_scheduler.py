@@ -6,6 +6,7 @@ import os
 import signal
 import subprocess
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'compression_framework'))
 import time
 
 CONTEXT = "KVCOMPBENCH_TABLE_SCHEDULER"

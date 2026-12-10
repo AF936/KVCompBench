@@ -112,7 +112,7 @@ Existing environments are not silently adopted or rebuilt by this code update. `
 
 ## Reported batch sizes
 
-Each heatmap cell displays actual regular and final-call encoding/decoding page counts reconstructed from measurement journals. Requested policies remain available in the detail tooltip and CSV. Small datasets and resource calibration may reduce the selected size. Missing historical batch records are explicitly shown as unknown. CPU codec APIs record one logical page per call.
+Batch sizes are recorded per measurement in `result.csv`, the progress journals and the job manifests; archived heatmap snapshots also rendered the actual regular and final-call encoding/decoding page counts. Small datasets and resource calibration may reduce the selected size. Missing historical batch records are explicitly shown as unknown. CPU codec APIs record one logical page per call.
 
 GPU compatibility output is kept in an independent diagnostic directory. Its timings are small-input regression evidence, not full-dataset performance results.
 

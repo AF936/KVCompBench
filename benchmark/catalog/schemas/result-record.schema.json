@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KVCompBench result record",
+  "type": "object",
+  "required": ["schema", "identity", "correctness", "storage", "serving"],
+  "properties": {
+    "schema": {"const": "kvcompbench.result.v1"},
+    "identity": {"type": "object"},
+    "correctness": {"type": "object"},
+    "storage": {"type": "object"},
+    "serving": {"type": "object"}
+  }
+}

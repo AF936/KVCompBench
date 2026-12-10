@@ -168,11 +168,8 @@ benchmark/
     install.json
     api.py or other project adapter files
   settings.example.txt
-  input/
-  output/
-    raw/full/
-    auto/bf16/
-history/                     # earlier published results
+  input/                     # downloaded or user-provided tensors
+  output/                    # generated results and reports
 ```
 
 `settings.txt` is local runtime configuration initialized from the example. The example retains the current experiment's paths, BF16 AutoSelection datasets, simultaneous scheduling, 20 requested CPU workers, and automatic GPU selection. Input tensors, `.venvs`, installation caches, upstream trees, generated build files and compiled libraries are not source release contents. Managed downloads and builds live inside the selected environment; explicit external locks select and validate existing installations.

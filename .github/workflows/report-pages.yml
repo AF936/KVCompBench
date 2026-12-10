@@ -3,15 +3,7 @@ on:
   push:
     branches: [KVCompBench-lossless]
     paths:
-      - 'blog/**'
-      - 'benchmark/output/**'
-      - 'benchmark/autoselection/report.py'
-      - 'benchmark/autoselection/report_template.html'
-      - 'benchmark/autoselection/cell_identity.py'
-      - 'benchmark/templates/**'
-      - 'benchmark/html_report.py'
-      - 'benchmark/report_batches.py'
-      - 'benchmark/report_summary.py'
+      - 'viewer/**'
       - 'scripts/build_report_site.py'
       - '.github/workflows/report-pages.yml'
   workflow_dispatch:
@@ -34,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.10'
-      - name: Generate current templates from output results
+      - name: Build browser-local result viewer
         run: python scripts/build_report_site.py
       - uses: actions/upload-pages-artifact@v5.0.0
         with:

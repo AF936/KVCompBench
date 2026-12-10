@@ -15,7 +15,7 @@ Enable scheduling to dispatch independent codec processes on Linux. GPU codecs r
 
 gpus accepts auto, visible, or comma-separated GPU indices/full UUIDs. auto selects utilization <=5% and memory usage <=256 MiB. visible requires CUDA_VISIBLE_DEVICES. Every choice respects inherited visibility restrictions. GPU eligibility is checked again before each launch. This check does not reserve a device against other users. No idle GPU produces an error; CPU-only runs never query GPUs.
 
-Use the existing full runner with --settings and a new --output under benchmark/output. Each codec owns workers/<id>/worker.log, settings.ini, journals and frame caches. The parent merges completed workers into CSV/reports and updates scheduler.json. Combined journals preserve batch annotations. Workers never overwrite latest.html.
+Use the existing full runner with --settings and a new --output under benchmark/output. Each codec owns workers/<id>/worker.log, settings.ini, journals and frame caches. The parent merges completed workers into result.csv, capabilities and unavailable-codec records, then updates scheduler.json. Combined journals preserve batch annotations. Workers never overwrite result.csv.
 
 Policy, phase concurrency, CPU affinity and GPU UUID enter environment fingerprints and result provenance. Changed scheduling conditions invalidate affected measurements. Disabled scheduling leaves serial fingerprints unchanged. Resume with the same command and output; worker journals retain their original fingerprint checks.
 

@@ -1,10 +1,9 @@
 """Offline interactive AutoSelection report."""
 import argparse
+import configparser
 import csv
-import html
 import json
 from pathlib import Path
-import shutil
 from preprocessing_configs import CONFIGS
 
 
@@ -20,6 +19,9 @@ _ERROR_RULES = (
     ("timed out", "测量超时"),
 )
 
+MODEL_NAMES = (("qwen", "Qwen3-32B"), ("deepseek", "DeepSeek V4 Flash"))
+DTYPE_NAMES = {"bf16": "BF16", "fp8_e4m3fn": "FP8 E4M3", "fp8_e5m2": "FP8 E5M2"}
+
 
 def friendly_error(raw):
     """Map raw exception text to a short reader-facing reason."""
@@ -30,27 +32,90 @@ def friendly_error(raw):
     return text if len(text) <= 60 else "测量失败"
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--baseline", type=Path, required=True)
-    parser.add_argument("--run-dir", type=Path, default=Path("run"))
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "output")
-    parser.add_argument("--encode-weight", type=float, default=.5)
-    args = parser.parse_args()
-    if not 0 <= args.encode_weight <= 1:
-        parser.error("Invalid encode weight")
+def display_labels(dataset, dtype):
+    """Return the reader-facing model and storage-format labels."""
+    name = str(dataset).lower()
+    body = name[len("common_"):] if name.startswith("common_") else name
+    model = next((label for prefix, label in MODEL_NAMES if body.startswith(prefix)), str(dataset))
+    return model, DTYPE_NAMES.get(str(dtype or "").lower(), str(dtype or "").upper())
+
+
+def dataset_catalog(baseline, rows):
+    """Describe each input dataset from its result rows, job records and settings.
+
+    Measured page geometry comes from result.csv; configured values come from the
+    baseline settings and are kept for tooltips so both stay visible.
+    """
+    settings = configparser.ConfigParser(interpolation=None)
+    path = Path(baseline) / "settings-run.ini"
+    if path.is_file():
+        with path.open(encoding="utf-8-sig") as handle:
+            settings.read_file(handle)
+    from baseline_config import job_path
+    catalog = {}
+    for (dataset, route, codec), row in rows.items():
+        entry = catalog.setdefault(dataset, dict(
+            id=dataset, pages=int(row["blocks"]), block_bytes=int(row["block_bytes"]),
+            bytes=0, page_tokens=str(row.get("page_tokens", "") or ""),
+            storage_dtype=row.get("storage_dtype", ""), layout=row.get("layout", ""),
+            page_format=row.get("page_format", ""),
+            quantization_origin=row.get("quantization_origin", "") or "unspecified",
+            routes=set(), fingerprints=set()))
+        entry["bytes"] = max(entry["bytes"], int(row.get("raw_bytes") or 0))
+        entry["routes"].add(route)
+        entry["fingerprints"].add(row.get("job_fingerprint", ""))
+    seen = {}
+    for dataset, entry in catalog.items():
+        section = "dataset:" + dataset + ".pt"
+        has_section = settings.has_section(section)
+        entry["model"], entry["dtype_label"] = display_labels(dataset, entry["storage_dtype"])
+        entry["axes"] = settings.get(section, "axes", fallback="") if has_section else ""
+        entry["kv_semantics"] = settings.get(section, "kv_semantics", fallback="") if has_section else ""
+        entry["layout_config"] = settings.get(section, "layout", fallback="") if has_section else ""
+        entry["page_tokens_config"] = settings.get(section, "page_tokens", fallback="") if has_section else ""
+        entry["sha256"] = ""
+        for fingerprint in entry["fingerprints"]:
+            if not fingerprint:
+                continue
+            if fingerprint not in seen:
+                try:
+                    record = json.loads(job_path(Path(baseline).resolve(), fingerprint).read_text(encoding="utf-8"))
+                    seen[fingerprint] = record.get("input_sha256", "")
+                except Exception:
+                    seen[fingerprint] = ""
+            if seen[fingerprint]:
+                entry["sha256"] = seen[fingerprint]
+                break
+        entry["routes"] = sorted(entry["routes"])
+        del entry["fingerprints"]
+    return [catalog[key] for key in sorted(catalog)]
+
+
+def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
+    """Render index.html from a raw baseline and its optional AutoSelection tables.
+
+    raw_only renders the native benchmark alone: the page keeps the AutoSelection
+    presentation but has no preprocessing measurements to display.
+    """
+    if not 0 <= encode_weight <= 1:
+        raise ValueError("Invalid encode weight")
+    baseline, out = Path(baseline).resolve(), Path(out)
     def rate(enc, dec):
-        return 1 / (args.encode_weight / enc + (1-args.encode_weight) / dec)
-    from cell_identity import check_report
-    check_report(args.run_dir.resolve(), args.baseline.resolve())
+        return 1 / (encode_weight / enc + (1-encode_weight) / dec)
+    tables = []
+    if run_dir is not None:
+        run_dir = Path(run_dir).resolve()
+        from cell_identity import check_report
+        check_report(run_dir, baseline)
+        tables = sorted(run_dir.glob("*/*/table.json"))
     native = {}
-    with (args.baseline/"result.csv").open(encoding="utf-8-sig",newline="") as f:
+    with (baseline/"result.csv").open(encoding="utf-8-sig",newline="") as f:
         for row in csv.DictReader(f):
             if row["validation_only"]=="False" and row["blocks"]==row["verified_blocks"]:
                 native[row["dataset"],row["execution_path"],row["codec"]]=row
     groups = []
     measurements = []
-    for file in sorted(args.run_dir.glob("*/*/table.json")):
+    for file in tables:
         route,dataset=file.parent.parent.name,file.parent.name
         table=json.loads(file.read_text(encoding="utf-8"))
         measurements.extend(dict(m, dataset=dataset, route=route) for m in table["measurements"])
@@ -85,14 +150,51 @@ def main():
         for point in group["points"]:
             for key in ("tp", "enc", "dec"):
                 point[key] *= 1048576 / 1e9
-    args.out.mkdir(parents=True,exist_ok=True)
+    out.mkdir(parents=True,exist_ok=True)
     library=Path(__file__).with_name("plotly.min.js")
     library_source = library.read_text(encoding="utf-8")
-    payload=json.dumps(dict(groups=groups,configs=list(CONFIGS),details={}),ensure_ascii=False).replace("<","\\u003c")
+    with (baseline/'result.csv').open(encoding='utf-8-sig',newline='') as handle:
+        native_records=list(csv.DictReader(handle))
+    artifact=dict(schema='kvcompbench.results.v1', mode='raw' if raw_only else 'preprocessing',
+                  encode_weight=encode_weight, groups=groups,
+                  configs=[] if raw_only else list(CONFIGS), datasets=dataset_catalog(baseline,native),
+                  details={}, raw_only=raw_only, native_records=native_records,
+                  tables=[dict(route=f.parent.parent.name,dataset=f.parent.name,
+                               **json.loads(f.read_text(encoding='utf-8'))) for f in tables])
+    for name,key,fallback in (('unavailable_codecs.json','native_omissions',{}),
+                              ('capabilities.json','capabilities',[])):
+        path=baseline/name
+        artifact[key]=json.loads(path.read_text(encoding='utf-8')) if path.is_file() else fallback
+    (out/'results.json').write_text(json.dumps(artifact,ensure_ascii=False,indent=2),encoding='utf-8')
+    payload=json.dumps(artifact,ensure_ascii=False).replace('<','\\u003c')
+    if not groups:
+        filename=out/'index.html'
+        filename.write_text('<!doctype html><meta charset="utf-8"><title>Benchmark validation</title>'
+                            '<h1>Validation results</h1><p>No full performance measurements. '
+                            'See results.json native_records for validation status.</p>',encoding='utf-8')
+        return filename
     document=Path(__file__).with_name("report_template.html").read_text(encoding="utf-8")
-    filename = "index.html"
-    (args.out/filename).write_text(document.replace('<script src="plotly.min.js"></script>', "<script>" + library_source + "</script>").replace("__REPORT_DATA__",payload),encoding="utf-8")
-    print("WROTE",args.out/filename,"groups",len(groups))
+    filename = out/"index.html"
+    filename.write_text(document.replace('<script src="plotly.min.js"></script>', "<script>" + library_source + "</script>").replace("__REPORT_DATA__",payload),encoding="utf-8")
+    print("WROTE",filename,"groups",len(groups),"raw_only",raw_only)
+    return filename
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--baseline", type=Path, required=True)
+    parser.add_argument("--run-dir", type=Path)
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "output")
+    parser.add_argument("--encode-weight", type=float, default=.5)
+    parser.add_argument("--raw-only", action="store_true",
+                        help="Render the native benchmark from result.csv without preprocessing tables")
+    args = parser.parse_args()
+    if not 0 <= args.encode_weight <= 1:
+        parser.error("Invalid encode weight")
+    run_dir = args.run_dir
+    if run_dir is None and not args.raw_only:
+        run_dir = Path("run")
+    render(args.baseline, run_dir, args.out, args.encode_weight, args.raw_only)
 
 
 if __name__=="__main__":
