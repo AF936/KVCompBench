@@ -681,7 +681,10 @@ def install(names, profile='cpu', plan=False, base=True, environment_name=None):
             if base:
                 index = 'https://download.pytorch.org/whl/' + ('cu130' if profile == 'cuda13' else 'cpu')
                 run([python, '-m', 'pip', 'install', '--no-compile', 'torch==2.9.1', '--index-url', index], ROOT, environment, log)
-                run([python, '-m', 'pip', 'install', '--no-compile', 'numpy==2.2.6', 'packaging==25.0', 'wheel==0.45.1', 'setuptools==80.9.0', '--index-url', 'https://pypi.org/simple'], ROOT, environment, log)
+                base_requirements = ['numpy==2.2.6', 'packaging==25.0', 'wheel==0.45.1', 'setuptools==80.9.0']
+                if os.name == 'nt':
+                    base_requirements.append('tzdata==2026.6')
+                run([python, '-m', 'pip', 'install', '--no-compile', *base_requirements, '--index-url', 'https://pypi.org/simple'], ROOT, environment, log)
             if requirements:
                 run([python, '-m', 'pip', 'install', '--no-compile', *requirements, '--index-url', 'https://pypi.org/simple'], ROOT, environment, log)
             run([python, '-m', 'pip', 'check'], ROOT, environment, log)

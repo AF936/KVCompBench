@@ -26,11 +26,20 @@ Detailed documentation: [installation management](benchmark/compression_framewor
 
 ## 安装与运行
 
+首次使用时只需运行环境引导脚本。它会检测 Linux x86-64 上的 NVIDIA 驱动：有可用驱动时创建 CUDA 13 项目虚拟环境，否则创建 CPU 环境。系统 Python、PyTorch、CUDA 和已有 Conda 环境都不会被修改。
+
 ```bash
 git clone --branch KVCompBench-lossless https://github.com/AF936/KVCompBench.git
 cd KVCompBench
-python3 kvbench.py setup --codecs identity,gzip,zlib,bz2,lzma
+python3 scripts/setup_environment.py --plan
+python3 scripts/setup_environment.py
 ```
+
+Linux/macOS 使用 `python3`；Windows 将命令中的 `python3` 换成 `python`。
+
+默认 CUDA 预设安装已发布 RTX 5090 结果所使用的 codec 包；Linux CPU 默认安装可在 CPU 上构建的完整包集合，Windows/macOS 默认使用最小可移植集合。首次配置需要网络，只使用 Python 标准库启动，不要求系统预先安装 PyTorch 或 NumPy。可显式使用 `--preset core`、`--preset cpu` 或 `--preset full`；若要在 3060 或其他 RTX 5090 主机上复现当前发布选择，可运行 `--profile cuda13 --preset rtx5090`。
+
+3060 的参考环境已记录在 [reference environment](benchmark/environments/rtx5090-3060-cuda13.json)：Ubuntu 22.04.5、Python 3.10.12、PyTorch 2.9.1+cu130、CUDA 13.0、NumPy 2.2.6、NVIDIA 595.84 和 GCC 11.4。管理安装本身不安装显卡驱动；Windows 用户可直接使用 CPU 环境，若需要 CUDA codec，应在 WSL2 中运行引导脚本。详细选项和安装边界见 [安装说明](benchmark/compression_framework/INSTALLATION.md)。
 
 将输入放入 `benchmark/input/<数据集名称>/`，可同时放入说明来源的 `README.md`。复制 `benchmark/settings.example.txt` 为 `benchmark/settings.txt`。数据集列表为空时自动发现输入；常见 tensor 字段、嵌套 K/V、混合 state、NumPy 和 Safetensors 无需统一改成 `data` 字段。有轴元数据时按 KV 分页，未知语义按原始字节运行 raw；也可明确配置字段、轴和页大小。兼容范围与示例见 [自有数据配置](benchmark/DATASETS.md)。
 
@@ -39,7 +48,7 @@ python3 kvbench.py benchmark --mode raw --settings benchmark/settings.txt --cpu-
 python3 kvbench.py benchmark --mode raw --settings benchmark/settings.txt --cpu-only
 ```
 
-GPU codec 需要对应 CUDA 环境及可选 codec 安装，参见 [安装说明](benchmark/compression_framework/INSTALLATION.md)。
+GPU codec 需要可用的 NVIDIA 驱动；CUDA 运行时由项目虚拟环境提供，不要求系统单独安装完整 CUDA toolkit。
 
 统一使用 `benchmark`：`--mode raw` 仅测量原生 codec；`--mode preprocessing` 自动完成原生测量，再进行预处理选择与测量。可在 `[benchmark]` 中设置 `mode`，命令行优先。预处理参数位于 `[preprocessing]`，资源配置统一位于 `[scheduler]`。Raw bundle 仅使用 raw 模式。
 

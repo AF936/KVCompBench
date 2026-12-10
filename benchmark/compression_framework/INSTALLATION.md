@@ -2,6 +2,27 @@
 
 `kvbench.py` is the public entry point. Codec adapters retain their existing encode/decode APIs; installation is declared separately in each package's `install.json`. New packages require both `codec.json` and `install.json` and may declare `package.json` for core/optional classification.
 
+## Fresh clone bootstrap
+
+Users do not need a preinstalled PyTorch, NumPy, Conda environment, or CUDA toolkit. The project bootstrap uses the system Python only to create a private virtual environment:
+
+```bash
+python3 scripts/setup_environment.py --plan
+python3 scripts/setup_environment.py
+```
+
+Use `python` instead of `python3` on Windows.
+
+`--profile auto` selects CUDA 13 when Linux x86-64 can see an NVIDIA driver through `nvidia-smi`; otherwise it selects CPU. The default CUDA preset matches the codec packages in the published RTX 5090 result. Linux CPU uses the packages that can build without CUDA-only codecs; Windows and macOS default to the portable core so the first setup remains reliable. Other useful forms are:
+
+```bash
+python3 scripts/setup_environment.py --profile cpu --preset core
+python3 scripts/setup_environment.py --profile cuda13 --preset rtx5090
+python3 scripts/setup_environment.py --profile cuda13 --preset full
+```
+
+The 3060 reference runtime is recorded in `benchmark/environments/rtx5090-3060-cuda13.json`. Managed setup pins the same PyTorch 2.9.1+cu130 and NumPy 2.2.6, then performs CPU diagnostics. Windows additionally receives the pinned `tzdata` package because the standard Python installation does not provide the IANA timezone database. Bootstrap does not install the host NVIDIA driver, modify the system Python, or allocate a GPU for measurements. Native and source codecs require a system GCC/G++ compiler.
+
 ## Selection and environments
 
 ```bash
