@@ -38,6 +38,16 @@ def display_labels(dataset, dtype):
     return '', DTYPE_NAMES.get(str(dtype or "").lower(), str(dtype or "").upper())
 
 
+def installation_metadata(installation):
+    """Keep software versions portable; binary inventories remain in job files."""
+    result = {key: installation[key] for key in
+              ('package', 'revision', 'status', 'compiler_versions', 'build_configuration',
+               'manifest_sha256', 'recipe_sha256') if key in installation}
+    result['distributions'] = {name: value.get('version') if isinstance(value, dict) else value
+                               for name, value in installation.get('distributions', {}).items()}
+    return result
+
+
 def input_information(metadata):
     """Extract explicit input fields and their locations; never infer from names."""
     aliases = {'display_name': ('display_name', 'dataset_name'),
@@ -134,7 +144,7 @@ def dataset_catalog(baseline, rows):
                 continue
             environment = job.get('environment', {})
             measured = dict(codec=job.get('codec', ''), environment=environment,
-                            installation=job.get('installation', {}))
+                            installation=installation_metadata(job.get('installation', {})))
             if environment and measured not in environments:
                 environments.append(measured)
         entry['measurement_environments'] = environments
@@ -205,6 +215,11 @@ def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
         groups.append(dict(dataset=dataset, route=route, points=points))
     for group in groups:
         for point in group["points"]:
+            if point['config'] == 'native':
+                row = native[group['dataset'], group['route'], point['codec']]
+                point.update(measured_pages=int(row.get('verified_blocks') or 0),
+                             measured_bytes=int(row.get('raw_bytes') or 0),
+                             calibration_pages=int(row.get('lc_calibration_pages') or 0))
             for key in ("tp", "enc", "dec"):
                 point[key] *= 1048576 / 1e9
     out.mkdir(parents=True,exist_ok=True)

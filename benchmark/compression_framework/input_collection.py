@@ -14,7 +14,9 @@ def relative_input(filename):
 
 def dataset_id(filename):
     path = relative_input(filename)
-    if path.suffix.lower() in {'.pth', '.npy', '.npz', '.safetensors', '.bin', '.raw'}:
+    if (path.suffix.lower() in {'.pth', '.npy', '.npz', '.safetensors', '.bin', '.raw'}
+            or (path.suffix.lower() == '.pt' and path.suffix != '.pt')
+            or str(path.with_suffix('')).startswith('~file~')):
         return '~file~' + quote(str(path), safe='_-.' )
     return quote(str(path.with_suffix('') if path.suffix == '.pt' else path), safe='_-.' )
 

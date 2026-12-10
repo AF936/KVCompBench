@@ -2,6 +2,7 @@
 <title>KV 缓存无损压缩评测与配置优选</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..700&display=swap">
 <style>
+[hidden]{display:none!important}
 :root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"Noto Sans SC",sans-serif;font-family:var(--font)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font)}
@@ -163,14 +164,15 @@ function datasetLabel(name){
 function rowLabel(row){return codecIndex.has(row)?codecLabel(row,[...codecIndex.keys()]):datasetLabel(row);}
 const datasetValues=[...new Set(report.groups.map(g=>g.dataset))];
 el('dataset').replaceChildren(...datasetValues.map(value=>new Option(datasetLabel(value),value)));
-const routeValues=['CPU-CPU','CPU-GPU','GPU-GPU'];
+const routeValues=[...new Set(report.groups.map(g=>g.route))];
 el('route').replaceChildren(...routeValues.map(value=>new Option(value,value)));
 el('route').value=report.groups.some(g=>g.route==='CPU-CPU')?'CPU-CPU':(report.groups[0]?.route||'CPU-CPU');
 function mountSwitch(boxId,selectId,pairs){const box=el(boxId);const paint=()=>{const current=el(selectId).value;[...box.children].forEach(node=>node.classList.toggle('on',node.dataset.value===current));};box.replaceChildren(...pairs.map(([value,label])=>{const button=document.createElement('button');button.type='button';button.dataset.value=value;button.textContent=label;button.onclick=()=>{if(el(selectId).value===value)return;el(selectId).value=value;paint();el(selectId).dispatchEvent(new Event('change'));};return button;}));paint();}
 mountSwitch('route-switch','route',routeValues.map(value=>[value,value]));
 if(datasetValues.includes('common_qwen_bf16'))el('dataset').value='common_qwen_bf16';
-el('native-decoder').value='CPU';
-mountSwitch('decoder-switch','native-decoder',[['CPU','CPU'],['GPU','GPU']]);
+const measuredDecoders=[...new Set(report.groups.map(g=>g.route.split('-').pop()))];
+el('native-decoder').value=measuredDecoders.includes('CPU')?'CPU':(measuredDecoders[0]||'CPU');
+mountSwitch('decoder-switch','native-decoder',measuredDecoders.map(d=>[d,d]));
 mountSwitch('metric-switch','native-metric',[['cr','压缩率'],['enc','编码'],['dec','解码'],['tp','加权']]);
 mountSwitch('view-switch','auto-view',[['summary','优化摘要'],['small','基础探索'],['full','全切片验证']]);
 mountSwitch('auto-metric-label','auto-metric',[['gain','压缩率变化'],['tp','加权吞吐']]);
@@ -307,6 +309,9 @@ function showTip(event){
  const data=point.customdata;
  const tip=el('tip');
  const rows=[['预处理方法',data.config==='native'?'原生':data.config],['压缩率',data.cr.toFixed(3)+'×'],['加权吞吐',fmtRate(data.tp)],['编码',fmtRate(data.enc)],['解码',fmtRate(data.dec)]];
+ if(data.measured_pages)rows.push(['实测页数',String(data.measured_pages)]);
+ if(data.measured_bytes)rows.push(['实测数据',humanBytes(data.measured_bytes)]);
+ if(data.calibration_pages)rows.push(['独立校准页',String(data.calibration_pages)+'（不计入实测）']);
  tip.innerHTML='<div class="aa-tip-title">'+escapeText(data.label)+'</div><div class="aa-tip-sub">'+escapeText(data.codec)+'</div>'+rows.map(([name,value])=>'<div class="aa-tip-row"><span>'+escapeText(name)+'</span><b>'+escapeText(value)+'</b></div>').join('');
  tip.hidden=false;
  const width=tip.offsetWidth,height=tip.offsetHeight;
@@ -356,7 +361,11 @@ function renderDatasets(){
   items.forEach(item=>{
   const envTitle=document.createElement('h3');envTitle.textContent='评测硬件与运行环境';box.appendChild(envTitle);
   const env=document.createElement('pre');env.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
-  env.textContent=JSON.stringify(item.measurement_environments?.length?item.measurement_environments:(item.measurement_environment||'旧结果未记录评测环境，请重新运行评测'),null,2);box.appendChild(env);
+  const environments=new Map();
+  (item.measurement_environments||[]).forEach(m=>{const key=JSON.stringify(m.environment||{});if(!environments.has(key))environments.set(key,{environment:m.environment,codecs:[]});environments.get(key).codecs.push(m.codec);});
+  env.style.maxHeight='420px';env.style.overflow='auto';
+  env.textContent=JSON.stringify(environments.size?[...environments.values()]:(item.measurement_environment||'旧结果未记录评测环境，请重新运行评测'),null,2);box.appendChild(env);
+  if(item.measurement_environments?.length){const software=document.createElement('details'),title=document.createElement('summary'),versions=document.createElement('pre');title.textContent='Codec 与依赖版本';versions.style.cssText='white-space:pre-wrap;max-height:420px;overflow:auto';versions.textContent=JSON.stringify(item.measurement_environments.map(m=>({codec:m.codec,package:m.installation?.package,revision:m.installation?.revision,distributions:Object.fromEntries(Object.entries(m.installation?.distributions||{}).map(([k,v])=>[k,typeof v==='object'&&v!==null?v.version:v]))})),null,2);software.append(title,versions);box.appendChild(software);}
   if(item.description){const description=document.createElement('p');description.textContent=item.description;box.appendChild(description);}
   const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;font-size:14px';
   pre.textContent=JSON.stringify({name:item.display_name||item.id,model:item.model||'输入未提供',source:item.source||'输入未提供；请查看下面保留的来源元信息',input_information:item.input_information,input_file:item.input_file,sha256:item.sha256,shape:item.shape,original_dtypes:item.original_dtypes,records:item.record_count,input_metadata:item.input_metadata,measurement_environment:item.measurement_environment},null,2);
