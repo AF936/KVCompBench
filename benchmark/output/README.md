@@ -1,7 +1,7 @@
-# 本地实验结果
+# Local benchmark outputs
 
-默认每次实验保存在 `latest/`。使用 `--output benchmark/output/<name>` 隔离实验。
-每个目录生成 `results.json` 和 `index.html`，native/ 和 preprocessing/ 是续跑所需内部状态。
-网页只需导入同一份 `results.json`。本目录不随查看网站发布。
+The default experiment directory is `latest/`. Use `--output benchmark/output/<name>` to isolate runs.
 
-结果文件同时保存输入数据集的 dtype、shape、页大小、来源、哈希及 bundle 记录等元信息，展示时无需访问原始输入。将要展示的文件复制到仓库根目录 `show/<实验名>/results.json`，网站构建会将其加入实验列表。
+Each experiment directory contains `results.json`, an offline `index.html`, and the `native/` and `preprocessing/` state required for resume. The viewer accepts the unified `results.json`; this directory is not included in the website build.
+
+The result file records dataset dtype, shape, page geometry, source metadata, input hashes, and raw-bundle record information, so viewing the result does not require the original input. To publish a result, copy it to `show/<experiment>/results.json`; the next site build adds it to the showcased experiment list.

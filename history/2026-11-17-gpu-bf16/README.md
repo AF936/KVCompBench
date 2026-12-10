@@ -1,24 +1,24 @@
-# GPU Codec BF16 基准测试（2026-11-17）
+# GPU Codec BF16 benchmark (2026-11-17)
 
-RTX 5090；KV-aware 分页；CPU 编码单线程；GPU 每批最多 256 页。两个完整数据集覆盖 20 个 GPU 配置，另保留兼容的 CPU 解码结果。所有结果逐页通过无损校验。
+RTX 5090; KV-aware paging; single-threaded CPU encoding; up to 256 pages per GPU batch. The two complete datasets cover 20 GPU configurations, with compatible CPU-decode results retained as well. Every page passed lossless verification.
 
-DeepSeek：形状 `[43,15095,512]`，每页 128 token、128 KiB；每层保留最后不足一页的尾部。该 BF16 输入由原生 FP8 数据解量化得到，无损校验针对存储的 BF16 字节，不代表恢复量化前数据。
+DeepSeek: shape `[43,15095,512]`, 128 tokens per page, 128 KiB per page; the final partial tail is retained per layer. This BF16 input was dequantized from native FP8 data. Lossless verification covers the stored BF16 bytes and does not claim recovery of the pre-quantization data.
 
-Qwen：形状 `[16,2,1,4,8192,256]`，每页 256 token、1 MiB，保留完整 K/V 逻辑页面。
+Qwen: shape `[16,2,1,4,8192,256]`, 256 tokens per page, 1 MiB per page, retaining complete logical K/V pages.
 
-压缩率为原始字节数除以完整压缩帧字节数。编码速度单位为 MiB/s，GPU 解码速度单位为 GiB/s（1 GiB = 1024 MiB）。Codec 调用计时排除初始化、预校准、预热、显存传输、封装与校验；调用内部的必要分配和处理仍计入。页面速度另含准备、封装及传输等开销。
+Compression ratio is original bytes divided by the complete compressed frame size. Encode throughput is reported in MiB/s, and GPU decode throughput in GiB/s (1 GiB = 1024 MiB). Codec-call timing excludes initialization, pre-calibration, warm-up, device transfers, framing, and verification; required allocations and processing inside the call remain included. Page throughput additionally includes preparation, framing, and transfer overhead.
 
-GPU Codec 速度使用实际执行流上的 CUDA Event 包围官方 API 调用，仍可能包含调用内部的分配与提交间隙，不等于纯内核峰值。页面吞吐不包含输入文件 I/O、KV 页面构造、帧缓存写盘或外层逐字节比较，也不代表完整部署链路吞吐。
+GPU codec throughput uses CUDA Events on the actual execution stream around the codec API call. It may still include allocations and submission gaps inside the call and is not a pure kernel peak. Page throughput excludes input-file I/O, KV page construction, frame-cache writes, and outer byte comparison, and is not full deployment-path throughput.
 
-每个 Codec 遍历一次完整数据集，每种页面/批量形状先预热，再汇总测量时间；表中数据不是多次独立运行的均值或硬件峰值。CPU/GPU 兼容解码共享同一编码帧与编码测量。SplitZip 每个数据集只用首个页面预校准，并从 Codec 吞吐计时中排除。
+Each codec traverses the complete dataset once. Each page and batch shape is warmed up before timing is aggregated. The values are not averages over independent repeated runs or hardware peaks. Compatible CPU/GPU decoding shares the same encoded frame and encode measurement. SplitZip calibrates with only the first page of each dataset, and that calibration is excluded from codec timing.
 
-运行环境与依赖版本见 `environment.json`；开始与结束时间使用 UTC，换算北京时间需加 8 小时。
+Runtime dependencies are recorded in `environment.json`. Start and end times use UTC; add eight hours for Asia/Shanghai.
 
-代码提交：`6ed12686722f79efd76e837527fd4b38141aff9f`。GPU 校验页面共 111,720；包含兼容 CPU 解码共 167,580。
+Measured code commit: `6ed12686722f79efd76e837527fd4b38141aff9f`. A total of 111,720 GPU-verified pages were measured; including compatible CPU decoding, 167,580 checks were performed.
 
 ## deepseek_bf16
 
-| Codec | 路径 | 压缩率 | 编码 MiB/s | GPU 解码 GiB/s | 页面解码 GiB/s |
+| Codec | Path | Compression ratio | Encode MiB/s | GPU decode GiB/s | Page decode GiB/s |
 | --- | --- | ---: | ---: | ---: | ---: |
 | splitzip | GPU-GPU | 1.323× | 753.60 | 209.317 | 0.693 |
 | nvcomp-ans | GPU-GPU | 1.581× | 1595.39 | 17.517 | 1.422 |
@@ -43,7 +43,7 @@ GPU Codec 速度使用实际执行流上的 CUDA Event 包围官方 API 调用�
 
 ## qwen_bf16
 
-| Codec | 路径 | 压缩率 | 编码 MiB/s | GPU 解码 GiB/s | 页面解码 GiB/s |
+| Codec | Path | Compression ratio | Encode MiB/s | GPU decode GiB/s | Page decode GiB/s |
 | --- | --- | ---: | ---: | ---: | ---: |
 | splitzip | GPU-GPU | 1.298× | 4542.64 | 428.787 | 0.728 |
 | nvcomp-ans | GPU-GPU | 1.226× | 10818.00 | 109.935 | 1.977 |
@@ -66,21 +66,21 @@ GPU Codec 速度使用实际执行流上的 CUDA Event 包围官方 API 调用�
 | zlib | CPU-GPU | 1.262× | 10.77 | 1.689 | 0.483 |
 | zlib:6 | CPU-GPU | 1.262× | 9.95 | 1.687 | 0.412 |
 
-## 文件
+## Files
 
-- `gpu_results.csv`：40 条 GPU 路径完整指标。
-- `result.csv`：全部 60 条结果，含 20 条兼容 CPU 解码结果。
-- `heatmap.html`：可筛选的独立 HTML 报告。
-- `input_manifest.json`：输入文件 SHA-256 与配置列表。
-- `run_metadata.json`：起止时间、硬件状态和线程参数（省略机器专用 GPU UUID）。
-- `environment.json`：实际软件版本、输入布局和安装 Manifest 校验和。
-- `settings.example.txt`：可移植测试配置，使用框架管理的 CUDA 13 环境。
-- `sha256.json`：本目录发布文件的 SHA-256。
+- `gpu_results.csv`: complete metrics for the 40 GPU paths.
+- `result.csv`: all 60 results, including 20 compatible CPU-decode results.
+- `heatmap.html`: standalone filterable HTML report.
+- `input_manifest.json`: input SHA-256 values and configuration list.
+- `run_metadata.json`: start/end times, hardware state, and thread parameters, with machine-specific GPU UUIDs omitted.
+- `environment.json`: resolved software versions, input layouts, and installation-manifest checksums.
+- `settings.example.txt`: portable test configuration using the framework-managed CUDA 13 environment.
+- `sha256.json`: SHA-256 values for files published in this directory.
 
-## 发布与复现
+## Publication and reproduction
 
-测量时间为北京时间 2026-11-17 22:32:22 至 23:12:26。测量代码固定为提交 `6ed12686722f79efd76e837527fd4b38141aff9f`；本快照不将这些测量归属于其后的代码更新。精确复现应保留本目录配置副本，并使用该测量提交及记录的依赖版本。
+Measurements ran from 22:32:22 to 23:12:26 Asia/Shanghai on 2026-11-17. The measurement code is pinned to commit `6ed12686722f79efd76e837527fd4b38141aff9f`; this snapshot does not attribute the measurements to later code changes. Exact reproduction should retain the configuration in this directory and use the recorded measurement commit and dependency versions.
 
-`settings.example.txt` 保留算法列表、布局、线程数及批量参数，以框架管理的 `linux-x86_64-managed-cuda13` 环境替代服务器专用解释器路径。运行时需显式指定已分配的 `CUDA_VISIBLE_DEVICES`，并保持 `run_metadata.json` 记录的线程环境变量。输入文件的 SHA-256 见 `input_manifest.json`。
+`settings.example.txt` records the algorithm list, layout, thread counts, and batch parameters, replacing the server-specific interpreter path with the managed `linux-x86_64-managed-cuda13` environment. Assign `CUDA_VISIBLE_DEVICES` explicitly and retain the thread environment recorded in `run_metadata.json`. Input SHA-256 values are listed in `input_manifest.json`.
 
-数值 CSV 与 HTML/PNG 报告保持测量产物原样；输入张量、虚拟环境、GPU UUID、私有路径及详细运行日志不包含在此快照。既有经典 BF16 结果独立保留。
+Numeric CSV files and HTML/PNG reports remain unchanged measurement artifacts. Input tensors, virtual environments, GPU UUIDs, private paths, and detailed run logs are not included in this snapshot. Existing classic-BF16 results remain separate.

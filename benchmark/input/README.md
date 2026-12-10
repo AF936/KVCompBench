@@ -1,13 +1,12 @@
-此目录存放个人输入数据集；请按 ../DATASETS.md 配置输入。
+# Local benchmark inputs
 
-目前保留为空，个人配置 `../settings.ready.local.txt` 指向本目录，不复制其他磁盘的数据。
+This directory contains user-provided input datasets. Configure file layouts and page sizes as described in [`../DATASETS.md`](../DATASETS.md).
 
-评测结果生成到 `../output/`，其中已选定要展示的 `results.json` 再复制到仓库根目录 `show/<实验名>/`。输入数据不随网站发布。
+The directory is kept empty in the repository. Local settings may point to this directory or to another input location. Benchmark outputs are written under `../output/`; copy a selected `results.json` to `show/<experiment>/` when it should appear on the public site. Input data is never included in the website build.
 
+## Organize inputs by collection
 
-## 按文件夹组织输入数据
-
-每套输入放在 `benchmark/input/<数据集名称>/`，目录内放 `README.md` 和 `.pt` 文件。例如：
+Place each input collection under `benchmark/input/<collection-name>/` and include a `README.md` with the tensor files:
 
 ```text
 benchmark/input/my-capture/
@@ -16,9 +15,9 @@ benchmark/input/my-capture/
   recurrent.pt
 ```
 
-README 用于说明模型、原始数据集或数据库、采集步骤、软件环境、硬件、设备和采集时间。它属于输入目录中的作者说明；张量属性和已有 metadata 仍从数据文件自动提取，二者分别保留，不互相覆盖。
+The README should document the model, original dataset or database, capture procedure, software environment, hardware, device, and collection time. Tensor attributes and existing metadata are extracted separately from the data file; neither source overwrites the other.
 
-在运行配置中使用相对于 input 的路径，分别配置每个文件的布局和页大小：
+Configure each file by its path relative to the input root:
 
 ```ini
 [benchmark_datasets]
@@ -32,6 +31,6 @@ layout = raw_bundle
 layout = raw_bundle
 ```
 
-页面按第一层文件夹名称分组展示来源；点击输入名称会展开该组 README 原文和已评测文件清单。组内各文件仍独立测量，同名文件可以位于不同组。README 按纯文本安全展示，保留 Markdown 原文，不执行其中 HTML 或脚本。
+The report groups files by their first-level directory. Selecting the input displays its source README, evaluated file list, and measurement metadata. Files within a collection are measured independently, and files with the same name may appear in different collections. README content is displayed as plain text; Markdown is preserved and embedded HTML or scripts are not executed.
 
-运行时将 README 原文、相对路径、SHA-256，以及各文件的来源元信息、形状和输入哈希保存到 `results.json`，因此导入结果或发布到 show 后无需访问原始 input。修改 README 后需要重新运行以更新结果快照。没有 README 的历史平铺输入仍兼容，页面明确提示未提供说明。
+At run time, the framework stores the README text, relative paths, SHA-256 values, source metadata, shapes, and input hashes in `results.json`. Importing or publishing the result therefore does not require access to the original input directory. Re-run the benchmark after changing an input README to refresh the result snapshot. Legacy flat inputs without a README remain supported.

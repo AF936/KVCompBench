@@ -25,7 +25,7 @@ if(typeof document!=='undefined'){
   active=source;version++;reset();
   for(const name of ['show','local']){el(name+'-panel').hidden=name!==source;el(name+'-tab').setAttribute('aria-selected',String(name===source));}
   if(cached[source])render(cached[source].report,cached[source].label);
-  else status.textContent=source==='local'?'请选择自己的 results.json。':entries.length?'请选择实验。':'尚无展示结果。';
+  else status.textContent=source==='local'?'请选择本地 results.json。':entries.length?'请选择公开实验。':'暂无公开实验。';
  };
  async function render(report,label){
   const ticket=++version;
@@ -34,16 +34,16 @@ if(typeof document!=='undefined'){
   templatePromise??=fetch('template.html').then(async r=>{if(!r.ok)throw Error('无法加载报告模板');return r.text();}).catch(e=>{templatePromise=null;throw e;});
   const template=await templatePromise;if(ticket!==version)return;
   frame.srcdoc=template.replace('__REPORT_DATA__',()=>JSON.stringify(report).replace(/</g,'\\u003c'));frame.hidden=false;
-  status.textContent=label+' · '+report.groups.length+' 个分组 · '+report.datasets.length+' 个输入数据集 · 模式：'+report.mode;
+  status.textContent=label+' · '+report.groups.length+' 个分组 · '+report.datasets.length+' 个输入数据集';
   }catch(e){if(ticket===version){reset();status.textContent='展示失败：'+e.message;}}
  }
  el('show-tab').onclick=()=>switchTab('show');
  el('local-tab').onclick=()=>switchTab('local');
- el('clear').onclick=()=>{version++;cached.local=null;reset();input.value='';status.textContent='已清空自己的结果。';};
+ el('clear').onclick=()=>{version++;cached.local=null;reset();input.value='';status.textContent='已清除本地结果。';};
  async function importLocal(file){const ticket=++version;try{
   if(!file)throw Error('请选择 results.json');if(file.size>100*1024*1024)throw Error('文件超过 100 MiB');
   const report=validateResults(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));if(ticket!==version||active!=='local')return;
-  cached.local={report,label:'自己的结果'};await render(report,'自己的结果');
+  cached.local={report,label:'本地结果'};await render(report,'本地结果');
  }catch(e){if(ticket===version){reset();status.textContent='导入失败：'+e.message;}}}
  el('open').onclick=()=>importLocal(input.files[0]);
  input.onchange=()=>importLocal(input.files[0]);
@@ -69,9 +69,9 @@ if(typeof document!=='undefined'){
    entries=catalog.results;
    select.replaceChildren(...entries.map((entry,i)=>new Option(entry.title,String(i))));
    select.disabled=el('open-show').disabled=!entries.length;
-   if(!entries.length){select.replaceChildren(new Option('暂无展示结果',''));el('show-note').textContent='完成 benchmark 后，将 results.json 放入 show/<实验名>/，重新构建网站即可展示。';if(active==='show')status.textContent='尚无展示结果，可切换到“查看自己的结果”。';}
+   if(!entries.length){select.replaceChildren(new Option('暂无公开实验',''));el('show-note').textContent='将 results.json 放入 show/<实验名>/ 并重新构建网站即可发布。';if(active==='show')status.textContent='暂无公开实验，可切换到“本地结果”。';}
    else if(active==='show')await openShow();
-  }catch(e){select.replaceChildren(new Option('暂无展示结果',''));el('show-note').textContent='展示列表未加载。请构建网站后访问，或导入自己的结果。';if(active==='show')status.textContent='可以切换到“查看自己的结果”导入 results.json。';}
+  }catch(e){select.replaceChildren(new Option('暂无公开实验',''));el('show-note').textContent='公开实验列表未加载。构建网站后重试，或切换到本地结果。';if(active==='show')status.textContent='可切换到“本地结果”导入 results.json。';}
  }
  loadShow();
 }

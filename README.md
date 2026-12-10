@@ -24,9 +24,9 @@ Compressing the KV cache is one of the most effective ways to cut the memory foo
 Detailed documentation: [installation management](benchmark/compression_framework/INSTALLATION.md), [measurement caching](benchmark/compression_framework/MEASUREMENT_CACHE.md), [codec plugins](benchmark/compression_framework/PLUGINS.md), and [AutoSelection usage](benchmark/autoselection/README.md).
 
 
-## 安装与运行
+## Installation and quick start
 
-首次使用时只需运行环境引导脚本。它会检测 Linux x86-64 上的 NVIDIA 驱动：有可用驱动时创建 CUDA 13 项目虚拟环境，否则创建 CPU 环境。系统 Python、PyTorch、CUDA 和已有 Conda 环境都不会被修改。
+A fresh clone does not require a preinstalled PyTorch, NumPy, Conda environment, or CUDA toolkit. The bootstrap uses the system Python only to create a project-local environment. It detects an NVIDIA driver on Linux x86-64 and otherwise creates a CPU environment. It does not modify the system Python or an existing Conda installation.
 
 ```bash
 git clone --branch KVCompBench-lossless https://github.com/AF936/KVCompBench.git
@@ -35,68 +35,68 @@ python3 scripts/setup_environment.py --plan
 python3 scripts/setup_environment.py
 ```
 
-Linux/macOS 使用 `python3`；Windows 将命令中的 `python3` 换成 `python`。
+Use `python` instead of `python3` on Windows. The CUDA preset installs the codec packages used by the published RTX 5090 result. Linux CPU installations include the packages that can be built without CUDA-only codecs; Windows and macOS use the portable core by default. The `core`, `cpu`, `rtx5090`, and `full` presets can be selected explicitly. To reproduce the published RTX 5090 package set, use:
 
-默认 CUDA 预设安装已发布 RTX 5090 结果所使用的 codec 包；Linux CPU 默认安装可在 CPU 上构建的完整包集合，Windows/macOS 默认使用最小可移植集合。首次配置需要网络，只使用 Python 标准库启动，不要求系统预先安装 PyTorch 或 NumPy。可显式使用 `--preset core`、`--preset cpu` 或 `--preset full`；若要在 3060 或其他 RTX 5090 主机上复现当前发布选择，可运行 `--profile cuda13 --preset rtx5090`。
+```bash
+python3 scripts/setup_environment.py --profile cuda13 --preset rtx5090
+```
 
-3060 的参考环境已记录在 [reference environment](benchmark/environments/rtx5090-3060-cuda13.json)：Ubuntu 22.04.5、Python 3.10.12、PyTorch 2.9.1+cu130、CUDA 13.0、NumPy 2.2.6、NVIDIA 595.84 和 GCC 11.4。管理安装本身不安装显卡驱动；Windows 用户可直接使用 CPU 环境，若需要 CUDA codec，应在 WSL2 中运行引导脚本。详细选项和安装边界见 [安装说明](benchmark/compression_framework/INSTALLATION.md)。
+The node 3060 reference environment is recorded in [reference environment](benchmark/environments/rtx5090-3060-cuda13.json). The managed installer pins PyTorch 2.9.1 and NumPy 2.2.6 and records the resolved packages and compiler versions. Driver installation remains a host prerequisite. Detailed options and platform boundaries are documented in [installation management](benchmark/compression_framework/INSTALLATION.md).
 
-将输入放入 `benchmark/input/<数据集名称>/`，可同时放入说明来源的 `README.md`。复制 `benchmark/settings.example.txt` 为 `benchmark/settings.txt`。数据集列表为空时自动发现输入；常见 tensor 字段、嵌套 K/V、混合 state、NumPy 和 Safetensors 无需统一改成 `data` 字段。有轴元数据时按 KV 分页，未知语义按原始字节运行 raw；也可明确配置字段、轴和页大小。兼容范围与示例见 [自有数据配置](benchmark/DATASETS.md)。
+Place inputs under `benchmark/input/<dataset-name>/`. An optional `README.md` in the same directory can describe the model, source data, capture procedure, software, hardware, device, and collection time. Copy `benchmark/settings.example.txt` to `benchmark/settings.txt`. When the dataset list is empty, supported inputs are discovered automatically. Common tensor fields, nested K/V values, mixed states, NumPy arrays, Safetensors files, and raw bundles do not need to be rewritten to a single `data` field. Inputs with axis metadata use semantic KV paging; other tensor collections can use byte-oriented raw measurements. See [input formats](benchmark/DATASETS.md) for configuration examples and compatibility limits.
 
 ```bash
 python3 kvbench.py benchmark --mode raw --settings benchmark/settings.txt --cpu-only --validate-only
 python3 kvbench.py benchmark --mode raw --settings benchmark/settings.txt --cpu-only
 ```
 
-GPU codec 需要可用的 NVIDIA 驱动；CUDA 运行时由项目虚拟环境提供，不要求系统单独安装完整 CUDA toolkit。
-
-统一使用 `benchmark`：`--mode raw` 仅测量原生 codec；`--mode preprocessing` 自动完成原生测量，再进行预处理选择与测量。可在 `[benchmark]` 中设置 `mode`，命令行优先。预处理参数位于 `[preprocessing]`，资源配置统一位于 `[scheduler]`。Raw bundle 仅使用 raw 模式。
+`--mode raw` measures native codecs only. `--mode preprocessing` first performs the same native measurements, then searches and measures reversible preprocessing configurations. The benchmark mode can also be set in `[benchmark]`; command-line values take precedence. Preprocessing parameters are configured in `[preprocessing]`, and execution resources in `[scheduler]`. Raw bundles support raw mode only.
 
 ```bash
 python3 kvbench.py benchmark --mode preprocessing --settings benchmark/settings.txt
 python3 kvbench.py benchmark --mode raw --settings benchmark/settings.txt --plan
 ```
 
-`--output benchmark/output/my-run` 指定一个完整实验目录；默认 `benchmark/output/latest`。目录包含统一的 `results.json`、可离线打开的 `index.html`、`native/` 内部测量及可选的 `preprocessing/` 搜索状态。两种模式都生成相同 schema 的结果文件。重复运行时原生测量按 fingerprint 续跑；预处理用 `round_mode = resume` 续跑已有轮次，首次运行用 `new`。
+Use `--output benchmark/output/my-run` to isolate an experiment; the default is `benchmark/output/latest`. Each output directory contains a unified `results.json`, an offline `index.html`, internal native measurements, and optional preprocessing search state. Both modes emit the same result schema. Native measurements resume by fingerprint, while preprocessing resumes existing rounds with `round_mode = resume`; a new search starts with `new`.
 
-旧的 `run`、`autoselect`、`cli` 入口已移除。
+The legacy `run`, `autoselect`, and `cli` entry points have been removed.
 
-## 查看自己的结果
+## Results viewer
 
-网站默认展示 `show/` 中已选定的实验，可切换查看；“即时添加自己的结果”保留浏览器本地导入功能。选择本次实验的 `results.json`，自动显示原生及可选预处理图表、明细和查找表，不再选择内部 CSV 或多个 table 文件。
+The static site displays experiments selected from `show/` and can also open a local `results.json` in the browser. Select or import one file to view native and optional preprocessing charts, detailed tables, and lookup tables. Internal CSV files and separate table exports are not part of the public input format.
 
-访客导入的文件只在浏览器内处理，不发送给服务器、不更新网站。`show/` 中的结果则会随网站发布。刷新或清空后需要重新导入。性能图仅显示完整且通过验证的测量；验证与内部表状态一并保存在同一个文件中。图中编码权重采用本次实验的 `encode_weight`。
+Files imported into the viewer remain in the browser and are not uploaded or added to the published site. Results under `show/` are included when the site is built. Performance charts use only complete, verified measurements, and verification state remains embedded in the same result file. The weighted throughput uses the experiment's `encode_weight`.
 
-本地打开查看器：
+Build and open the site locally:
 
 ```bash
 python3 scripts/build_report_site.py
 python3 -m http.server 8000 --directory _site
 ```
 
-浏览器访问 `http://localhost:8000`。也可用 `python3 scripts/build_report_site.py` 构建 `_site/`，供 GitHub Pages 等静态托管发布。发布包包含查看器和 `show/` 中选定的结果，不包含 input/output 的私有数据和内部运行文件。
+Open `http://localhost:8000`. The generated `_site/` directory can also be deployed to GitHub Pages or another static host. It contains the viewer and selected `show/` results, but not private input data or internal benchmark state.
 
-## 展示个人实验
+## Publishing an experiment
 
-将已完成实验的 `benchmark/output/<实验名>/results.json` 复制到 `show/<实验名>/results.json`。推送到 `KVCompBench-lossless` 后，GitHub Actions 自动构建和部署网站；部署完成后，`main` 中现有的在线报告链接会显示更新。构建自动生成展示列表，默认打开第一项，不必手动导入。详情见 [show/README.md](show/README.md)。
+Copy a completed `benchmark/output/<experiment>/results.json` to `show/<experiment>/results.json`. A push to `KVCompBench-lossless` triggers the `Publish report website` workflow, which rebuilds the showcase index and deploys the site. The first result is selected by default, so a separate catalog edit is not required. See [show/README.md](show/README.md) for details.
 
-每份结果同时保留评测机器的 CPU/GPU、操作系统、Python、PyTorch、NumPy、CUDA 和 codec 安装信息，与输入来源 README 一起展示。旧结果缺失的环境不能从当前机器补写。报告保留 Pareto 图、普通明细表和查找表，不生成热力图。
+Each result records the measurement machine's CPU/GPU, operating system, Python, PyTorch, NumPy, CUDA, and codec installation metadata. These fields are displayed with the input source information. Historical results that do not contain environment metadata remain empty rather than being filled from the current machine. Reports retain the Pareto plot, measurement tables, and lookup tables.
 
-每份结果同时保留输入数据集名称、来源、dtype、shape、原始大小、页布局、SHA-256 和 bundle record 元信息。图表和数据集说明使用同一份结果，不依赖原始输入。旧结果缺失的字段保持为空，可从原评测目录重新导出。
+Each result also preserves the input dataset name, source, dtype, shape, page geometry, SHA-256, and raw-bundle record metadata. Charts and dataset descriptions use the same self-contained result file and do not require access to the original input.
 
-## 目录
+## Repository layout
 
-- `benchmark/input/`、`benchmark/output/`：用户的本地输入与运行结果。
-- `benchmark/compression_framework/`：测量、调度、结果整理和 codec 运行框架。
-- `benchmark/compressors/`：codec 适配及安装清单。
-- `benchmark/autoselection/`：预处理搜索与报告模板。
-- `viewer/`：已发布实验展示与访客本地导入共用的可视化网站。
-- `show/`：已经选定、随网站发布的个人实验结果。
-- `scripts/`：bundle 构建、结果处理及发布工具。
-- `tests/`：本地回归测试；推送范围见 [PUSH.md](PUSH.md)。
-- `history/`、`blog/`：历史实验资料，不作为用户输入或默认网站内容。
+- `benchmark/input/`, `benchmark/output/`: local inputs and benchmark outputs.
+- `benchmark/compression_framework/`: measurement, scheduling, result assembly, and codec runtime framework.
+- `benchmark/compressors/`: codec adapters and pinned installation manifests.
+- `benchmark/autoselection/`: preprocessing search and the shared report template.
+- `viewer/`: published-showcase and local-result visualization site.
+- `show/`: selected experiment results included in the published site.
+- `scripts/`: bundle construction, result processing, environment setup, and publishing tools.
+- `tests/`: local regression tests; commit scope is defined in [PUSH.md](PUSH.md).
+- `history/`, `blog/`: historical experiment records and articles, not user input or default website content.
 
-旧的 catalog、profiles、公开数据下载代码仍作为兼容工具保留，不是默认使用流程。当前使用自己的数据，无需下载公共数据集。
+The legacy catalog, profile, and public-data download tools remain available for compatibility but are not part of the default workflow. The current workflow accepts user-provided inputs.
 
 ## Authors
 
