@@ -1,5 +1,10 @@
 # KVCompBench
 
+<!-- report-site-link:start -->
+**Interactive benchmark report:** [Open online report](https://af936.github.io/KVCompBench/)
+<!-- report-site-link:end -->
+
+
 用自己的 KV cache 数据评测无损压缩，在浏览器中查看自己的结果。
 
 ## 安装与运行
