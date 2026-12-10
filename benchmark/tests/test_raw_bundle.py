@@ -155,6 +155,23 @@ class RawBundle(unittest.TestCase):
         self.assertEqual([record['offset'] for record in payload['records']],
                          [0, first.numel() * first.element_size()])
 
+        filtered = self.root / 'filtered.pt'
+        subprocess.run(
+            [sys.executable,
+             str(REPOSITORY / 'scripts/build_raw_bundle.py'),
+             '--input', str(source), '--output', str(filtered),
+             '--include', '**/a.pt',
+             '--block-bytes', '8'],
+            check=True,
+            cwd=str(REPOSITORY),
+            capture_output=True,
+            text=True,
+        )
+        filtered_payload = torch.load(filtered, weights_only=True, mmap=True)
+        self.assertEqual(filtered_payload['record_count'], 1)
+        self.assertEqual(filtered_payload['records'][0]['source_file'],
+                         'a.pt')
+
     def test_builder_rejects_additional_tensor_fields(self):
         source = self.root / 'extra-tensor'
         source.mkdir()

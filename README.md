@@ -236,6 +236,17 @@ python3 scripts/build_raw_bundle.py \
   --block-bytes 1048576
 ```
 
+Use repeatable relative `--include` and `--exclude` globs to build dtype-specific
+bundles. For example:
+
+```bash
+python3 scripts/build_raw_bundle.py \
+  --input /path/to/ready/pt \
+  --output /path/to/linear_short_conv_bf16_bundle.pt \
+  --block-bytes 1048576 \
+  --include '**/state_0_short_conv.pt'
+```
+
 Select it in settings with the same page size:
 
 ```ini

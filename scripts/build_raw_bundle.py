@@ -53,6 +53,10 @@ def main():
     parser.add_argument('--output', type=Path, required=True,
                         help='Destination single .pt bundle')
     parser.add_argument('--block-bytes', type=int, default=1024 * 1024)
+    parser.add_argument('--include', action='append',
+                        help='Relative glob to include; repeat for multiple patterns')
+    parser.add_argument('--exclude', action='append', default=[],
+                        help='Relative glob to exclude; repeat for multiple patterns')
     args = parser.parse_args()
     if args.block_bytes <= 0:
         parser.error('--block-bytes must be positive')
@@ -66,9 +70,23 @@ def main():
     if output.exists():
         parser.error('output already exists')
 
-    sources = sorted(
-        path for path in root.rglob('*.pt') if path.resolve() != output
-    )
+    include = args.include or ['**/*.pt']
+
+    def matches(relative, patterns):
+        return any(
+            relative.match(pattern)
+            or (pattern.startswith('**/') and relative.match(pattern[3:]))
+            for pattern in patterns
+        )
+
+    sources = []
+    for path in sorted(root.rglob('*.pt')):
+        relative = path.relative_to(root)
+        if path.resolve() == output or not matches(relative, include):
+            continue
+        if args.exclude and matches(relative, args.exclude):
+            continue
+        sources.append(path)
     if not sources:
         parser.error('input directory contains no .pt files')
 
