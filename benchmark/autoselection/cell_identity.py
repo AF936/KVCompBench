@@ -6,7 +6,6 @@ from input_collection import dataset_id, dataset_filename
 
 import ast
 from contextlib import closing
-import copy
 import hashlib
 import json
 import platform
@@ -126,7 +125,7 @@ def reconcile(database, expected, configs=None):
 
 
 def prepare(database, args, manifest, rows, route_name, configs):
-    from benchmark_routes import discover_routes
+    from baseline_config import baseline_route, job_path
     from codec_manager import identity
     from measurement_identity import portable_installation, stage_sources, semantic_digest
     root = args.benchmark.resolve()
@@ -136,14 +135,10 @@ def prepare(database, args, manifest, rows, route_name, configs):
     for (dataset, codec), row in rows.items():
         spec = manifest[dataset_filename(dataset)]
         try:
-            routes = discover_routes(root / "benchmark/compressors", execution_device="declared",
-                                     dtype=row["storage_dtype"])
-            route = copy.copy(routes[codec])
-            route.options = dict(route.options, execution_path=route_name)
+            record = json.loads(job_path(args.baseline, row["job_fingerprint"]).read_text())
+            route = baseline_route(root, args.baseline, row, record)
             installed = identity(codec, gpu=route_name != "CPU-CPU", enforce=True,
                                  directory=root / "benchmark/compressors")
-            from baseline_config import job_path
-            record = json.loads(job_path(args.baseline, row["job_fingerprint"]).read_text())
             # Compare selected runtime distributions and native artifacts to the raw baseline.
             from measurement_identity import portable_installation
             baseline_install = portable_installation(record["installation"])

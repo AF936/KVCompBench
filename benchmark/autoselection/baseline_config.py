@@ -64,3 +64,28 @@ def load_manifest(baseline, input_dir, dataset=None):
     if not manifest:
         raise ValueError("No matching dataset in baseline settings")
     return manifest
+
+
+def baseline_route(root, baseline, row, record=None):
+    """Resolve the current implementation matching the route actually measured raw.
+
+    A CPU-only plugin and its GPU-frame variant may share a codec name. Select
+    the same route before checking source fingerprints, never strip a GPU route
+    down to CPU by changing only execution_path.
+    """
+    from benchmark_routes import discover_routes, configure_runtime_options
+    if record is None:
+        record = json.loads(job_path(Path(baseline), row['job_fingerprint']).read_text(encoding='utf-8'))
+    options = record.get('options', {})
+    mode = options.get('execution_path', row['execution_path'])
+    settings = configparser.ConfigParser(interpolation=None)
+    settings.read(Path(baseline) / 'settings-run.ini', encoding='utf-8-sig')
+    devices = ('cpu', 'declared') if mode == 'CPU-CPU' else ('declared',)
+    for device in devices:
+        routes = discover_routes(Path(root) / 'benchmark/compressors', execution_device=device,
+                                 dtype=row['storage_dtype'])
+        route = routes.get(row['codec'])
+        if route is not None and route.mode == mode and route.backend_id == row['frame_format']:
+            configure_runtime_options({route.name: route}, settings)
+            return route
+    raise ValueError('Raw baseline route is unavailable: ' + row['codec'] + ' / ' + mode + ' / ' + row['frame_format'])

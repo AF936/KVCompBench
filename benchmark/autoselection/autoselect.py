@@ -265,10 +265,9 @@ def main(dataset=None):
     root = args.benchmark.resolve()
     sys.path[:0] = [str(root/"benchmark"), str(root/"benchmark/compression_framework")]
     from adapters.benchmark_cpu import CPUBackend
-    from benchmark_routes import discover_routes
     from kv_pages import Pages
 
-    from baseline_config import load_manifest
+    from baseline_config import load_manifest, baseline_route
 
     result = args.baseline.resolve()
     manifest = load_manifest(result, args.input, dataset)
@@ -321,13 +320,12 @@ def main(dataset=None):
         pages = Pages(path, info["layout"])
         dataset = dataset_id(filename)
         datasets[dataset] = pages
-        routes = discover_routes(root/"benchmark/compressors", execution_device="declared", dtype=pages.dtype)
         for key, row in candidates.items():
             name = key[1]
             if key[0] != dataset:
                 continue
             try:
-                route = routes[name]
+                route = baseline_route(root, args.baseline, row)
                 if route.backend_id != row["frame_format"]:
                     raise ValueError(f"Frame format {route.backend_id} differs from baseline")
                 if (len(pages), pages.block_bytes, str(pages.tokens), pages.page_format) != (
