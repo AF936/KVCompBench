@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KVCompBench · 评测结果</title>
+<title>KVCompBench · Benchmark Results</title>
 <style>
 :root {
   color-scheme: light;
@@ -167,40 +167,40 @@ a { color: var(--accent); }
   .actions { flex-direction: column; }
   .actions button { width: 100%; }
 }
-</style>
+.hero{border-radius:24px 24px 0 0;box-shadow:none}.report-frame{margin-top:0;border-top:0;border-radius:0 0 24px 24px;box-shadow:none}iframe{height:1000px}h1{font-size:clamp(28px,3.2vw,44px);line-height:1.12;white-space:normal}</style>
 <main class="shell">
   <section class="hero">
     <div class="intro">
       <p class="eyebrow">Lossless KV Cache Benchmark</p>
-      <h1>KVCompBench 评测结果</h1>
-      <p class="lead">在同一套图表中查看已发布实验，或打开本地的 <code>results.json</code>。</p>
-      <a class="doc-link" href="https://github.com/AF936/KVCompBench">Benchmark 文档与安装说明 →</a>
+      <h1>Lossless KV Cache Benchmark and Configuration Selection</h1>
+      <p class="lead">Compare lossless compression ratios and codec throughput, explore Pareto-efficient configurations, or open a local <code>results.json</code>.</p>
+      <a class="doc-link" href="https://github.com/AF936/KVCompBench">Documentation and installation →</a>
     </div>
     <div class="workspace">
-      <div class="tabs" role="tablist" aria-label="结果来源">
-        <button id="show-tab" role="tab" aria-selected="true" aria-controls="show-panel">公开实验</button>
-        <button id="local-tab" role="tab" aria-selected="false" aria-controls="local-panel">本地结果</button>
+      <div class="tabs" role="tablist" aria-label="Result source">
+        <button id="show-tab" role="tab" aria-selected="true" aria-controls="show-panel">Published experiments</button>
+        <button id="local-tab" role="tab" aria-selected="false" aria-controls="local-panel">Local results</button>
       </div>
       <section id="show-panel" role="tabpanel" aria-labelledby="show-tab">
-        <label for="show-results">选择实验</label>
-        <select id="show-results" disabled><option>正在加载实验列表…</option></select>
-        <div class="actions"><button id="open-show" disabled>打开报告</button></div>
-        <p class="note" id="show-note">公开实验来自仓库的 <code>show/</code> 目录。</p>
+        <label for="show-results">Select an experiment</label>
+        <select id="show-results" disabled><option>Loading experiments...</option></select>
+        <div class="actions"><button id="open-show" disabled>Open report</button></div>
+        <p class="note" id="show-note">Published experiments are provided by the repository <code>show/</code> directory.</p>
       </section>
       <section id="local-panel" role="tabpanel" aria-labelledby="local-tab" hidden>
-        <label for="files">选择本地结果文件</label>
-        <div id="drop-zone" class="drop" tabindex="0" role="button" aria-label="选择或拖入 results.json">
-          <strong>拖入 results.json</strong>
-          也可以点击选择文件
+        <label for="files">Select a local results file</label>
+        <div id="drop-zone" class="drop" tabindex="0" role="button" aria-label="Select or drop results.json">
+          <strong>Drop results.json here</strong>
+          or click to select a file
         </div>
         <input id="files" class="file-input" type="file" accept=".json,application/json">
-        <div class="actions"><button id="open">打开报告</button><button id="clear" class="secondary">清除</button></div>
-        <p class="privacy">文件只在当前浏览器中解析，不会上传或写入网站。</p>
+        <div class="actions"><button id="open">Open report</button><button id="clear" class="secondary">Clear</button></div>
+        <p class="privacy">Files are processed in this browser and are never uploaded.</p>
       </section>
-      <p id="status" role="status" aria-live="polite">正在加载公开实验。</p>
+      <p id="status" role="status" aria-live="polite">Loading published experiments.</p>
     </div>
   </section>
-  <div class="report-frame"><iframe title="完整评测可视化" sandbox="allow-scripts allow-downloads" hidden></iframe></div>
+  <div class="report-frame"><iframe title="Benchmark report" sandbox="allow-scripts allow-downloads" scrolling="no" hidden></iframe></div>
 </main>
 <script src="import.js"></script>
 </html>
