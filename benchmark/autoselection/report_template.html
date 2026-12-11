@@ -141,7 +141,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 </section>
 <section id="benchmark-details">
 <div class="section-head">
-<div><h2>Measurements</h2><p class="sub">Hover over column headings for full codec names.</p></div>
+<div><h2>Measurements</h2><p class="sub">Darker cells indicate higher values within each execution path. Hover for measurement details.</p></div>
 <div class="tools"><span class="switch-label">Decoder</span><div class="route-switch" id="decoder-switch" role="group" aria-label="Decoder"></div><select id="native-decoder" hidden><option value="CPU">CPU</option><option value="GPU">GPU</option></select><span class="switch-label">Metric</span><div class="route-switch" id="metric-switch" role="group" aria-label="Metric"></div><select id="native-metric" hidden><option value="cr">Compression ratio</option><option value="enc">Encode</option><option value="dec">Decode</option><option value="tp">Weighted</option></select></div>
 </div>
 <div id="native-table"></div>
@@ -237,9 +237,24 @@ function geomean(values){const v=values.filter(x=>x>0);return v.length?Math.exp(
 function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9))),b=Math.ceil(Math.log10(Math.max(xMax,xMin*10)));if(b<=a)b=a+1;const tickvals=[];for(let i=a;i<=b;i++)tickvals.push(Math.pow(10,i));return {type:'log',range:[a,b],fixedrange:true,tickmode:'array',tickvals,ticktext:tickvals.map(v=>v>=1?String(Math.round(v)):String(Number(v.toPrecision(1)))),title:{text:title,font:{family:font,size:16,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{family:font,size:15,color:'#475569'}};}
 function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
 function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
-function renderTable(id,rows,columns,lookup,metric,gain,corner){
+const MEASUREMENT_COLORS=[[248,250,252],[210,219,254],[130,133,244],[123,121,174]];
+function measurementColor(t){
+ const position=Math.max(0,Math.min(1,t))*(MEASUREMENT_COLORS.length-1),i=Math.min(MEASUREMENT_COLORS.length-2,Math.floor(position)),fraction=position-i;
+ return 'rgb('+MEASUREMENT_COLORS[i].map((v,j)=>Math.round(v+(MEASUREMENT_COLORS[i+1][j]-v)*fraction)).join(',')+')';
+}
+function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
  const node=el(id);node.replaceChildren();
  const cols=asColumns(columns);
+ const values=heatmap?rows.flatMap(row=>cols.map(col=>lookup(row,col.key))).filter(p=>p&&!p.status).map(p=>p[metric]).filter(Number.isFinite):[];
+ const lo=values.length?values.reduce((a,b)=>Math.min(a,b)):0,hi=values.length?values.reduce((a,b)=>Math.max(a,b)):0;
+ const logarithmic=lo>0&&hi>lo;
+ if(heatmap&&values.length){
+  const legend=document.createElement('p');legend.className='hint';
+  const bar=document.createElement('span');bar.className='scale';bar.style.background='linear-gradient(90deg,'+MEASUREMENT_COLORS.map(c=>'rgb('+c.join(',')+')').join(',')+')';
+  const unit=metric==='cr'?' ×':' GB/s',format=v=>v.toLocaleString('en-US',{maximumSignificantDigits:4}),middle=logarithmic?Math.exp((Math.log(lo)+Math.log(hi))/2):(lo+hi)/2;
+  legend.append(bar,document.createTextNode(format(lo)+' — '+format(middle)+' — '+format(hi)+unit+' · '+(logarithmic?'Logarithmic':'Linear')+' color scale'));
+  node.appendChild(legend);
+ }
  const table=document.createElement('table');node.appendChild(table);
  const header=table.createTHead().insertRow();
  [{label:corner||'Configuration / input',title:''},...cols].forEach(col=>{const th=document.createElement('th');th.textContent=col.label;th.title=col.title||col.label;header.appendChild(th);});
@@ -250,6 +265,11 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner){
    const td=tr.insertCell(),point=lookup(row,col.key);
    if(!point||point.status){td.textContent=point?point.status:'Unmeasured';td.className='empty';td.title=(col.title||col.key)+' / '+row+'\n'+(point&&point.error||'This combination has not been measured');return;}
    const value=gain?(point.gain-1)*100:point[metric];
+   if(heatmap){
+    if(!Number.isFinite(value)){td.textContent='Unavailable';td.className='empty';return;}
+    const t=hi===lo?.5:logarithmic?(Math.log(value)-Math.log(lo))/(Math.log(hi)-Math.log(lo)):(value-lo)/(hi-lo);
+    td.style.background=measurementColor(t);td.style.color=t>.58?'#fff':'#0f172a';
+   }
    td.textContent=gain?(value>=0?'+':'')+value.toFixed(1)+'%':value.toFixed(metric==='cr'?2:3);
    td.title=(point.codec||col.title||col.key)+' / '+row+' / '+(point.route||el('route').value)+'\nCompression ratio '+point.cr.toFixed(5)+'\nEncode '+point.enc.toFixed(4)+' GB/s\nDecode '+point.dec.toFixed(4)+' GB/s\nWeighted throughput '+point.tp.toFixed(4)+' GB/s\n'+(point.scope==='small'?'Sample':'Full input');
   });
@@ -265,7 +285,7 @@ function renderNativeTables(){
   const holder=document.createElement('div');holder.id='native-path-'+index;holder.className='result-table fixed';root.appendChild(holder);
   const gpu=el('native-decoder').value==='GPU';
   const codecs=[...new Set(groups.flatMap(g=>g.points.filter(p=>p.config==='native').map(p=>p.codec)))].sort((a,b)=>(gpu&&/tupl4/i.test(a))-(gpu&&/tupl4/i.test(b))||a.localeCompare(b));
-  renderTable(holder.id,groups.map(g=>g.dataset),codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),(dataset,codec)=>{const point=groups.find(g=>g.dataset===dataset).points.find(p=>p.config==='native'&&p.codec===codec);return point?{...point,route}:null;},el('native-metric').value,false);
+  renderTable(holder.id,groups.map(g=>g.dataset),codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),(dataset,codec)=>{const point=groups.find(g=>g.dataset===dataset).points.find(p=>p.config==='native'&&p.codec===codec);return point?{...point,route}:null;},el('native-metric').value,false,undefined,true);
  });
 }
 function chooseKnee(points){if(!points.length)return null;let best=-Infinity;const front=points.slice().sort((a,b)=>b.tp-a.tp||b.cr-a.cr).filter(p=>{if(p.cr>best){best=p.cr;return true;}return false;});if(front.length<3)return front[0];const lo=front[front.length-1],hi=front[0],dx=hi.tp-lo.tp,dy=lo.cr-hi.cr;if(!dx||!dy)return front[0];return front.reduce((a,b)=>((b.tp-lo.tp)/dx+(b.cr-hi.cr)/dy)>((a.tp-lo.tp)/dx+(a.cr-hi.cr)/dy)?b:a);}
