@@ -63,9 +63,12 @@ The legacy `run`, `autoselect`, and `cli` entry points have been removed.
 
 ## Results viewer
 
-The static site displays experiments selected from `show/` and can also open a local `results.json` in the browser. Select or import one file to view native and optional preprocessing charts, detailed tables, and lookup tables. Internal CSV files and separate table exports are not part of the public input format.
+The static site provides two independent entry points:
 
-Files imported into the viewer remain in the browser and are not uploaded or added to the published site. Results under `show/` are included when the site is built. Performance charts use only complete, verified measurements, and verification state remains embedded in the same result file. The weighted throughput uses the experiment's `encode_weight`.
+- **Published experiments** lists every `results.json` discovered under `show/`. Select an experiment and choose **Open report**, or choose **Use in Local results** to copy only the currently selected published result into the local report workspace. Copying a published result does not modify the published data and does not combine it with other experiments under `show/`.
+- **Local results** accepts one or more `results.json` files in the browser. The merge selector remains available independently of **Use in Local results**. Newly added reports are selected automatically: one selected report opens unchanged with **Merge selected**, while two or more selected reports produce one combined report containing only the checked entries. Combined reports preserve a source label for every input, so datasets with the same ID remain distinguishable.
+
+Files imported into or copied within the viewer remain in the browser. They are not uploaded or added to the published site, and browser copies are cleared by **Clear** or a page refresh. Results under `show/` remain available as published experiments. Performance charts use only complete, verified measurements, and verification state remains embedded in the same result file. The weighted throughput uses the experiment's `encode_weight`.
 
 Build and open the site locally:
 
