@@ -3,6 +3,7 @@ on:
   push:
     branches: [KVCompBench-lossless]
     paths:
+      - 'blog/**'
       - 'viewer/**'
       - 'show/**'
       - 'scripts/build_report_site.py'

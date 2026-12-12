@@ -49,6 +49,8 @@ def build(output):
         raise ValueError('Site output must be empty: '+str(output))
     entries = showcase_files(ROOT/'show')
     shutil.copytree(ROOT/'viewer', output, dirs_exist_ok=True)
+    if (ROOT/'blog').is_dir():
+        shutil.copytree(ROOT/'blog', output/'blog', dirs_exist_ok=True)
     # One report template for browser imports and published runs.
     template = (ROOT/'benchmark/autoselection/report_template.html').read_text(encoding='utf-8')
     library = (ROOT/'benchmark/autoselection/plotly.min.js').read_text(encoding='utf-8')
