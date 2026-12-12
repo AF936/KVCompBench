@@ -30,6 +30,7 @@ select{appearance:none;border:0;background:transparent url("data:image/svg+xml;u
 .check input{accent-color:#6e6caf;width:15px;height:15px;margin:0}
 .pill{border:1px solid #e0e4f4;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:650;color:#4338ca;background:#eef2ff;font-variant-numeric:tabular-nums}
 .chart{height:420px}
+.viz-heat{max-height:720px;border:1px solid var(--line);border-radius:14px;padding:8px}
 #pareto .hoverlayer{display:none!important}
 .aa-tip{position:fixed;z-index:40;pointer-events:none;min-width:232px;max-width:320px;padding:12px 14px 10px;background:#fff;border-radius:12px;box-shadow:0 10px 28px rgba(15,23,42,.14),0 0 0 1px rgba(15,23,42,.06)}
 .aa-tip[hidden]{display:none}
@@ -150,6 +151,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <div class="section-head">
 <div><h2>Preprocessing results</h2><p class="sub">Full-input and sampled measurements. Hover over headings for full names.</p></div>
 </div>
+<div id="prep-heat" class="result-table fixed viz-heat"></div>
 <details class="fold">
 <summary>Measurement tables</summary>
 <div class="fold-body">
@@ -238,21 +240,23 @@ function logAxis(title,xMin,xMax){let a=Math.floor(Math.log10(Math.max(xMin,1e-9
 function spacedFront(front,xKey){if(front.length<=3)return front;const lx=p=>Math.log10(Math.max(p[xKey],1e-12));const span=lx(front.at(-1))-lx(front[0])||1;const picked=[front[0]];for(const p of front.slice(1,-1))if(lx(p)-lx(picked.at(-1))>span*.22)picked.push(p);picked.push(front.at(-1));return picked;}
 function median(values){if(!values.length)return 0;const s=values.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 const MEASUREMENT_COLORS=[[248,250,252],[210,219,254],[130,133,244],[123,121,174]];
-function measurementColor(t){
- const position=Math.max(0,Math.min(1,t))*(MEASUREMENT_COLORS.length-1),i=Math.min(MEASUREMENT_COLORS.length-2,Math.floor(position)),fraction=position-i;
- return 'rgb('+MEASUREMENT_COLORS[i].map((v,j)=>Math.round(v+(MEASUREMENT_COLORS[i+1][j]-v)*fraction)).join(',')+')';
+const GAIN_COLORS=[[238,116,146],[255,255,255],[88,148,242]];
+function measurementColor(t,gain=false){
+ const colors=gain?GAIN_COLORS:MEASUREMENT_COLORS;
+ const position=Math.max(0,Math.min(1,t))*(colors.length-1),i=Math.min(colors.length-2,Math.floor(position)),fraction=position-i;
+ return 'rgb('+colors[i].map((v,j)=>Math.round(v+(colors[i+1][j]-v)*fraction)).join(',')+')';
 }
 function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
  const node=el(id);node.replaceChildren();
  const cols=asColumns(columns);
- const values=heatmap?rows.flatMap(row=>cols.map(col=>lookup(row,col.key))).filter(p=>p&&!p.status).map(p=>p[metric]).filter(Number.isFinite):[];
+ const values=heatmap?rows.flatMap(row=>cols.map(col=>lookup(row,col.key))).filter(p=>p&&!p.status).map(p=>gain?(p.gain-1)*100:p[metric]).filter(Number.isFinite):[];
  const lo=values.length?values.reduce((a,b)=>Math.min(a,b)):0,hi=values.length?values.reduce((a,b)=>Math.max(a,b)):0;
- const logarithmic=lo>0&&hi>lo;
+ const logarithmic=!gain&&lo>0&&hi>lo,bound=Math.max(1,...values.map(value=>Math.abs(value)));
  if(heatmap&&values.length){
   const legend=document.createElement('p');legend.className='hint';
-  const bar=document.createElement('span');bar.className='scale';bar.style.background='linear-gradient(90deg,'+MEASUREMENT_COLORS.map(c=>'rgb('+c.join(',')+')').join(',')+')';
-  const unit=metric==='cr'?' ×':' GB/s',format=v=>v.toLocaleString('en-US',{maximumSignificantDigits:4}),middle=logarithmic?Math.exp((Math.log(lo)+Math.log(hi))/2):(lo+hi)/2;
-  legend.append(bar,document.createTextNode(format(lo)+' — '+format(middle)+' — '+format(hi)+unit+' · '+(logarithmic?'Logarithmic':'Linear')+' color scale'));
+  const bar=document.createElement('span');bar.className='scale';bar.style.background='linear-gradient(90deg,'+(gain?GAIN_COLORS:MEASUREMENT_COLORS).map(c=>'rgb('+c.join(',')+')').join(',')+')';
+  const unit=gain?'%':metric==='cr'?' ×':' GB/s',format=v=>v.toLocaleString('en-US',{maximumSignificantDigits:4}),middle=gain?0:logarithmic?Math.exp((Math.log(lo)+Math.log(hi))/2):(lo+hi)/2;
+  legend.append(bar,document.createTextNode(format(lo)+' — '+format(middle)+' — '+format(hi)+unit+' · '+(gain?'Diverging':logarithmic?'Logarithmic':'Linear')+' color scale'));
   node.appendChild(legend);
  }
  const table=document.createElement('table');node.appendChild(table);
@@ -267,8 +271,9 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
    const value=gain?(point.gain-1)*100:point[metric];
    if(heatmap){
     if(!Number.isFinite(value)){td.textContent='Unavailable';td.className='empty';return;}
-    const t=hi===lo?.5:logarithmic?(Math.log(value)-Math.log(lo))/(Math.log(hi)-Math.log(lo)):(value-lo)/(hi-lo);
-    td.style.background=measurementColor(t);td.style.color=t>.58?'#fff':'#0f172a';
+    const t=gain?.5+Math.sign(value/bound)*Math.sqrt(Math.abs(value/bound))/2:hi===lo?.5:logarithmic?(Math.log(value)-Math.log(lo))/(Math.log(hi)-Math.log(lo)):(value-lo)/(hi-lo);
+    const contrast=gain?Math.abs(t-.5)*2:t;
+    td.style.background=measurementColor(t,gain);td.style.color=contrast>.58?'#fff':'#0f172a';
    }
    td.textContent=gain?(value>=0?'+':'')+value.toFixed(1)+'%':value.toFixed(metric==='cr'?2:3);
    td.title=(point.codec||col.title||col.key)+' / '+row+' / '+(point.route||el('route').value)+'\nCompression ratio '+point.cr.toFixed(5)+'\nEncode '+point.enc.toFixed(4)+' GB/s\nDecode '+point.dec.toFixed(4)+' GB/s\nWeighted throughput '+point.tp.toFixed(4)+' GB/s\n'+(point.scope==='small'?'Sample':'Full input');
@@ -307,6 +312,23 @@ function renderFullValidation(root,codecs,points,all,group){
  for(const [title,items] of [['Failed full-input measurements',failed.map(p=>p.codec+' / '+p.config+'：'+p.error)],['No successful full-input validation',untested]]){if(!items.length)continue;const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=title+'（'+items.length+'）';details.appendChild(summary);const list=document.createElement('ul');items.forEach(text=>{const li=document.createElement('li');li.textContent=text;list.appendChild(li);});details.appendChild(list);root.appendChild(details);}
  if(!points.length){const note=document.createElement('p');note.className='hint';note.textContent='No verified full-input preprocessing measurements for this selection.';root.appendChild(note);}
 }
+function renderPrepHeat(){
+ const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
+ const all=group?group.points:[],points=all.filter(p=>p.config!=='native'),codecs=[...new Set(all.map(p=>p.codec))],node=el('prep-heat');
+ if(!points.length||!codecs.length){node.replaceChildren();const note=document.createElement('p');note.className='hint';note.textContent='No preprocessing measurements for this dataset and execution path.';node.appendChild(note);return;}
+ function cell(row,codec){
+  const point=points.find(p=>p.config===row&&p.codec===codec&&p.scope==='full')||points.find(p=>p.config===row&&p.codec===codec&&p.scope==='small');
+  if(point)return point;
+  const fail=(group&&group.failures||[]).find(p=>p.config===row&&p.codec===codec);
+  if(fail)return {status:'Failed',error:fail.error};
+  const omitted=Object.entries(group&&group.omissions||{}).find(([key,reason])=>reason!=='CPU-only local runner'&&key.split('/')[1]===codec);
+  return omitted?{status:'Unsupported',error:omitted[1]}:null;
+ }
+ const measured=item=>item&&!item.status&&Math.abs((item.gain-1)*100)>0.05;
+ const configs=report.configs.slice().sort((a,b)=>codecs.reduce((n,codec)=>n+(measured(cell(b,codec))?1:0),0)-codecs.reduce((n,codec)=>n+(measured(cell(a,codec))?1:0),0)||a.localeCompare(b));
+ codecs.sort((a,b)=>configs.reduce((n,config)=>n+(measured(cell(config,b))?1:0),0)-configs.reduce((n,config)=>n+(measured(cell(config,a))?1:0),0)||a.localeCompare(b));
+ renderTable('prep-heat',configs,codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),cell,'gain',true,'Configuration',true);
+}
 function renderPreprocessingTables(){
  if(RAW_ONLY)return;
  const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
@@ -328,6 +350,7 @@ function renderPreprocessingTables(){
   renderTable('preprocessing-table',report.configs,columns,(row,codec)=>lookup(row,codec,'small'),metric,gain);
  }
  renderTable('lookup',report.configs,codecs.map(c=>({key:c,label:codecLabel(c,codecs),title:c})),(row,codec)=>lookup(row,codec,'full')||lookup(row,codec,'small'),metric,gain);
+ renderPrepHeat();
 }
 function emptyChart(id,text){Plotly.react(id,[],{...baseLayout(),annotations:[{text,xref:'paper',yref:'paper',x:.5,y:.5,showarrow:false,font:{size:14,color:'#64748b'}}],xaxis:{visible:false},yaxis:{visible:false}},plotConfig);}
 function draw(){

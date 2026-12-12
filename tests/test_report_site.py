@@ -33,6 +33,18 @@ class WebsiteSource(unittest.TestCase):
             with self.assertRaises(ValueError):site.build(out)
             self.assertEqual(sentinel.read_text(),'keep')
 
+    def test_preprocessing_heatmap_is_published(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/'site'
+            site.build(out)
+            template=(out/'template.html').read_text(encoding='utf-8')
+            self.assertIn('id="prep-heat"',template)
+            self.assertIn('function renderPrepHeat()',template)
+            self.assertIn("renderTable('prep-heat'",template)
+            self.assertIn("'gain',true,'Configuration',true",template)
+            self.assertIn("gain?(p.gain-1)*100:p[metric]",template)
+            self.assertIn('const GAIN_COLORS=',template)
+
     def test_old_ast_identity_accepts_same_code_but_rejects_modified_transform(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
