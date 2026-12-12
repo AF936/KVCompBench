@@ -57,8 +57,9 @@ class WebsiteSource(unittest.TestCase):
             script=(out/'import.js').read_text(encoding='utf-8')
             self.assertIn('id="merge-local"',index)
             self.assertIn('Merge uploaded results',index)
-            self.assertIn('import.js?v=20261212-2',index)
+            self.assertIn('import.js?v=20261212-3',index)
             self.assertIn('function mergeLocalReports(',script)
+            self.assertIn('template.html?v=20261212-3',script)
 
     def test_old_ast_identity_accepts_same_code_but_rejects_modified_transform(self):
         with tempfile.TemporaryDirectory() as tmp:

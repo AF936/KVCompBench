@@ -68,7 +68,7 @@ if(typeof document!=='undefined'){
   const ticket=++version;
   if(!report.groups.length){reset();status.textContent='No full performance measurements. Input metadata and validation status are available in results.json.';return;}
   try{
-  templatePromise??=fetch('template.html').then(async r=>{if(!r.ok)throw Error('Unable to load report template');return r.text();}).catch(e=>{templatePromise=null;throw e;});
+  templatePromise??=fetch('template.html?v=20261212-3').then(async r=>{if(!r.ok)throw Error('Unable to load report template');return r.text();}).catch(e=>{templatePromise=null;throw e;});
   const template=await templatePromise;if(ticket!==version)return;
   const embedded=template.replace('<header class="page-head">','<header class="page-head" style="display:none">');
   const documentSource=embedded.replace('__REPORT_DATA__',()=>JSON.stringify(report).replace(/</g,'\\u003c'));frame.hidden=false;frame.srcdoc=documentSource.replace('</html>', '<script>const sendHeight=()=>parent.postMessage({type:"kvbench-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height+40)},"*");new ResizeObserver(sendHeight).observe(document.querySelector("main"));window.addEventListener("load",sendHeight);setTimeout(sendHeight,200);</script></html>');frame.hidden=false;
