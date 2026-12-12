@@ -77,7 +77,7 @@ if(typeof document!=='undefined'){
  }
  el('show-tab').onclick=()=>switchTab('show');
  el('local-tab').onclick=()=>switchTab('local');
- const localReports=[],localSelect=el('local-results'),mergePicker=el('merge-picker'),
+ const localReports=[],localSelect=el('local-results'),
   mergeList=el('local-merge-list'),mergeNote=el('merge-note'),mergeButton=el('open-merge'),selectAll=el('select-all');
  let localGeneration=0,localQueue=Promise.resolve();
  function localReportLabel(fileName,report,index){
@@ -90,19 +90,20 @@ if(typeof document!=='undefined'){
  }
  function updateMergeControls(){
   const count=localReports.filter(item=>item.mergeSelected).length;
-  mergeButton.disabled=count<2;
-  mergeNote.textContent=count<2?'Select at least two imported reports.':count+' selected reports will be combined.';
+  mergeButton.disabled=count<1;
+  mergeNote.textContent=!localReports.length?'No reports available yet. Upload local files or use a published experiment.':count===0?'Select one or more reports.':count===1?'1 selected report will open as-is. Select more to combine.':count+' selected reports will be combined independently.';
  }
  function renderMergeList(){
-  mergePicker.hidden=!localReports.length;
   selectAll.disabled=!localReports.length;
   selectAll.textContent=localReports.length&&localReports.every(item=>item.mergeSelected)?'Clear selection':'Select all';
-  mergeList.replaceChildren(...localReports.map((item,index)=>{
+  const rows=localReports.map((item,index)=>{
    const row=document.createElement('label'),checkbox=document.createElement('input'),label=document.createElement('span');
    row.className='merge-choice';checkbox.type='checkbox';checkbox.checked=!!item.mergeSelected;
    checkbox.onchange=()=>{item.mergeSelected=checkbox.checked;renderMergeList();};
    label.textContent=item.label;row.append(checkbox,label);return row;
-  }));
+  });
+  if(!rows.length){const empty=document.createElement('p');empty.className='merge-empty';empty.textContent='No local reports yet.';rows.push(empty);}
+  mergeList.replaceChildren(...rows);
   updateMergeControls();
  }
  function updateLocalList(){
@@ -114,8 +115,9 @@ if(typeof document!=='undefined'){
  }
  function openMerged(){
   const selected=localReports.filter(item=>item.mergeSelected);
-  if(selected.length<2)return;
-  const report=mergeLocalReports(selected),label='Merged '+selected.length+' selected reports';
+  if(!selected.length)return;
+  const single=selected.length===1,report=single?selected[0].report:mergeLocalReports(selected),
+   label=single?selected[0].label:'Merged '+selected.length+' selected reports';
   cached.local={report,label};if(active==='local')return render(report,label);
  }
  selectAll.onclick=()=>{
@@ -123,6 +125,7 @@ if(typeof document!=='undefined'){
   localReports.forEach(item=>{item.mergeSelected=select;});renderMergeList();
  };
  mergeButton.onclick=openMerged;
+ renderMergeList();
  el('clear').onclick=()=>{version++;localGeneration++;localReports.length=0;cached.local=null;updateLocalList();reset();input.value='';el('local-note').textContent='';status.textContent='Local results cleared.';};
  async function importLocal(files,generation){
   if(generation!==localGeneration)return;
@@ -132,7 +135,7 @@ if(typeof document!=='undefined'){
    const report=validateResults(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
    if(generation!==localGeneration)return;
    const label=localReportLabel(file.name,report,localReports.length);
-   localReports.push({report,label,source:file.name,mergeSelected:false});added++;
+   localReports.push({report,label,source:file.name,mergeSelected:true});added++;
   }catch(e){errors.push(file.name+': '+e.message);}}
   if(generation!==localGeneration)return;
   updateLocalList();
@@ -169,9 +172,9 @@ if(typeof document!=='undefined'){
    let index=localReports.findIndex(local=>local.publishedFile===item.file);
    if(index<0){
     const label=localReportLabel('Published: '+item.title,report,localReports.length);
-    localReports.push({report,label,source:item.title,publishedFile:item.file,mergeSelected:false});
+    localReports.push({report,label,source:item.title,publishedFile:item.file,mergeSelected:true});
     index=localReports.length-1;updateLocalList();
-    el('local-note').textContent='Published experiment added to Local results.';
+    el('local-note').textContent='Copied the selected published results.json to Local results only.';
    }else el('local-note').textContent='Published experiment is already in Local results.';
    localSelect.value=String(index);cached.local=localReports[index];switchTab('local');
   }catch(e){status.textContent='Unable to add published experiment: '+e.message;}

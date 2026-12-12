@@ -148,6 +148,7 @@ button:disabled { opacity: .45; cursor: default; }
 }
 .merge-choice input { width: 16px; height: 16px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
 .merge-choice span { min-width: 0; overflow-wrap: anywhere; }
+.merge-empty { margin: 0; padding: 8px 2px; color: var(--muted); font-size: 12.5px; }
 .text-button {
   padding: 0;
   border: 0;
@@ -218,7 +219,7 @@ a { color: var(--accent); }
         <label for="show-results">Select an experiment</label>
         <select id="show-results" disabled><option>Loading experiments...</option></select>
         <div class="actions"><button id="open-show" disabled>Open report</button><button id="show-to-local" class="secondary" disabled>Use in Local results</button></div>
-        <p class="note" id="show-note">Published experiments are provided by the repository <code>show/</code> directory.</p>
+        <p class="note" id="show-note">Published experiments are provided by the repository <code>show/</code> directory. Use in Local results copies only the selected results.json.</p>
       </section>
       <section id="local-panel" role="tabpanel" aria-labelledby="local-tab" hidden>
         <label for="files">Add local result files</label>
@@ -231,13 +232,13 @@ a { color: var(--accent); }
           <label for="local-results">Select an imported report</label>
           <select id="local-results"></select>
         </div>
-        <div id="merge-picker" class="merge-picker" hidden>
+        <div id="merge-picker" class="merge-picker">
           <div class="merge-head">
             <strong>Merge selected reports</strong>
             <button id="select-all" class="text-button" type="button">Select all</button>
           </div>
           <div id="local-merge-list" class="merge-list"></div>
-          <p id="merge-note" class="merge-note">Select at least two imported reports.</p>
+          <p id="merge-note" class="merge-note">No reports available yet. Upload local files or use a published experiment.</p>
           <button id="open-merge" type="button" disabled>Merge selected</button>
         </div>
         <p id="local-note" class="note" role="status" aria-live="polite"></p>
