@@ -123,6 +123,40 @@ button {
 button.secondary { background: #fff; color: var(--accent); }
 button:disabled { opacity: .45; cursor: default; }
 .note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.merge-picker {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid #dbe1eb;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.merge-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.merge-head strong { color: var(--ink); font-size: 13px; }
+.merge-list { display: grid; gap: 7px; margin-top: 9px; }
+.merge-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 9px;
+  border: 1px solid #e2e7ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #425066;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.merge-choice input { width: 16px; height: 16px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+.merge-choice span { min-width: 0; overflow-wrap: anywhere; }
+.text-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12.5px;
+}
+.merge-note { margin: 9px 0; color: var(--muted); font-size: 12.5px; }
+#open-merge { width: 100%; }
 .drop {
   padding: 18px;
   border: 1px dashed #aeb9ca;
@@ -183,7 +217,7 @@ a { color: var(--accent); }
       <section id="show-panel" role="tabpanel" aria-labelledby="show-tab">
         <label for="show-results">Select an experiment</label>
         <select id="show-results" disabled><option>Loading experiments...</option></select>
-        <div class="actions"><button id="open-show" disabled>Open report</button></div>
+        <div class="actions"><button id="open-show" disabled>Open report</button><button id="show-to-local" class="secondary" disabled>Use in Local results</button></div>
         <p class="note" id="show-note">Published experiments are provided by the repository <code>show/</code> directory.</p>
       </section>
       <section id="local-panel" role="tabpanel" aria-labelledby="local-tab" hidden>
@@ -196,6 +230,15 @@ a { color: var(--accent); }
         <div id="local-selection" hidden>
           <label for="local-results">Select an imported report</label>
           <select id="local-results"></select>
+        </div>
+        <div id="merge-picker" class="merge-picker" hidden>
+          <div class="merge-head">
+            <strong>Merge selected reports</strong>
+            <button id="select-all" class="text-button" type="button">Select all</button>
+          </div>
+          <div id="local-merge-list" class="merge-list"></div>
+          <p id="merge-note" class="merge-note">Select at least two imported reports.</p>
+          <button id="open-merge" type="button" disabled>Merge selected</button>
         </div>
         <p id="local-note" class="note" role="status" aria-live="polite"></p>
         <div class="actions"><button id="open" disabled>Open report</button><button id="clear" class="secondary">Clear</button></div>
