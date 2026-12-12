@@ -159,7 +159,6 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <p class="hint" id="auto-note"></p>
 <div id="auto-summary" class="result-table sheet"></div>
 <div id="preprocessing-table" class="result-table"></div>
-<details id="lookup-details"><summary>Complete lookup table, including unmeasured, failed and unsupported combinations</summary><div id="lookup" class="result-table fixed"></div></details>
 </div>
 </details>
 </section>
@@ -349,7 +348,6 @@ function renderPreprocessingTables(){
   const columns=selected.map(c=>({key:c,label:codecLabel(c,selected)+' · '+points.filter(p=>p.codec===c&&p.scope==='small').length+'/'+report.configs.length,title:c}));
   renderTable('preprocessing-table',report.configs,columns,(row,codec)=>lookup(row,codec,'small'),metric,gain);
  }
- renderTable('lookup',report.configs,codecs.map(c=>({key:c,label:codecLabel(c,codecs),title:c})),(row,codec)=>lookup(row,codec,'full')||lookup(row,codec,'small'),metric,gain);
  renderPrepHeat();
 }
 function emptyChart(id,text){Plotly.react(id,[],{...baseLayout(),annotations:[{text,xref:'paper',yref:'paper',x:.5,y:.5,showarrow:false,font:{size:14,color:'#64748b'}}],xaxis:{visible:false},yaxis:{visible:false}},plotConfig);}

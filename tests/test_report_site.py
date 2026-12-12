@@ -44,6 +44,8 @@ class WebsiteSource(unittest.TestCase):
             self.assertIn("'gain',true,'Configuration',true",template)
             self.assertIn("gain?(p.gain-1)*100:p[metric]",template)
             self.assertIn('const GAIN_COLORS=',template)
+            self.assertNotIn('id="lookup-details"',template)
+            self.assertNotIn("renderTable('lookup'",template)
 
     def test_old_ast_identity_accepts_same_code_but_rejects_modified_transform(self):
         with tempfile.TemporaryDirectory() as tmp:
