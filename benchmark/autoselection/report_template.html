@@ -1,10 +1,9 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lossless KV Cache Benchmark and Configuration Selection</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..700&display=swap">
 <style>
 label.field:has(#dataset){display:none}
 [hidden]{display:none!important}
-:root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"Noto Sans SC",sans-serif;font-family:var(--font)}
+:root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;font-family:var(--font)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font)}
 button,select,input,table{font-family:inherit;color:inherit}
@@ -211,7 +210,7 @@ mountSwitch('view-switch','auto-view',[['summary','Summary'],['small','Explorati
 mountSwitch('auto-metric-label','auto-metric',[['gain','Ratio change'],['tp','Weighted throughput']]);
 options('config',['All',...report.configs]);
 const plotConfig={responsive:true,scrollZoom:false,doubleClick:false,displaylogo:false,displayModeBar:false};
-const font='Noto Sans SC, sans-serif';
+const font='"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif';
 let shown=[],hidden=new Set();
 function baseLayout(){return {font:{family:font,size:16,color:'#0f172a'},paper_bgcolor:'#fff',plot_bgcolor:'#fff',hovermode:'closest',dragmode:false,showlegend:false,clickmode:'event',hoverlabel:{bgcolor:'#fff',bordercolor:'#e5e7eb',font:{family:font,size:15,color:'#0f172a'},align:'left'},margin:{l:86,r:28,t:16,b:68}};}
 function asColumns(columns){return columns.map(c=>typeof c==='string'?{key:c,label:c,title:c}:c);}

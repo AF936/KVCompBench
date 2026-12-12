@@ -38,6 +38,8 @@ class WebsiteSource(unittest.TestCase):
             out=Path(tmp)/'site'
             site.build(out)
             template=(out/'template.html').read_text(encoding='utf-8')
+            self.assertNotIn('fonts.googleapis.com',template)
+            self.assertIn('"Microsoft YaHei UI"',template)
             self.assertIn('id="prep-heat"',template)
             self.assertIn('function renderPrepHeat()',template)
             self.assertIn("renderTable('prep-heat'",template)
