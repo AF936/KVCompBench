@@ -1,6 +1,0 @@
-* text=auto eol=lf
-history/** -text
-benchmark/output/** -text
-*.png -text
-*.gz -text
-benchmark/autoselection/plotly.min.js linguist-vendored

@@ -1,9 +1,0 @@
-{
-  "schema_version": 1,
-  "package": "lzma",
-  "revision": "stdlib",
-  "requirements": [],
-  "imports": [
-    "lzma"
-  ]
-}
