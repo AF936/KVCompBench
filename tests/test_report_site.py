@@ -47,6 +47,16 @@ class WebsiteSource(unittest.TestCase):
             self.assertNotIn('id="lookup-details"',template)
             self.assertNotIn("renderTable('lookup'",template)
 
+    def test_local_result_merge_controls_are_published(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/'site'
+            site.build(out)
+            index=(out/'index.html').read_text(encoding='utf-8')
+            script=(out/'import.js').read_text(encoding='utf-8')
+            self.assertIn('id="merge-local"',index)
+            self.assertIn('Merge uploaded results',index)
+            self.assertIn('function mergeLocalReports(',script)
+
     def test_old_ast_identity_accepts_same_code_but_rejects_modified_transform(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
