@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
 from input_collection import dataset_id, dataset_filename
+from baseline_config import baseline_fingerprint
 
 import argparse
 import csv
@@ -296,7 +297,7 @@ def main(dataset=None):
     from importlib.metadata import distributions
     spec = json.dumps(dict(script=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                           policy=__import__("adaptive_policy").POLICY_VERSION + (
-                              "+" + probe["version"] if probe else ""), baseline=hashlib.sha256((result/"result.csv").read_bytes()).hexdigest(),
+                              "+" + probe["version"] if probe else ""), baseline=baseline_fingerprint(result),
                           input=str(args.input.resolve()), manifest=manifest, sample=args.small_per_file,
                           machine=platform.platform(), host=platform.node(), cpu=platform.processor(),
                           packages=sorted((x.metadata.get("Name") or "", x.version) for x in distributions()),

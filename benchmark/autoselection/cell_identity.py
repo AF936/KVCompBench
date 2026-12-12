@@ -12,7 +12,8 @@ import platform
 import sqlite3
 import time
 
-SCHEMA = "autoselection-cell-v1"
+SCHEMA = "autoselection-cell-v2"
+LEGACY_SCHEMA = "autoselection-cell-v1"
 
 
 def digest(value):
@@ -55,6 +56,24 @@ def measurement_contract(folder, route, codec=None):
     return digest(result)
 
 def baseline_contract(baseline, row):
+    """Compact native baseline identity used by preprocessing cells."""
+    from baseline_config import job_path
+    job = job_path(Path(baseline), row["job_fingerprint"])
+    record = json.loads(job.read_text(encoding="utf-8"))
+    layers = record.get("measurement_layers") or {}
+    encode_layer = layers.get("encode") if isinstance(layers, dict) else None
+    value = dict(
+        schema="autoselection-baseline-v2",
+        job_fingerprint=row["job_fingerprint"],
+        input_sha256=record["input_sha256"],
+        data_id=encode_layer.get("data") if isinstance(encode_layer, dict) else None,
+        encode_id=row.get("encode_job") or None,
+    )
+    return dict(value, id=digest(value))
+
+
+def legacy_baseline_contract(baseline, row):
+    """Pre-v2 baseline contract retained only for validating historical reports."""
     from baseline_config import job_path
     job = job_path(Path(baseline), row["job_fingerprint"])
     record = json.loads(job.read_text(encoding="utf-8"))
@@ -70,15 +89,25 @@ def baseline_contract(baseline, row):
     return contract
 
 
-def comparable(identity, scope):
-    """Identity used to decide whether a stored cell can be reused.
+def build_cell_identity(baseline, preprocessing, measurement, sampling, repeats,
+                        memory_policy=None, run_condition=None):
+    """Compose the canonical preprocessing cell identity from reusable contracts."""
+    method = dict(schema="autoselection-method-v2", preprocessing=preprocessing,
+                  measurement=measurement, sampling=sampling, repeats=repeats)
+    if memory_policy is not None:
+        method["memory_policy"] = memory_policy
+    method["id"] = digest(method)
+    core = dict(schema=SCHEMA, baseline_id=baseline["id"], method_id=method["id"])
+    result = dict(core, cell_id=digest(core), baseline=baseline, method=method)
+    if run_condition is not None:
+        result["run_condition"] = run_condition
+    return result
 
-    Small-slice cells only order candidates: their throughput is a heuristic
-    input, and every round re-measures the full-slice cells that publish numbers.
-    The scheduling context (GPU assignment, concurrency limits) is still recorded
-    in the identity but no longer invalidates a sample by itself. Full-slice cells
-    keep the strict contract because their values are reported.
-    """
+
+def comparable(identity, scope):
+    """Return the canonical reuse key, with legacy identity fallback."""
+    if isinstance(identity, dict) and identity.get("schema") == SCHEMA and identity.get("cell_id"):
+        return dict(schema=SCHEMA, cell_id=identity["cell_id"])
     if scope != "small" or not isinstance(identity, dict):
         return identity
     value = dict(identity)
@@ -176,19 +205,23 @@ def prepare(database, args, manifest, rows, route_name, configs):
             provenance[dataset + "/" + codec] = installed
             base = baseline_contract(args.baseline, row)
             for config in configs:
+                preprocessing = method_contract(Path(__file__).parent, config)
                 for scope in ("small", "full"):
-                    expected[dataset, config, codec, scope] = dict(
-                        schema=SCHEMA, baseline=base, installation=current_install, sources=sources,
-                        machine=machine, preprocessing=method_contract(Path(__file__).parent, config),
-                        measurement=measurement_contract(Path(__file__).parent, route_name, codec),
-                        sampling=dict(scope=scope, count=sampling if scope == "small" else None,
-                                      version="stratified-four-groups-v1"), repeats=2)
-                    if codec == "splitzip" and route_name != "CPU-CPU":
-                        expected[dataset, config, codec, scope]["memory_policy"] = "synchronized-warmup-release-v1"
+                    current_sampling = dict(
+                        scope=scope, count=sampling if scope == "small" else None,
+                        version="stratified-four-groups-v1"
+                    )
+                    measurement = measurement_contract(Path(__file__).parent, route_name, codec)
+                    memory_policy = "synchronized-warmup-release-v1" if (
+                        codec == "splitzip" and route_name != "CPU-CPU"
+                    ) else None
                     import os
-                    scheduling = os.environ.get("KVCOMPBENCH_TABLE_SCHEDULER")
-                    if scheduling:
-                        expected[dataset, config, codec, scope]["scheduling"] = json.loads(scheduling)
+                    schedule_raw = os.environ.get("KVCOMPBENCH_TABLE_SCHEDULER")
+                    run_condition = json.loads(schedule_raw) if schedule_raw else None
+                    expected[dataset, config, codec, scope] = build_cell_identity(
+                        base, preprocessing, measurement, current_sampling, 2,
+                        memory_policy=memory_policy, run_condition=run_condition
+                    )
         except Exception as error:
             failures[dataset + "/" + codec] = f"{type(error).__name__}: {error}"
     counts = reconcile(database, expected, configs)
@@ -204,27 +237,47 @@ def prepare(database, args, manifest, rows, route_name, configs):
 
 def check_report(run_dir, baseline):
     """Reject successful results whose baseline/method identities cannot be established."""
+    run_dir = Path(run_dir).resolve()
+    baseline = Path(baseline).resolve()
     rows = {}
     import csv
     with (Path(baseline) / "result.csv").open(newline="", encoding="utf-8-sig") as handle:
         for row in csv.DictReader(handle):
             rows[row["dataset"], row["execution_path"], row["codec"]] = row
+    dataset_names = {key[0] for key in rows}
     # Baseline and method contracts only depend on the codec row and config name.
     contracts = {}
-    methods = {}
+    legacy_contracts = {}
+    preprocessors = {}
+    measurements = {}
     folder = Path(__file__).parent
     def baseline_identity(dataset, route, codec, row):
         key = dataset, route, codec
         if key not in contracts:
             contracts[key] = baseline_contract(baseline, row)
         return contracts[key]
-    def method(config, legacy=False):
+    def legacy_baseline_identity(dataset, route, codec, row):
+        key = dataset, route, codec
+        if key not in legacy_contracts:
+            legacy_contracts[key] = (
+                legacy_baseline_contract(baseline, row)
+                if row.get("job_fingerprint") else baseline_contract(baseline, row)
+            )
+        return legacy_contracts[key]
+    def preprocessing(config, legacy=False):
         key = config, legacy
-        if key not in methods:
-            methods[key] = method_contract(folder, config, legacy_ast=legacy)
-        return methods[key]
+        if key not in preprocessors:
+            preprocessors[key] = method_contract(folder, config, legacy_ast=legacy)
+        return preprocessors[key]
+    def measurement(route, codec):
+        key = route, codec
+        if key not in measurements:
+            measurements[key] = measurement_contract(folder, route, codec)
+        return measurements[key]
     for table in Path(run_dir).glob("*/*/table.json"):
         route, dataset = table.parent.parent.name, table.parent.name
+        if dataset not in dataset_names:
+            continue
         path = table.with_name("progress.sqlite")
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as database:
             try:
@@ -237,9 +290,24 @@ def check_report(run_dir, baseline):
             row = rows.get((dataset, route, item["codec"]))
             key = dataset, item["config"], item["codec"], item["scope"]
             saved = identities.get(key)
-            if row is None or saved is None or saved["baseline"] != baseline_identity(dataset, route, item["codec"], row):
-                raise ValueError(f"Baseline changed for {key}; run autoselect to validate and supplement")
-            current = method(item["config"])
-            if saved["preprocessing"] != current:
-                if saved["preprocessing"] != method(item["config"], legacy=True):
-                    raise ValueError(f"Preprocessing changed for {key}; run autoselect first")
+            if row is None or saved is None:
+                raise ValueError(f"Missing baseline or identity for {key}; run autoselect to validate and supplement")
+            if saved.get("schema") == SCHEMA:
+                if saved.get("baseline") != baseline_identity(dataset, route, item["codec"], row):
+                    raise ValueError(f"Baseline changed for {key}; run autoselect to validate and supplement")
+                saved_method = saved.get("method", {})
+                if saved_method.get("preprocessing") != preprocessing(item["config"]):
+                    if saved_method.get("preprocessing") != preprocessing(item["config"], legacy=True):
+                        raise ValueError(f"Preprocessing changed for {key}; run autoselect first")
+                if saved_method.get("measurement") != measurement(route, item["codec"]):
+                    raise ValueError(f"Measurement changed for {key}; run autoselect first")
+                expected_memory = "synchronized-warmup-release-v1" if (
+                    item["codec"] == "splitzip" and route != "CPU-CPU") else None
+                if saved_method.get("memory_policy") != expected_memory:
+                    raise ValueError(f"Memory policy changed for {key}; run autoselect first")
+            else:
+                if saved.get("baseline") != legacy_baseline_identity(dataset, route, item["codec"], row):
+                    raise ValueError(f"Baseline changed for {key}; run autoselect to validate and supplement")
+                if saved.get("preprocessing") != preprocessing(item["config"]):
+                    if saved.get("preprocessing") != preprocessing(item["config"], legacy=True):
+                        raise ValueError(f"Preprocessing changed for {key}; run autoselect first")

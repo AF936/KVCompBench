@@ -170,7 +170,10 @@ def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
         run_dir = Path(run_dir).resolve()
         from cell_identity import check_report
         check_report(run_dir, baseline)
-        tables = sorted(run_dir.glob("*/*/table.json"))
+        with (baseline/"result.csv").open(encoding="utf-8-sig",newline="") as handle:
+            baseline_datasets = {row["dataset"] for row in csv.DictReader(handle)}
+        tables = [path for path in sorted(run_dir.glob("*/*/table.json"))
+                  if path.parent.name in baseline_datasets]
     native = {}
     with (baseline/"result.csv").open(encoding="utf-8-sig",newline="") as f:
         for row in csv.DictReader(f):

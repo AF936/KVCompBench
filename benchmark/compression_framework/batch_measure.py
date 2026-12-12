@@ -160,7 +160,7 @@ def run_batched_codec(out, route, runtime, pages, count, name, filename, layout,
             decode_mib_s=raw/1048576/sum(r['decode_seconds'] for r in records),
             decode_page_mib_s=raw/1048576/sum(r['decode_page_seconds'] for r in records),
             setup_seconds=records[0]['setup_seconds'], timing_version=TIMING_VERSION,
-            fingerprint_schema='layered-measurement-v1', frames_retained=retain_frames,
+            fingerprint_schema='layered-measurement-v2', frames_retained=retain_frames,
             encode_timing_scope='gpu_codec_call_cuda_events_batched',
             decode_timing_scope='gpu_codec_call_cuda_events' if mode.endswith('-GPU') else 'cpu_codec_call_perf_counter'))
     return rows

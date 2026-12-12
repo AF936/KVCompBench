@@ -21,6 +21,19 @@ def job_path(baseline, fingerprint):
     return matches[0]
 
 
+def baseline_fingerprint(baseline):
+    """Structured baseline identity; ignores CSV byte layout and numeric timings."""
+    with (Path(baseline) / 'result.csv').open(newline='', encoding='utf-8-sig') as handle:
+        rows = list(csv.DictReader(handle))
+    entries = sorted((
+        dict(dataset=row['dataset'], execution_path=row['execution_path'],
+             codec=row['codec'], job_fingerprint=row['job_fingerprint'])
+        for row in rows
+    ), key=lambda entry: (entry['dataset'], entry['execution_path'],
+                          entry['codec'], entry['job_fingerprint']))
+    return hashlib.sha256(json.dumps(entries, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
 def load_manifest(baseline, input_dir, dataset=None):
     settings = configparser.ConfigParser(interpolation=None);settings.optionxform=str
     with (baseline / "settings-run.ini").open(encoding="utf-8-sig") as handle:

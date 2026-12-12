@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
 from input_collection import dataset_id, dataset_filename
+from baseline_config import baseline_fingerprint
 
 import argparse
 import csv
@@ -214,7 +215,7 @@ def main(dataset=None):
                  for p in (Path(__file__), Path(__file__).with_name("autoselect.py"),
                            *((Path(__file__).with_name("probe_policy.py"),) if probe else ()))},
         policy=__import__("adaptive_policy").POLICY_VERSION + (
-            "+" + probe["version"] if probe else ""), baseline=hashlib.sha256((result/"result.csv").read_bytes()).hexdigest(),
+            "+" + probe["version"] if probe else ""), baseline=baseline_fingerprint(result),
         manifest=manifest, route=args.path, gpu=torch.cuda.get_device_name(),
         vram_bytes=torch.cuda.get_device_properties(0).total_memory, platform=platform.platform(),
         distributions=sorted((p.metadata.get("Name") or "", p.version) for p in distributions()),
