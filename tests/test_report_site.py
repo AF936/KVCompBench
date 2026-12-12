@@ -38,8 +38,6 @@ class WebsiteSource(unittest.TestCase):
             out=Path(tmp)/'site'
             site.build(out)
             template=(out/'template.html').read_text(encoding='utf-8')
-            self.assertNotIn('fonts.googleapis.com',template)
-            self.assertIn('"Microsoft YaHei UI"',template)
             self.assertIn('id="prep-heat"',template)
             self.assertIn('function renderPrepHeat()',template)
             self.assertIn("renderTable('prep-heat'",template)
@@ -48,18 +46,6 @@ class WebsiteSource(unittest.TestCase):
             self.assertIn('const GAIN_COLORS=',template)
             self.assertNotIn('id="lookup-details"',template)
             self.assertNotIn("renderTable('lookup'",template)
-
-    def test_local_result_merge_controls_are_published(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out=Path(tmp)/'site'
-            site.build(out)
-            index=(out/'index.html').read_text(encoding='utf-8')
-            script=(out/'import.js').read_text(encoding='utf-8')
-            self.assertIn('id="merge-local"',index)
-            self.assertIn('Merge uploaded results',index)
-            self.assertIn('import.js?v=20261212-3',index)
-            self.assertIn('function mergeLocalReports(',script)
-            self.assertIn('template.html?v=20261212-3',script)
 
     def test_old_ast_identity_accepts_same_code_but_rejects_modified_transform(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,9 +1,10 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lossless KV Cache Benchmark and Configuration Selection</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..700&display=swap">
 <style>
 label.field:has(#dataset){display:none}
 [hidden]{display:none!important}
-:root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;font-family:var(--font)}
+:root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"Noto Sans SC",sans-serif;font-family:var(--font)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font)}
 button,select,input,table{font-family:inherit;color:inherit}
@@ -190,7 +191,7 @@ const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Opti
 function humanBytes(value){const n=Number(value)||0;if(n>=1073741824)return (n/1073741824).toFixed(2)+' GiB';if(n>=1048576)return (n/1048576).toFixed(1)+' MiB';if(n>=1024)return (n/1024).toFixed(1)+' KiB';return n+' B';}
 function datasetLabel(name){
  const meta=DATASETS.get(name);
- if(meta)return (meta.comparison_source?meta.comparison_source+' · ':'')+(meta.input_collection?.name ? meta.input_collection.name+' / '+meta.input_collection.file.split('/').pop() : (meta.display_name||meta.model||name))+' · '+meta.dtype_label+' · '+(meta.layout==='raw_bundle'?humanBytes(meta.block_bytes)+'/page':(meta.page_tokens||meta.page_tokens_config||'?')+' tok/'+humanBytes(meta.block_bytes));
+ if(meta)return (meta.input_collection?.name ? meta.input_collection.name+' / '+meta.input_collection.file.split('/').pop() : (meta.display_name||meta.model||name))+' · '+meta.dtype_label+' · '+(meta.layout==='raw_bundle'?humanBytes(meta.block_bytes)+'/page':(meta.page_tokens||meta.page_tokens_config||'?')+' tok/'+humanBytes(meta.block_bytes));
  return String(name);
 }
 function rowLabel(row){return codecIndex.has(row)?codecLabel(row,[...codecIndex.keys()]):datasetLabel(row);}
@@ -210,7 +211,7 @@ mountSwitch('view-switch','auto-view',[['summary','Summary'],['small','Explorati
 mountSwitch('auto-metric-label','auto-metric',[['gain','Ratio change'],['tp','Weighted throughput']]);
 options('config',['All',...report.configs]);
 const plotConfig={responsive:true,scrollZoom:false,doubleClick:false,displaylogo:false,displayModeBar:false};
-const font='"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif';
+const font='Noto Sans SC, sans-serif';
 let shown=[],hidden=new Set();
 function baseLayout(){return {font:{family:font,size:16,color:'#0f172a'},paper_bgcolor:'#fff',plot_bgcolor:'#fff',hovermode:'closest',dragmode:false,showlegend:false,clickmode:'event',hoverlabel:{bgcolor:'#fff',bordercolor:'#e5e7eb',font:{family:font,size:15,color:'#0f172a'},align:'left'},margin:{l:86,r:28,t:16,b:68}};}
 function asColumns(columns){return columns.map(c=>typeof c==='string'?{key:c,label:c,title:c}:c);}
@@ -420,7 +421,7 @@ function renderDatasets(){
  list.forEach(item=>{
   const row=body.insertRow();row.dataset.id=item.id;
   const name=row.insertCell(),title=document.createElement('strong'),meta=document.createElement('span');
-  title.className='dataset-input';title.textContent=(item.comparison_source?item.comparison_source+' · ':'')+inputFileName(item);
+  title.className='dataset-input';title.textContent=inputFileName(item);
   const geometry=item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
   meta.className='dataset-meta';meta.textContent=[item.input_collection?.name,geometry,item.layout||'—'].filter(Boolean).join(' · ');
   name.append(title,meta);
@@ -431,7 +432,7 @@ function renderDatasets(){
  });
  const details=el('dataset-details');details.replaceChildren();
  const collections=new Map();
- list.forEach(item=>{const key=item.comparison_source?item.comparison_source+' :: '+(item.input_collection?.directory??item.original_id??item.id):item.input_collection?.directory??item.id;if(!collections.has(key))collections.set(key,[]);collections.get(key).push(item);});
+ list.forEach(item=>{const key=item.input_collection?.directory??item.id;if(!collections.has(key))collections.set(key,[]);collections.get(key).push(item);});
  collections.forEach(items=>{
   const item=items[0],collection=item.input_collection||{};
   const box=document.createElement('details'),summary=document.createElement('summary');
@@ -447,7 +448,6 @@ function renderDatasets(){
     const addFact=(label,value)=>{const fact=document.createElement('div'),name=document.createElement('span'),text=document.createElement('span');fact.className='fact';name.className='fact-label';name.textContent=label;text.className='fact-value';text.textContent=value||'Not provided';fact.append(name,text);facts.appendChild(fact);};
     addFact('MODEL',item.model);
     addFact('SOURCE',item.source);
-    if(item.comparison_source)addFact('UPLOAD',item.comparison_source);
     addFact('SHAPE',Array.isArray(item.shape)?item.shape.join(' × '):item.shape);
     addFact('FILES',items.map(inputFileName).join(', '));
 
@@ -467,7 +467,7 @@ function renderDatasets(){
     addFold('Evaluation environment',JSON.stringify(environmentRecords,null,2));
     const versions=items.flatMap(current=>(current.measurement_environments||[]).map(m=>({input:inputFileName(current),codec:m.codec,package:m.installation?.package,revision:m.installation?.revision,distributions:Object.fromEntries(Object.entries(m.installation?.distributions||{}).map(([key,value])=>[key,typeof value==='object'&&value!==null?value.version:value]))})));
     addFold('Codec and dependency versions',versions.length?JSON.stringify(versions,null,2):'Not recorded codec installation information.');
-    addFold('Full input metadata',JSON.stringify(items.map(current=>({name:current.display_name||current.id,upload:current.comparison_source||null,model:current.model||null,source:current.source||null,input_information:current.input_information,input_file:current.input_file,sha256:current.sha256,shape:current.shape,original_dtypes:current.original_dtypes,records:current.record_count,input_metadata:current.input_metadata,measurement_environment:current.measurement_environment})),null,2));
+    addFold('Full input metadata',JSON.stringify(items.map(current=>({name:current.display_name||current.id,model:current.model||null,source:current.source||null,input_information:current.input_information,input_file:current.input_file,sha256:current.sha256,shape:current.shape,original_dtypes:current.original_dtypes,records:current.record_count,input_metadata:current.input_metadata,measurement_environment:current.measurement_environment})),null,2));
     details.appendChild(box);
  });
  markDatasetRow();
