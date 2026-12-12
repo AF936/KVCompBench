@@ -3,7 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace,ModuleType
 from unittest.mock import patch
 import importlib.util,json,os,subprocess,sys,tempfile,unittest
-spec=importlib.util.spec_from_file_location('scheduler_under_test',Path(__file__).resolve().parents[1]/'codec_scheduler.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+spec=importlib.util.spec_from_file_location('scheduler_under_test',Path(__file__).resolve().parents[1] / 'benchmark'/'compression_framework'/'codec_scheduler.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 
 @unittest.skipUnless(hasattr(os,'sched_setaffinity'),'Linux affinity required')
 class ProcessTests(unittest.TestCase):

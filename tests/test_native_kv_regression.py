@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile,sys,configparser,json
 import torch
-root=Path(__file__).resolve().parents[2];sys.path[:0]=[str(root/'benchmark/compression_framework'),str(root)]
+root=Path(__file__).resolve().parents[1];sys.path[:0]=[str(root/'benchmark/compression_framework'),str(root)]
 from page_alignment import aligned_dataset_configs
 from kv_pages import Pages
 with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:

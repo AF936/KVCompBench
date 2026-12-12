@@ -7,7 +7,7 @@ import unittest
 
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'compression_framework'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmark' / 'compression_framework'))
 from page_alignment import aligned_dataset_configs, lcm_multipliers, parse_lcm
 from kv_pages import Pages, dataset_configs
 

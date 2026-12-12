@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys,tempfile,importlib.util
 import torch
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]));from compression_framework import kv_pages as module
+sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'benchmark'));from compression_framework import kv_pages as module
 with tempfile.TemporaryDirectory() as folder:
  root=Path(folder)
  for offsets in [[0,5,12],[0,0,5,12]]:

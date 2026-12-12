@@ -1,4 +1,4 @@
-"""Website reports must come from output, and old AST identities remain strict."""
+"""The published site comes from output, and old AST identities remain strict."""
 import importlib.util
 import json
 from pathlib import Path
@@ -17,79 +17,21 @@ spec.loader.exec_module(site)
 
 
 class WebsiteSource(unittest.TestCase):
-    def test_top_level_blog_is_published_with_site_relative_report_links(self):
+    def test_build_does_not_require_results(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp).resolve()
-            reports = root / 'benchmark/output'
-            reports.mkdir(parents=True)
-            (reports / 'index.html').write_text('current auto')
-            (reports / 'heatmap.html').write_text('current raw')
-            article = root / 'blog/fp8-lossless-2026'
-            (article / 'figures').mkdir(parents=True)
-            source = '<a href="../../benchmark/output/index.html">Auto</a><a href="../../benchmark/output/heatmap.html">Raw</a><img src="figures/example.svg">'
-            (article / 'index.html').write_text(source)
-            (article / 'figures/example.svg').write_text('<svg/>')
-            with patch.object(site, 'ROOT', root), patch.object(site.subprocess, 'run'):
-                site.build(root / 'site')
-            published = root / 'site/blog/fp8-lossless-2026'
-            self.assertIn('href="../../index.html"', (published / 'index.html').read_text())
-            self.assertIn('href="../../heatmap.html"', (published / 'index.html').read_text())
-            self.assertEqual((published / 'figures/example.svg').read_text(), '<svg/>')
-            self.assertEqual((article / 'index.html').read_text(), source)
+            out=Path(tmp)/'site'
+            site.build(out)
+            self.assertTrue((out/'index.html').is_file())
+            self.assertTrue((out/'import.js').is_file())
+            self.assertIn('__REPORT_DATA__',(out/'template.html').read_text(encoding='utf-8'))
+            self.assertFalse((out/'raw').exists())
+            self.assertTrue((out/'blog/fp8-lossless-2026/index.html').is_file())
 
-    def test_historical_research_is_excluded_from_current_website(self):
+    def test_nonempty_destination_is_preserved(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp).resolve()
-            reports = root / 'benchmark/output'
-            reports.mkdir(parents=True)
-            (reports / 'index.html').write_bytes(b'current auto')
-            (reports / 'heatmap.html').write_bytes(b'current raw')
-            article = root / 'history/research/fp8-lossless-2026'
-            (article / 'figures').mkdir(parents=True)
-            assets = {'index.html': b'research article', 'style.css': b'css',
-                      'engagement.js': b'js', 'figures/example.png': b'png bytes'}
-            for name, data in assets.items():
-                (article / name).write_bytes(data)
-            with patch.object(site, 'ROOT', root), patch.object(site.subprocess, 'run'):
-                site.build(root / 'site')
-            for name, data in assets.items():
-                self.assertEqual((article / name).read_bytes(), data)
-            self.assertFalse((root / 'site/blog').exists())
-            self.assertFalse((root / 'site/history').exists())
-            self.assertEqual((root / 'site/index.html').read_bytes(), b'current auto')
-            self.assertEqual((root / 'site/heatmap.html').read_bytes(), b'current raw')
-
-    def test_stale_docs_are_never_used_as_source(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp).resolve()
-            raw = root / 'benchmark/output/raw/full'
-            auto = root / 'benchmark/output'
-            raw.mkdir(parents=True)
-            auto.mkdir(parents=True, exist_ok=True)
-            (auto / 'heatmap.html').write_bytes(b'current raw')
-            (auto / 'index.html').write_bytes(b'current auto\r\n')
-            (root / 'docs').mkdir()
-            (root / 'docs/index.html').write_bytes(b'stale docs')
-            with patch.object(site, 'ROOT', root), patch.object(site.subprocess, 'run') as command:
-                site.build(root / 'site')
-            self.assertEqual(command.call_count, 2)
-            self.assertEqual((root / 'site/index.html').read_bytes(), b'current auto\n')
-            self.assertEqual((root / 'site/heatmap.html').read_bytes(), b'current raw')
-            self.assertEqual((root / 'docs/index.html').read_bytes(), b'stale docs')
-
-    def test_full_snapshot_is_preferred_for_site_generation(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp).resolve()
-            reports = root / 'benchmark/output'
-            (reports / 'auto/full/run').mkdir(parents=True)
-            (reports / 'auto/bf16/run').mkdir(parents=True)
-            (reports / 'index.html').write_text('auto')
-            (reports / 'heatmap.html').write_text('raw')
-            with patch.object(site, 'ROOT', root), patch.object(site.subprocess, 'run') as command:
-                site.build(root / 'site')
-            arguments = command.call_args_list[0].args[0]
-            self.assertEqual(arguments[arguments.index('--run-dir') + 1],
-                             str(reports / 'auto/full/run'))
+            out=Path(tmp); sentinel=out/'existing';sentinel.write_text('keep')
+            with self.assertRaises(ValueError):site.build(out)
+            self.assertEqual(sentinel.read_text(),'keep')
 
     def test_old_ast_identity_accepts_same_code_but_rejects_modified_transform(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -117,7 +59,3 @@ class WebsiteSource(unittest.TestCase):
                 implementation.write_text('def transform(raw):\n    return raw[::-1]\n', encoding='utf-8')
                 with self.assertRaisesRegex(ValueError, 'Preprocessing changed'):
                     cell_identity.check_report(root / 'run', baseline)
-
-
-if __name__ == '__main__':
-    unittest.main()

@@ -7,8 +7,8 @@ from pathlib import Path
 import torch
 
 
-FRAMEWORK = Path(__file__).resolve().parents[1] / 'compression_framework'
-REPOSITORY = Path(__file__).resolve().parents[2]
+FRAMEWORK = Path(__file__).resolve().parents[1] / 'benchmark' / 'compression_framework'
+REPOSITORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(FRAMEWORK))
 
 from kv_pages import Pages, dataset_configs, validation_subset

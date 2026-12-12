@@ -1,7 +1,7 @@
 import importlib.util,unittest,tempfile,json,csv
 from pathlib import Path
 from unittest.mock import patch
-spec=importlib.util.spec_from_file_location('scheduler',Path(__file__).resolve().parents[1]/'codec_scheduler.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+spec=importlib.util.spec_from_file_location('scheduler',Path(__file__).resolve().parents[1] / 'benchmark'/'compression_framework'/'codec_scheduler.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 class PolicyTests(unittest.TestCase):
  def test_cpu_partition(self):
   self.assertEqual(m.cpu_slots({3,7,8,9},2,2),[[3,7],[8,9]])

@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 def load(name):
-    spec=importlib.util.spec_from_file_location('lc_test_'+name,Path(__file__).resolve().parents[1]/'compressors/lc_search'/(name+'.py'))
+    spec=importlib.util.spec_from_file_location('lc_test_'+name,Path(__file__).resolve().parents[1] / 'benchmark'/'compressors/lc_search'/(name+'.py'))
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 search=load('search');config=load('config')
 
