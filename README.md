@@ -22,20 +22,31 @@ The lossless release lives on the `KVCompBench-lossless` branch and already cont
 - **Real KV data** — BF16 and FP8 (E4M3FN / E5M2) KV caches from open models (Qwen, DeepSeek), covering K/V and shared-latent layouts.
 - **Broad codec coverage** — 20+ lossless codecs (Zstd, LZ4, Snappy, ZipNN, the nvCOMP family, the LC family, and more) combined with 17 reversible preprocessing methods, compared by compression ratio and encode/decode throughput on CPU and GPU paths.
 - **Configuration selection** — an adaptive preprocessing search (AutoSelection) with Pareto-frontier and knee-point analysis, published as an interactive report.
-- **Current reports** — raw benchmark and combined BF16/FP8 AutoSelection reports are generated from `benchmark/output/` and published on the interactive website.
+- **Current reports** — selected raw benchmark and combined BF16/FP8 AutoSelection results are published by copying completed outputs to `show/<experiment>/results.json`; pushes to `KVCompBench-lossless` rebuild the interactive website.
+
+## Results viewer
+
+The online report provides two entry points:
+
+- **Published experiments** lists results published under `show/`. **Open report** opens the selected result. **Use in Local results** copies only that report, unchanged, into the local collection and does not combine it with other published results.
+- **Local results** accepts one or more `results.json` files through the file picker or drag and drop. Files remain in the browser and are never uploaded.
+
+Select reports with the checkboxes and choose **Merge selected**. One selected report opens unchanged; two or more are merged into one view with source labels for each input. **Select all** and **Clear selection** control the comparison set. Merge selection is independent of **Use in Local results**.
+
+Local results are session-only. **Clear** removes them, and refreshing the page clears all imported and copied reports.
 
 ## Quick start
 
-See the [branch README](https://github.com/hpdss-group/KVCompBench/blob/KVCompBench-lossless/README.md) for full installation and usage documentation. In short:
+See the [branch README](https://github.com/hpdss-group/KVCompBench/blob/KVCompBench-lossless/README.md) for complete installation, input, and benchmark instructions. A fresh clone uses a project-local environment and does not require a preinstalled PyTorch, NumPy, Conda environment, or CUDA toolkit.
 
 ```bash
-python3 kvbench.py --help
-python3 kvbench.py codecs
-python3 kvbench.py setup
-python3 kvbench.py run --cpu-only --codecs identity,gzip,zlib,bz2,lzma --output benchmark/output/core_full
+git clone --branch KVCompBench-lossless https://github.com/AF936/KVCompBench.git
+cd KVCompBench
+python3 scripts/setup_environment.py --plan
+python3 scripts/setup_environment.py
 ```
 
-Supply compatible input tensors and review `benchmark/settings.txt` before running. The quick-start command explicitly selects the installed CPU codecs; the shipped experiment settings target the broader CPU/GPU suite.
+On Windows, use `python` instead of `python3`. The setup script detects an NVIDIA driver on Linux x86-64 and otherwise creates a CPU environment. To reproduce the published RTX 5090 package set, use `python3 scripts/setup_environment.py --profile cuda13 --preset rtx5090`. See the branch README for input preparation, benchmark modes, and output options.
 
 ## Roadmap
 
