@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "rows": 236,
+  "verified_rows": 236,
+  "datasets": [
+    "common_deepseek_bf16",
+    "common_deepseek_fp8_e4m3fn",
+    "common_deepseek_fp8_e5m2",
+    "common_qwen_bf16",
+    "common_qwen_fp8_e4m3fn",
+    "common_qwen_fp8_e5m2"
+  ],
+  "lcm_bf16": 32,
+  "lcm_fp8": 1,
+  "encode_batch_blocks": "max",
+  "decode_batch_blocks": "max",
+  "max_batch_bytes": "max",
+  "max_batch_memory_fraction": 0.5
+}

@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "package": "lc",
+  "revision": "714da88410190662a003204d495e6443886ff748",
+  "requirements": [
+    "nvidia-cuda-nvcc==13.0.88",
+    "nvidia-cuda-cccl==13.0.85",
+    "nvidia-cuda-runtime==13.0.48",
+    "nvidia-cuda-crt==13.0.88",
+    "nvidia-nvvm==13.0.88"
+  ],
+  "imports": [],
+  "sources": {
+    "revision": "714da88410190662a003204d495e6443886ff748",
+    "archives": {
+      "lc": {
+        "url": "https://codeload.github.com/burtscher/LC-framework/tar.gz/714da88410190662a003204d495e6443886ff748",
+        "sha256": "2497887091c27fa479755ef6d711c1d8c04dffe69feaf2607aaa1c0cc2f3f658",
+        "revision": "714da88410190662a003204d495e6443886ff748",
+        "repository": "burtscher/LC-framework",
+        "timeout_seconds": 1800
+      }
+    },
+    "files": {
+      "decompressor-framework.cu": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/decompressor-framework.cu",
+        "sha256": "73452db160708790d9a62934c7643e345534b412f4ea05fe9aada1e7930cc016"
+      },
+      "decompressor-framework.cpp": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/decompressor-framework.cpp",
+        "sha256": "4d1ca7a275e44668fa538ec5bbad92a4fa404aedbcdee198060b260aacfdfc86"
+      },
+      "compressor-framework.cpp": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/compressor-framework.cpp",
+        "sha256": "bd7a2c2e6701de6b7b4bbc70b4d19a2f9b05d23d354444af8702dc685864ed23"
+      },
+      "LICENSE": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/LICENSE",
+        "sha256": "dcec17277c3070e87afd0e814a849ce2fcbdcd04c4e1165a0cf85fc4eb0397ca"
+      },
+      "compressor-framework.cu": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/compressor-framework.cu",
+        "sha256": "5151ac376118b87819f43f34ee38888c57efaabf949bf7f47e169a04180e8fe6"
+      },
+      "components/d_BIT_4.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_BIT_4.h",
+        "sha256": "b78cff7dd8588d1d2836b39bb4fc1f6afcc34e5195e420504c02f72c6e57fb49"
+      },
+      "components/h_TUPL2_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_TUPL2_1.h",
+        "sha256": "cbf0bf48c94580a6ebb8125fa2ca272385bdcc957f48b043449844c0ac85b029"
+      },
+      "components/h_BIT_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_BIT_1.h",
+        "sha256": "3a857cbe0c091a860cc3c6b7c5ad95537f8243daec17c3eb34800af5611fb390"
+      },
+      "components/d_TUPL4_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_TUPL4_1.h",
+        "sha256": "2f93f24856817f6d356c83586553679cf304ddbe4bf81a55f24eba3f300df7b0"
+      },
+      "components/h_CLOG_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_CLOG_1.h",
+        "sha256": "1acacc5a38a5652d8ca8d775013821f2a614b2025a422c066310ff41d470cb0a"
+      },
+      "components/d_CLOG_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_CLOG_1.h",
+        "sha256": "a5da6cb40ab444dbf606ce60b84687e6a564c4a494e175f2d225f1b49609d472"
+      },
+      "components/h_TUPL4_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_TUPL4_1.h",
+        "sha256": "52ccdefad82936bf2635d54dba15fa33759ac1fff12f82ba8698663bc87458e1"
+      },
+      "components/d_RRE_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_RRE_1.h",
+        "sha256": "8d7339cbe21d51dc0e94b9d89e828d8ff560b1efbffaa53f5cb775246696c610"
+      },
+      "components/h_RLE_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_RLE_1.h",
+        "sha256": "1eb6dc46daa4b81b9ecf5aad0eff359876c6100bcc0cb2d01a43257d6ce852c1"
+      },
+      "components/d_DIFF_2.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_DIFF_2.h",
+        "sha256": "347d819a3c07bfdab716765dae52df2a181a566e87ceaf5693ce1ffe02d1d944"
+      },
+      "components/h_DIFF_2.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_DIFF_2.h",
+        "sha256": "9d575aed4fb7015d95ce70f53069e549b5a1b9d66ac8a6a3dcc611e2b874a27c"
+      },
+      "components/h_BIT_2.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_BIT_2.h",
+        "sha256": "7b09de1748a6de290c2c323e3e503965f233fa12fa9709e0ba4ba5cee4ee3fc5"
+      },
+      "components/h_DIFF_4.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_DIFF_4.h",
+        "sha256": "7e332a1ccfc37ca691ba079d5e4824d3f03d5b72f8c9ccd295dbb84d9f0bf851"
+      },
+      "components/d_BIT_2.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_BIT_2.h",
+        "sha256": "15382831a65dada9e38d3ff473834b865affb292e5b050603993aee99846aaff"
+      },
+      "components/d_BIT_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_BIT_1.h",
+        "sha256": "9f977ac664a1d18753e7af7e6e53cb3e26da0d758ef1613ddfd826c6ff4035cf"
+      },
+      "components/d_DIFF_4.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_DIFF_4.h",
+        "sha256": "633c3069751c9d6e541ef4fc6c58e50665a4f35de2dd3f66425e627307511fea"
+      },
+      "components/d_RLE_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_RLE_1.h",
+        "sha256": "5da14c2e259fbaa6de1efb532e56664aeb0ccb660c2fa4bb1741136bf1b49e92"
+      },
+      "components/d_TUPL2_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/d_TUPL2_1.h",
+        "sha256": "05450eb984bed09ab29d941f61c199efc9a825236c9cae4ccaf01a6363b8ba87"
+      },
+      "components/h_BIT_4.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_BIT_4.h",
+        "sha256": "746323707a217c065c774e0254f43023cf3b680fff1e2ac2dbbda7b103f9bb52"
+      },
+      "components/h_RRE_1.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/h_RRE_1.h",
+        "sha256": "58a2bf2d617218366a7569ad754bdf2d335e4e38b49ca652b5f481dbc364ad42"
+      },
+      "components/include/h_RARE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_RARE.h",
+        "sha256": "2940d2741518aa9eecd36e34ca5c6b83d787df997e73a420b3ed05647ea96355"
+      },
+      "components/include/h_zero_elimination.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_zero_elimination.h",
+        "sha256": "86cbf0f9864f8fb836c10c83aece1bda187a39de32df85f02704bcf421631397"
+      },
+      "components/include/h_RLE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_RLE.h",
+        "sha256": "385e0abd0d70e419f08646b2627cdce94a90f91d163b8e8d9eb296502607e6f2"
+      },
+      "components/include/d_HCLOG.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_HCLOG.h",
+        "sha256": "73f39d304455114b447905e17e0bb6749ad9d1bf7e7c9cbe0e1f94d6f242682c"
+      },
+      "components/include/h_DIFF.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_DIFF.h",
+        "sha256": "04a226f29a28eb098f732a84f63a9064754bf0a7ad49c4d9e5405172066231c8"
+      },
+      "components/include/d_TCNB.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_TCNB.h",
+        "sha256": "007000eb1ac5f545a3ac1cf3be30b7c8979f5bd05f31ec3d6c7a2c70f01bc4e3"
+      },
+      "components/include/d_RLE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_RLE.h",
+        "sha256": "fe7e9aebed655455abff0dff1f29639bd3e1a19697915f161e639d6048a2b187"
+      },
+      "components/include/h_RZE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_RZE.h",
+        "sha256": "f87cdbb98b24d099cc6a9e55a350c231c85a630b0ec9c561e78dc469e0bfe0c4"
+      },
+      "components/include/h_DIFFMS.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_DIFFMS.h",
+        "sha256": "13ff3b170121e3680eb295acc42f5c750b7d14bcb3bc58fcf14d20341680942a"
+      },
+      "components/include/d_DIFFNB.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_DIFFNB.h",
+        "sha256": "7fd7d478c8b7e465bdc0829f17cd42c5c0ff969b747b0ac2f4aa577d1cd15dd3"
+      },
+      "components/include/h_CLOG.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_CLOG.h",
+        "sha256": "939efbb4c87fb1eb216058f96d6aa4bd93e89eab1f62fdc5edc1ea4bfcf41d7f"
+      },
+      "components/include/h_TCNB.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_TCNB.h",
+        "sha256": "4e6ccd16b05e54ae58c53018427470e967f8e746e58c5e89766d2b5781dc7a93"
+      },
+      "components/include/d_CLOG.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_CLOG.h",
+        "sha256": "29e80f331fd1faf3f31a670c46697edda3e4c627270e3eda674e8beb05a2d2a9"
+      },
+      "components/include/h_repetition_elimination.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_repetition_elimination.h",
+        "sha256": "f8abe33774449ab6b6879a711d2046db30eb23e96159f1cb152a0970d635347b"
+      },
+      "components/include/h_TUPL.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_TUPL.h",
+        "sha256": "2c0ac1ca2f6f86f10cb35de4fe346c330d85719706058ab1588755bfd1f993dd"
+      },
+      "components/include/d_repetition_elimination.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_repetition_elimination.h",
+        "sha256": "1423502380d4b1feada3aa759140a57397c750537a6ca1bd2f541dd6fe5ae4e5"
+      },
+      "components/include/d_RRE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_RRE.h",
+        "sha256": "1468fc5943378a7016a20ad50dfdfa9882fe1e72d73156cccb02b5ce571533fe"
+      },
+      "components/include/.gitignore": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/.gitignore",
+        "sha256": "ed785d902dea1568d667c8377d28f56eb131a2545fe94651fbff71a450bf45d6"
+      },
+      "components/include/d_RZE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_RZE.h",
+        "sha256": "c6beeb25facba6e8e9ae2756cef6530c920c2c5cef09d29ba0db9a57cc5a2fd8"
+      },
+      "components/include/h_DIFFNB.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_DIFFNB.h",
+        "sha256": "fd89783d70c6e34abd1826034c5f80c29b55450f9909e28a450290b68ff9377c"
+      },
+      "components/include/h_HCLOG.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_HCLOG.h",
+        "sha256": "de6528627c8157daeffffecd224645a804dbbcac86a897a2df3d8f627bd1910b"
+      },
+      "components/include/d_DIFFMS.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_DIFFMS.h",
+        "sha256": "13208be5b38df399265eba826f400efded9f82bff3dc7811ba485e8c65e8b29e"
+      },
+      "components/include/d_RARE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_RARE.h",
+        "sha256": "a35c4796a96d16db5e19a2381467c05faa631a02a2622dc65e534f6abae3213a"
+      },
+      "components/include/d_TUPL.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_TUPL.h",
+        "sha256": "f902299bb70964a479cb62c43c66f39ba3139056c07b69b53c3141c30c36fb7a"
+      },
+      "components/include/h_RRE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_RRE.h",
+        "sha256": "eba997cba71011f765947bbf9e82e449eed04a89979d591e21c9982a42aea80c"
+      },
+      "components/include/d_DIFF.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_DIFF.h",
+        "sha256": "63e6b40bfcf3e3a6a51e82c30423800740e74ed2bbe675f1c0f250e3f2bbbbfb"
+      },
+      "components/include/d_RAZE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_RAZE.h",
+        "sha256": "928097c38f84ddf54f8fccd519e3d3e76bd8d141f1a4017f2647298b183370d5"
+      },
+      "components/include/d_TCMS.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_TCMS.h",
+        "sha256": "8d6f1300f945ef2c8030ac8ca6c6fa992b2916d78170fa7b859a711268f28595"
+      },
+      "components/include/d_zero_elimination.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/d_zero_elimination.h",
+        "sha256": "a60c5b2fe402dd6f490e58f4488df1ed7445636adf8ddaeabb57e02d74dd8f27"
+      },
+      "components/include/h_RAZE.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_RAZE.h",
+        "sha256": "51e841ec1e85fdcf7f1d73a047864cadf47df7cc8d82472a67404c26b3109d26"
+      },
+      "components/include/h_TCMS.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/components/include/h_TCMS.h",
+        "sha256": "fa04630a5d74aa10fca2168eda3b53848f79330c21e915c3629c5f76f36c01c7"
+      },
+      "include/prefix_sum.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/include/prefix_sum.h",
+        "sha256": "293175f99a45e9aa83e17785de611a9b486795edb4178917e49653ee780d4274"
+      },
+      "include/sum_reduction.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/include/sum_reduction.h",
+        "sha256": "80e68fbb38137318a33a73b6fb89af903dd2dfd7785dd80537e3022014415687"
+      },
+      "include/.gitignore": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/include/.gitignore",
+        "sha256": "22b1868a7a0e1767aa4e893b0bf25db68c6f92246363725aa7f7a8e6c66170c7"
+      },
+      "include/max_reduction.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/include/max_reduction.h",
+        "sha256": "44cb0b43b71a6194b55a0ad952d6d8bc3ff47ce37e623d9d22d32f8b59aaa3c5"
+      },
+      "include/macros.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/include/macros.h",
+        "sha256": "9ab6414354c5ca4244213f6895f80f0eb75cff9c4c95019ae366b5dd990c9521"
+      },
+      "include/max_scan.h": {
+        "archive": "lc",
+        "member": "LC-framework-714da88410190662a003204d495e6443886ff748/include/max_scan.h",
+        "sha256": "4901e1f992e150307600ea997e4d7b69cd0f1a890bb6fe40fa745af9795ae89d"
+      }
+    }
+  },
+  "platforms": [
+    "linux-x86_64"
+  ],
+  "directories": [
+    "native/lc"
+  ],
+  "tools": [
+    "g++"
+  ],
+  "outputs": [
+    "native/lc/libcpu.so",
+    "native/lc/libgpu.so",
+    "native/lc/build-info.json"
+  ],
+  "commands": [
+    [
+      "{python}",
+      "{plugin}/build.py",
+      "{source}",
+      "{prefix}"
+    ]
+  ],
+  "build_inputs": {
+    "config.py": "cea9d973a622f89646dce3fa7edb04d53c6b6d5e5ae43e1c17a91b1f85c6a2d7",
+    "build.py": "024409c9739a5c619859ca7c624f19d49601d136316e5738dfba3f738d16110b"
+  }
+}

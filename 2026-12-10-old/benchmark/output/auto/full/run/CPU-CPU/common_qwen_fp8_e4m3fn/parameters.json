@@ -1,0 +1,49 @@
+{
+  "methods": [
+    "bitplanes",
+    "bytesplit",
+    "channel",
+    "channel-bitplanes",
+    "channel-bytesplit",
+    "channel-delta",
+    "channel-delta-bitplanes",
+    "channel-delta-bytesplit",
+    "channel-xor",
+    "channel-xor-bitplanes",
+    "channel-xor-bytesplit",
+    "delta",
+    "delta-bitplanes",
+    "delta-bytesplit",
+    "xor",
+    "xor-bitplanes",
+    "xor-bytesplit"
+  ],
+  "route": "CPU-CPU",
+  "dataset": "common_qwen_fp8_e4m3fn",
+  "benchmark": "/data/lxy/benchmark_5090",
+  "input": "/data/lxy/benchmark_5090/benchmark/input",
+  "baseline": "/data/lxy/benchmark_5090/benchmark/output/raw/full",
+  "small_per_file": 8,
+  "encode_weight": 0.5,
+  "probe_first": true,
+  "probe_calibration": "auto",
+  "probe_calibration_file": "",
+  "min_full_tests": 5,
+  "round_id": "edcf01e9d8a043f09cefda047c020ebd",
+  "scheduling": {
+    "policy": "autoselection-table-v1",
+    "phase_order": "simultaneous",
+    "phase": "cpu",
+    "cpu_affinity": [
+      6
+    ],
+    "gpu_uuid": null,
+    "measurement_threads": 1,
+    "phase_workers": 6,
+    "concurrency_limits": {
+      "cpu": 6,
+      "gpu": 2
+    }
+  },
+  "cuda_visible_devices": ""
+}

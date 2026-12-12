@@ -1,0 +1,15 @@
+{
+  "base_commit": "cc8099ddff684de8b2261f9b987404dafc296d1c",
+  "policy": "autoselection-table-v1",
+  "files": {
+    "benchmark/compression_framework/autoselection/table_scheduler.py": "ca112ad71af72a59bd205aaf1b228d8624330fe52e4c4d050d6ab8831238a670",
+    "benchmark/compression_framework/autoselection/run_autoselect.py": "2b6f6f8389b51ba14b429ca2d8121c368b47528adaf3df6350fd506a903c29df",
+    "benchmark/compression_framework/autoselection/cell_identity.py": "f076b6dd8dd82207ea8779adaaed92b3c46e6fa9f480a44d96906e1f3ddf0176",
+    "benchmark/compression_framework/autoselection/README.md": "92921b0cd227498b57bb22a27baa36fa843c402be26d09f8db1ab5435c2d3552",
+    "benchmark/compression_framework/autoselection/parameters.example.txt": "6cd9136457257739f24efe2780e46eb4eb8d60d6f438c9bbe8261061a00913a2",
+    "benchmark/compression_framework/autoselect_command.py": "042693722ffe99005399faac0a4b60af5a4f3ea63557f70d804369f2fff72c0b",
+    "tests/test_autoselection_scheduler.py": "1ac5f31a61b96a202fd90751f661c78eeb06e0382b9b26d40f300f96c94b46e2"
+  },
+  "backup": "/data/lxy/benchmark_5090/.updates/autoselection-table-scheduler-1796127927598242559",
+  "enabled": false
+}
