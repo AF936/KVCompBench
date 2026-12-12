@@ -57,7 +57,7 @@ python3 kvbench.py benchmark --mode preprocessing --settings benchmark/settings.
 python3 kvbench.py benchmark --mode raw --settings benchmark/settings.txt --plan
 ```
 
-Use `--output benchmark/output/my-run` to isolate an experiment; the default is `benchmark/output/latest`. Each output directory contains a unified `results.json`, an offline `index.html`, internal native measurements, and optional preprocessing search state. Both modes emit the same result schema. Native measurements resume by fingerprint, while preprocessing resumes existing rounds with `round_mode = resume`; a new search starts with `new`.
+Use `--output benchmark/output/my-run` to isolate an experiment; the default is `benchmark/output/latest`. Each output directory contains a unified `results.json`, internal native measurements, and optional preprocessing search state. Open `results.json` in the online report viewer. Benchmark runs do not generate `index.html`. Both modes emit the same result schema. Native measurements resume by fingerprint, while preprocessing resumes existing rounds with `round_mode = resume`; a new search starts with `new`.
 
 The legacy `run`, `autoselect`, and `cli` entry points have been removed.
 

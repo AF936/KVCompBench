@@ -91,7 +91,7 @@ def run(args, root, interpreter, environment, config_path):
     if args.plan:
         print(json.dumps(dict(mode=mode, python=str(python), output=str(output),
                               datasets=list(config['benchmark_datasets']),
-                              stages=['native'] + (['preprocessing'] if mode == 'preprocessing' else []) + ['results.json', 'index.html'],
+                              stages=['native'] + (['preprocessing'] if mode == 'preprocessing' else []) + ['results.json'],
                               encode_weight=weight), indent=2))
         return 0
     if mode == 'preprocessing':

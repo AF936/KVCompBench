@@ -159,11 +159,7 @@ def dataset_catalog(baseline, rows):
 
 
 def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
-    """Render index.html from a raw baseline and its optional AutoSelection tables.
-
-    raw_only renders the native benchmark alone: the page keeps the AutoSelection
-    presentation but has no preprocessing measurements to display.
-    """
+    """Export unified results.json for the shared benchmark viewer."""
     if not 0 <= encode_weight <= 1:
         raise ValueError("Invalid encode weight")
     baseline, out = Path(baseline).resolve(), Path(out)
@@ -223,8 +219,6 @@ def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
             for key in ("tp", "enc", "dec"):
                 point[key] *= 1048576 / 1e9
     out.mkdir(parents=True,exist_ok=True)
-    library=Path(__file__).with_name("plotly.min.js")
-    library_source = library.read_text(encoding="utf-8")
     with (baseline/'result.csv').open(encoding='utf-8-sig',newline='') as handle:
         native_records=list(csv.DictReader(handle))
     catalog_rows = {(r['dataset'], r['execution_path'], r['codec']): r for r in native_records}
@@ -239,17 +233,8 @@ def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
         path=baseline/name
         artifact[key]=json.loads(path.read_text(encoding='utf-8')) if path.is_file() else fallback
     (out/'results.json').write_text(json.dumps(artifact,ensure_ascii=False,indent=2),encoding='utf-8')
-    payload=json.dumps(artifact,ensure_ascii=False).replace('<','\\u003c')
-    if not groups:
-        filename=out/'index.html'
-        filename.write_text('<!doctype html><meta charset="utf-8"><title>Benchmark validation</title>'
-                            '<h1>Validation results</h1><p>No full performance measurements. '
-                            'See results.json native_records for validation status.</p>',encoding='utf-8')
-        return filename
-    document=Path(__file__).with_name("report_template.html").read_text(encoding="utf-8")
-    filename = out/"index.html"
-    filename.write_text(document.replace('<script src="plotly.min.js"></script>', "<script>" + library_source + "</script>").replace("__REPORT_DATA__",payload),encoding="utf-8")
-    print("WROTE",filename,"groups",len(groups),"raw_only",raw_only)
+    filename = out / "results.json"
+    print("WROTE", filename, "groups", len(groups), "raw_only", raw_only)
     return filename
 
 
@@ -260,7 +245,7 @@ def main():
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "output")
     parser.add_argument("--encode-weight", type=float, default=.5)
     parser.add_argument("--raw-only", action="store_true",
-                        help="Render the native benchmark from result.csv without preprocessing tables")
+                        help="Export the native benchmark from result.csv without preprocessing tables")
     args = parser.parse_args()
     if not 0 <= args.encode_weight <= 1:
         parser.error("Invalid encode weight")
