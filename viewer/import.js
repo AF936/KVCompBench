@@ -26,7 +26,7 @@ if(typeof document!=='undefined'){
   active=source;version++;reset();
   for(const name of ['show','local']){el(name+'-panel').hidden=name!==source;el(name+'-tab').setAttribute('aria-selected',String(name===source));}
   if(cached[source])render(cached[source].report,cached[source].label);
-  else status.textContent=source==='local'?'Select a local results.json file.':entries.length?'Select a published experiment.':'No published experiments。';
+  else status.textContent=source==='local'?'Add one or more local results.json files.':entries.length?'Select a published experiment.':'No published experiments。';
  };
  async function render(report,label){
   const ticket=++version;
@@ -41,16 +41,41 @@ if(typeof document!=='undefined'){
  }
  el('show-tab').onclick=()=>switchTab('show');
  el('local-tab').onclick=()=>switchTab('local');
- el('clear').onclick=()=>{version++;cached.local=null;reset();input.value='';status.textContent='Local results cleared.';};
- async function importLocal(file){const ticket=++version;try{
-  if(!file)throw Error('Select results.json');if(file.size>100*1024*1024)throw Error('File exceeds 100 MiB');
-  const report=validateResults(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));if(ticket!==version||active!=='local')return;
-  cached.local={report,label:'Local results'};await render(report,'Local results');
- }catch(e){if(ticket===version){reset();status.textContent='Import failed: '+e.message;}}}
- el('open').onclick=()=>importLocal(input.files[0]);
- input.onchange=()=>importLocal(input.files[0]);
+ const localReports=[],localSelect=el('local-results');
+ let localGeneration=0,localQueue=Promise.resolve();
+ function openLocal(){
+  const item=localReports[Number(localSelect.value)];if(!item)return;
+  cached.local=item;if(active==='local')return render(item.report,item.label);
+ }
+ function updateLocalList(){
+  localSelect.replaceChildren(...localReports.map((item,i)=>new Option(item.label,String(i))));
+  el('local-selection').hidden=!localReports.length;el('open').disabled=!localReports.length;
+ }
+ el('clear').onclick=()=>{version++;localGeneration++;localReports.length=0;cached.local=null;updateLocalList();reset();input.value='';el('local-note').textContent='';status.textContent='Local results cleared.';};
+ async function importLocal(files,generation){
+  if(generation!==localGeneration)return;
+  let added=0;const errors=[],first=localReports.length;
+  for(const file of files){try{
+   if(file.size>100*1024*1024)throw Error('File exceeds 100 MiB');
+   const report=validateResults(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
+   if(generation!==localGeneration)return;
+   const names=report.datasets.slice(0,2).map(d=>d.input_collection?.name||d.display_name||d.id).join(', ');
+   const label=file.name+' — '+(names||report.mode)+(report.datasets.length>2?' +'+(report.datasets.length-2)+' more':'')+' ['+(localReports.length+1)+']';
+   localReports.push({report,label});added++;
+  }catch(e){errors.push(file.name+': '+e.message);}}
+  if(generation!==localGeneration)return;
+  updateLocalList();
+  el('local-note').textContent=added+' added · '+localReports.length+' imported report'+(localReports.length===1?'':'s')+(errors.length?'. Skipped '+errors.join('; '):'');
+  if(added){localSelect.value=String(first);await openLocal();}
+ }
+ function addLocal(files){
+  const batch=Array.from(files),generation=localGeneration;if(!batch.length)return;
+  localQueue=localQueue.then(()=>importLocal(batch,generation)).catch(e=>{if(generation===localGeneration)el('local-note').textContent='Import failed: '+e.message;});
+ }
+ el('open').onclick=openLocal;localSelect.onchange=openLocal;
+ input.onchange=()=>{addLocal(input.files);input.value='';};
  const drop=el('drop-zone');drop.onclick=()=>input.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();}};
- drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();importLocal(e.dataTransfer.files[0]);};
+ drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();addLocal(e.dataTransfer.files);};
  async function openShow(){
   const item=entries[Number(select.value)];if(!item)return;
   const ticket=++version;status.textContent='Loading '+item.title+'…';

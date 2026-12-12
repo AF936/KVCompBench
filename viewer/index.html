@@ -134,7 +134,6 @@ button:disabled { opacity: .45; cursor: default; }
 }
 .drop:focus-visible { outline: 3px solid rgba(51, 75, 211, .22); outline-offset: 2px; }
 .drop strong { display: block; color: var(--ink); }
-.file-input { margin-top: 11px; }
 .privacy { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
 #status {
   min-height: 22px;
@@ -188,13 +187,18 @@ a { color: var(--accent); }
         <p class="note" id="show-note">Published experiments are provided by the repository <code>show/</code> directory.</p>
       </section>
       <section id="local-panel" role="tabpanel" aria-labelledby="local-tab" hidden>
-        <label for="files">Select a local results file</label>
-        <div id="drop-zone" class="drop" tabindex="0" role="button" aria-label="Select or drop results.json">
-          <strong>Drop results.json here</strong>
-          or click to select a file
+        <label for="files">Add local result files</label>
+        <div id="drop-zone" class="drop" tabindex="0" role="button" aria-label="Select or drop result files">
+          <strong>Drop results.json files here</strong>
+          or click to select files
         </div>
-        <input id="files" class="file-input" type="file" accept=".json,application/json">
-        <div class="actions"><button id="open">Open report</button><button id="clear" class="secondary">Clear</button></div>
+        <input id="files" type="file" accept=".json,application/json" multiple hidden>
+        <div id="local-selection" hidden>
+          <label for="local-results">Select an imported report</label>
+          <select id="local-results"></select>
+        </div>
+        <p id="local-note" class="note" role="status" aria-live="polite"></p>
+        <div class="actions"><button id="open" disabled>Open report</button><button id="clear" class="secondary">Clear</button></div>
         <p class="privacy">Files are processed in this browser and are never uploaded.</p>
       </section>
       <p id="status" role="status" aria-live="polite">Loading published experiments.</p>
