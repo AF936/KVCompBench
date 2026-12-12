@@ -349,7 +349,7 @@ function draw(){
  const tps=visible.map(p=>p.tp),crs=visible.map(p=>p.cr);
  const xMin=Math.min(...tps)/1.3,xMax=Math.max(...tps)*1.35,yMin=Math.min(...crs),yMax=Math.max(...crs);
  const yPad=Math.max(.02,(yMax-yMin)*.14),splitX=geomean(tps),splitY=median(crs);
- const layout={...baseLayout(),xaxis:logAxis('Weighted throughput GB/s（log scale）',xMin,xMax),yaxis:{range:[yMin-yPad*.35,yMax+yPad],fixedrange:true,title:{text:'Compression ratio',standoff:12,font:{family:font,size:16,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{family:font,size:15,color:'#475569'}},shapes:[{type:'rect',xref:'x',yref:'y',x0:splitX,x1:xMax,y0:splitY,y1:yMax+yPad,fillcolor:'rgba(215,240,220,.75)',line:{color:'rgba(0,0,0,0)',width:0},layer:'below'}],annotations:spacedFront(front,'tp').map(p=>({x:p.tp,y:p.cr,text:codecLabel(p.codec,codecs)+(front.filter(q=>q.codec===p.codec).length>1&&p.config!=='native'?' · '+p.config:''),showarrow:false,xanchor:'left',xshift:8,yshift:8,bgcolor:'rgba(255,255,255,.8)',bordercolor:'rgba(15,23,42,.08)',borderwidth:1,borderpad:3,font:{family:font,size:14,color:'#1f2937'}})),margin:{l:88,r:28,t:16,b:72}};
+ const layout={...baseLayout(),xaxis:logAxis('Weighted throughput GB/s（log scale）',xMin,xMax),yaxis:{range:[yMin-yPad*.35,yMax+yPad],fixedrange:true,title:{text:'Compression ratio',standoff:12,font:{family:font,size:16,color:'#334155'}},gridcolor:'rgba(15,23,42,.045)',zeroline:false,showline:false,tickfont:{family:font,size:15,color:'#475569'}},shapes:[{type:'rect',xref:'x',yref:'y',x0:splitX,x1:xMax,y0:splitY,y1:yMax+yPad,fillcolor:'rgba(215,240,220,.75)',line:{color:'rgba(0,0,0,0)',width:0},layer:'below'}],annotations:spacedFront(front,'tp').map(p=>({x:Math.log10(p.tp),y:p.cr,text:codecLabel(p.codec,codecs)+(front.filter(q=>q.codec===p.codec).length>1&&p.config!=='native'?' · '+p.config:''),showarrow:false,xanchor:Math.log(p.tp/xMin)/Math.log(xMax/xMin)>.65?'right':'left',xshift:Math.log(p.tp/xMin)/Math.log(xMax/xMin)>.65?-10:10,yanchor:p.cr>yMin+(yMax-yMin)*.75?'top':'bottom',yshift:p.cr>yMin+(yMax-yMin)*.75?-10:10,bgcolor:'rgba(255,255,255,.8)',bordercolor:'rgba(15,23,42,.08)',borderwidth:1,borderpad:3,font:{family:font,size:14,color:'#1f2937'}})),margin:{l:88,r:28,t:16,b:72}};
  Plotly.react('pareto',traces,layout,plotConfig);
 }
 function fmtRate(value){return (value>=100?value.toFixed(0):value>=10?value.toFixed(1):value.toFixed(3))+' GB/s';}
@@ -383,6 +383,7 @@ el('auto-view').onchange=renderPreprocessingTables;
 function markDatasetRow(){
  const current=el('dataset').value;
  document.querySelectorAll('#dataset-table tbody tr').forEach(row=>row.classList.toggle('on',row.dataset.id===current));
+ document.querySelectorAll('#dataset-details > details').forEach(box=>{box.hidden=!JSON.parse(box.dataset.inputs).includes(current);if(box.hidden)box.open=false;});
 }
 function inputFileName(item){
  const value=item.input_collection?.file||item.input_file||item.display_name||item.id;
@@ -415,6 +416,7 @@ function renderDatasets(){
   const item=items[0],collection=item.input_collection||{};
   const box=document.createElement('details'),summary=document.createElement('summary');
   box.id='collection-'+item.id;
+  box.dataset.inputs=JSON.stringify(items.map(current=>current.id));
     box.className='collection';
     const title=document.createElement('span'),kicker=document.createElement('span');
     title.className='collection-title';title.textContent=collection.name||item.display_name||inputFileName(item);
@@ -434,7 +436,7 @@ function renderDatasets(){
       if(typeof content==='string'){const pre=document.createElement('pre');pre.textContent=content;shell.appendChild(pre);}else shell.appendChild(content);
       fold.append(heading,shell);body.appendChild(fold);
     };
-    addFold('Source README',collection.readme?.text||'Input directory does not contain README.md。');
+    addFold('Source README',collection.readme?.text||'Input directory does not contain README.md.');
     const environmentRecords=[];
     items.forEach(current=>{
       const environments=new Map();
