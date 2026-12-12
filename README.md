@@ -63,18 +63,14 @@ The legacy `run`, `autoselect`, and `cli` entry points have been removed.
 
 ## Results viewer
 
-The static site displays experiments selected from `show/` and can also open a local `results.json` in the browser. Select or import one file to view native and optional preprocessing charts, detailed tables, and lookup tables. Internal CSV files and separate table exports are not part of the public input format.
+The static viewer provides two ways to load results:
 
-Files imported into the viewer remain in the browser and are not uploaded or added to the published site. Results under `show/` are included when the site is built. Performance charts use only complete, verified measurements, and verification state remains embedded in the same result file. The weighted throughput uses the experiment's `encode_weight`.
+- **Published experiments** lists reports committed under `show/`. Select a published report and choose **Open report** to view it. **Use in Local results** copies only the currently selected published report, unchanged, into the local collection; it does not combine other published experiments.
+- **Local results** accepts one or more `results.json` files through the file picker or drag and drop. Reports imported or copied here remain in the browser and are never uploaded to the repository or public site.
 
-Build and open the site locally:
+To compare reports, select them with the checkboxes and choose **Merge selected**. A single selected report opens unchanged. Two or more selected reports are combined into one view, and source labels preserve the origin of every input. **Select all** and **Clear selection** update the comparison set. Merge selection is independent of **Use in Local results**, so reports can be imported, copied, and combined in any order.
 
-```bash
-python3 scripts/build_report_site.py
-python3 -m http.server 8000 --directory _site
-```
-
-Open `http://localhost:8000`. The generated `_site/` directory can also be deployed to GitHub Pages or another static host. It contains the viewer and selected `show/` results, but not private input data or internal benchmark state.
+Local results are limited to the current browser session. Use **Clear** to remove them, or refresh the page; a refresh clears every imported and copied report. Charts use only complete, verified measurements. The weighted throughput uses the experiment's `encode_weight`; internal CSV files and separate table exports are not accepted.
 
 ## Publishing an experiment
 
