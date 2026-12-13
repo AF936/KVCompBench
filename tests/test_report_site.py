@@ -63,6 +63,9 @@ class WebsiteSource(unittest.TestCase):
             self.assertIn('1 selected report will open as-is',script)
             self.assertIn('function mergeLocalReports(',script)
             self.assertIn('async function usePublishedAsLocal()',script)
+            self.assertIn('function defaultPublishedIndex(',script)
+            self.assertIn("entry?.mode==='preprocessing'",script)
+            self.assertIn('select.value=String(defaultIndex)',script)
             self.assertIn('comparison_source',template)
 
     def test_old_ast_identity_accepts_same_code_but_rejects_modified_transform(self):

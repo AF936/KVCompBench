@@ -14,6 +14,11 @@ function validateResults(report){
  for(const d of report.datasets)if(typeof d.id!=='string'||!Array.isArray(d.routes))throw Error('Invalid dataset metadata');
  return report;
 }
+function defaultPublishedIndex(entries){
+ if(!Array.isArray(entries)||!entries.length)return -1;
+ const preprocessing=entries.findIndex(entry=>entry?.mode==='preprocessing');
+ return preprocessing>=0?preprocessing:0;
+}
 function mergeLocalReports(items){
  if(!Array.isArray(items)||!items.length)throw Error('Select at least one result');
  const reports=items.map(item=>validateResults(item.report));
@@ -50,7 +55,7 @@ function mergeLocalReports(items){
  merged.configs=[...configs];
  return validateResults(merged);
 }
-if(typeof module!=='undefined')module.exports={validateResults,mergeLocalReports};
+if(typeof module!=='undefined')module.exports={validateResults,defaultPublishedIndex,mergeLocalReports};
 if(typeof document!=='undefined'){
  const el=id=>document.getElementById(id);
  const status=el('status'),frame=document.querySelector('iframe'),input=el('files'),select=el('show-results');
@@ -190,6 +195,8 @@ if(typeof document!=='undefined'){
    entries=catalog.results;
    select.replaceChildren(...entries.map((entry,i)=>new Option(entry.title,String(i))));
    select.disabled=el('open-show').disabled=el('show-to-local').disabled=!entries.length;
+   const defaultIndex=defaultPublishedIndex(entries);
+   if(defaultIndex>=0)select.value=String(defaultIndex);
    if(!entries.length){select.replaceChildren(new Option('No published experiments',''));el('show-note').textContent='Publish results.json under show/<experiment>/ and rebuild the website.';if(active==='show')status.textContent='No published experiments. Open local results instead.';}
    else if(active==='show')await openShow();
   }catch(e){select.replaceChildren(new Option('No published experiments',''));el('show-note').textContent='Experiment list unavailable. Rebuild the site or open local results.';if(active==='show')status.textContent='Open Local results to import results.json.';}

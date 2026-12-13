@@ -10,7 +10,7 @@ show/
     results.json
 ```
 
-`results.json` contains both measurements and input provenance, so no separate dataset description file is required. The site build discovers experiment directories, sorts them by path, and selects the first result by default. A local browser import uses the same viewer.
+`results.json` contains both measurements and input provenance, so no separate dataset description file is required. The site build discovers experiment directories and sorts them by path. The viewer opens the first preprocessing result by default when one exists, falling back to the first published result; this keeps the exploration heatmap visible without changing the experiment order. A local browser import uses the same viewer.
 
 ```bash
 python scripts/build_report_site.py
