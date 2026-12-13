@@ -1,4 +1,10 @@
 """Successive KV-page codec selection with an external KVCompBench baseline."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
+from input_collection import dataset_id, dataset_filename
+from baseline_config import baseline_fingerprint
+
 import argparse
 import csv
 import hashlib
@@ -7,9 +13,7 @@ import math
 import platform
 import sqlite3
 import statistics as stats
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -262,17 +266,16 @@ def main(dataset=None):
     root = args.benchmark.resolve()
     sys.path[:0] = [str(root/"benchmark"), str(root/"benchmark/compression_framework")]
     from adapters.benchmark_cpu import CPUBackend
-    from benchmark_routes import discover_routes
     from kv_pages import Pages
 
-    from baseline_config import load_manifest
+    from baseline_config import load_manifest, baseline_route
 
     result = args.baseline.resolve()
     manifest = load_manifest(result, args.input, dataset)
     omissions = {}
     candidates = {}
     for row in csv.DictReader((result/"result.csv").open(newline="", encoding="utf-8")):
-        if row["dataset"] + ".pt" not in manifest:
+        if dataset_filename(row["dataset"]) not in manifest:
             continue
         key = row["dataset"], row["codec"]
         if row["execution_path"] != "CPU-CPU":
@@ -294,7 +297,7 @@ def main(dataset=None):
     from importlib.metadata import distributions
     spec = json.dumps(dict(script=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                           policy=__import__("adaptive_policy").POLICY_VERSION + (
-                              "+" + probe["version"] if probe else ""), baseline=hashlib.sha256((result/"result.csv").read_bytes()).hexdigest(),
+                              "+" + probe["version"] if probe else ""), baseline=baseline_fingerprint(result),
                           input=str(args.input.resolve()), manifest=manifest, sample=args.small_per_file,
                           machine=platform.platform(), host=platform.node(), cpu=platform.processor(),
                           packages=sorted((x.metadata.get("Name") or "", x.version) for x in distributions()),
@@ -316,15 +319,14 @@ def main(dataset=None):
             if digest.hexdigest() != info["sha256"]:
                 raise ValueError(f"Data hash mismatch: {path}")
         pages = Pages(path, info["layout"])
-        dataset = path.stem
+        dataset = dataset_id(filename)
         datasets[dataset] = pages
-        routes = discover_routes(root/"benchmark/compressors", execution_device="declared", dtype=pages.dtype)
         for key, row in candidates.items():
             name = key[1]
             if key[0] != dataset:
                 continue
             try:
-                route = routes[name]
+                route = baseline_route(root, args.baseline, row)
                 if route.backend_id != row["frame_format"]:
                     raise ValueError(f"Frame format {route.backend_id} differs from baseline")
                 if (len(pages), pages.block_bytes, str(pages.tokens), pages.page_format) != (

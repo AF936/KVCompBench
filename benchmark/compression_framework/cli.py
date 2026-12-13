@@ -16,7 +16,7 @@ def settings(path):
     import configparser,re
     from pathlib import Path
     path=Path(path).resolve()
-    config=configparser.ConfigParser(interpolation=None)
+    config=configparser.ConfigParser(interpolation=None);config.optionxform=str
     with path.open(encoding='utf-8') as handle:config.read_file(handle)
     allowed={
         'environment':{'name','python','wsl_distribution','wsl_env_path'},
@@ -26,7 +26,7 @@ def settings(path):
         'benchmark':{'lcm','lcm_bf16','lcm_fp8','encode_batch_blocks','max_batch_bytes','max_batch_memory_fraction','retain_frames','cpu_encode_threads','decode_batch_blocks','skip_unavailable_codecs','codec_set','execution_device','codecs'},
         'benchmark_gpu_backends':None,
         'paths':{'input','raw_output','auto_output'},
-        'autoselection':{'baseline','datasets','paths','methods','stage','sample_pages','encode_weight','round_mode','round_id','cuda_visible_devices'},
+        'autoselection':{'baseline','datasets','paths','methods','stage','sample_pages','encode_weight','round_mode','round_id','cuda_visible_devices','raw_only'},
         'autoselection.scheduler':{'enabled','phase_order','cpu_workers','cpu_cores_per_worker','gpus'},
         'scheduler':{'enabled','phase_order','cpu_workers','cpu_cores_per_worker','gpus'},
         'lc_search':{'max_stages','max_candidates','repeats','calibration_pages','sample_bytes','seed','objective','throughput','knee_scale'},

@@ -24,3 +24,6 @@ __pycache__/
 /benchmark/compressors/*/dependencies/
 /benchmark/compressors/*/tmp/
 /_site/
+
+!/benchmark/input/README.md
+!/benchmark/output/README.md

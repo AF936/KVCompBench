@@ -30,6 +30,8 @@ class Fingerprints(unittest.TestCase):
         framework = self.root / 'benchmark/compression_framework'
         framework.mkdir(parents=True)
         (framework / 'kv_pages.py').write_text('def page(): return b"page"\n')
+        (framework / 'input_formats.py').write_text('def load(path): return path\n')
+        (framework / 'tensor_tree_pages.py').write_text('def pages(tree): return tree\n')
         folder = self.root / 'benchmark/compressors/demo'
         folder.mkdir(parents=True)
         (folder / 'codec.json').write_text(json.dumps({'codecs': [{'name': 'demo', 'kind': 'python', 'compress': 'encode', 'decompress': 'decode'}]}))

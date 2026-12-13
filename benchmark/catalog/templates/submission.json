@@ -1,0 +1,21 @@
+{
+  "schema": "kvcompbench.submission.v1",
+  "submission_id": "example-20261210",
+  "profile": "core-cpu",
+  "dataset_collection": ["primary-kv"],
+  "environment": {
+    "receipt": "environment.json",
+    "sha256": "sha256"
+  },
+  "command": ["python3", "kvbench.py", "run", "--settings", "settings.txt"],
+  "result_records": [],
+  "summary": {
+    "correctness": "pass",
+    "records": 0,
+    "coverage_complete": false
+  },
+  "checksums": {
+    "result-records.jsonl": "sha256"
+  },
+  "citation": "Required dataset, codec and software citations"
+}

@@ -75,32 +75,6 @@ class Parameters(unittest.TestCase):
             with self.assertRaises(ValueError):
                 scheduler.resources(c, [dict(route="GPU-GPU")], 1, "GPU-1")
 
-    def test_cli_preserves_scheduler_and_passes_parent_lock(self):
-        import autoselect_command
-        from types import SimpleNamespace
-        with tempfile.TemporaryDirectory(dir=TEST_OUTPUT) as tmp:
-            root = Path(tmp)
-            baseline = root / "benchmark/output/full"
-            baseline.mkdir(parents=True)
-            (baseline / "settings-run.ini").write_text("[benchmark_datasets]\ncommon_qwen_bf16.pt=131072\n")
-            directory = baseline / "autoselection"
-            directory.mkdir()
-            settings = root / "benchmark/settings.txt"
-            settings.write_text("[paths]\nraw_output="+str(baseline)+"\nauto_output="+str(directory)+"\n[benchmark_datasets]\ncommon_qwen_bf16.pt=131072\n[autoselection.scheduler]\nenabled=true\ngpus=2\n")
-            args = SimpleNamespace(baseline=baseline, settings=str(settings), datasets=None, input=None,
-                output=None, methods=None, paths="GPU-GPU,CPU-GPU,CPU-CPU", stage="C",
-                sample=8, encode_weight=.5, gpu=None, plan=False)
-            def child(command, **kw):
-                if command[2].endswith("run_autoselect.py"):
-                    parent = json.loads(kw["env"][scheduler.PARENT_LOCK])
-                    self.assertEqual(parent["pid"], os.getpid())
-                return SimpleNamespace(returncode=0)
-            with patch.object(autoselect_command.subprocess, "run", side_effect=child):
-                autoselect_command.run(args, root, lambda _: Path(sys.executable), lambda _: {}, lambda p: Path(p))
-            config = configparser.ConfigParser()
-            config.read(directory / "settings-run.ini")
-            self.assertTrue(config.getboolean("autoselection.scheduler", "enabled"))
-            self.assertEqual(config.get("autoselection.scheduler", "gpus"), "2")
 
 
 class Processes(unittest.TestCase):

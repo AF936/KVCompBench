@@ -1,13 +1,15 @@
 """Run AutoSelection routes from the unified benchmark settings."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compression_framework"))
+from input_collection import dataset_id, dataset_filename
+
 import argparse
 import configparser
 import importlib
 import json
 import os
-from pathlib import Path
 import subprocess
-import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"compression_framework"))
 
 ROUTES = {"CPU-CPU", "CPU-GPU", "GPU-GPU"}
 from preprocessing_configs import CONFIGS as ALL_CONFIGS
@@ -35,7 +37,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("settings", type=Path, nargs="?", default=Path(__file__).resolve().parents[1]/"settings.txt")
     args = parser.parse_args()
-    config = configparser.ConfigParser(interpolation=None)
+    config = configparser.ConfigParser(interpolation=None);config.optionxform=str
     filename = args.settings.resolve()
     with filename.open(encoding="utf-8-sig") as handle:
         config.read_file(handle)
@@ -54,11 +56,11 @@ def main():
         return values
 
     routes = selection("paths", ROUTES, str.upper)
-    baseline_settings = configparser.ConfigParser(interpolation=None)
+    baseline_settings = configparser.ConfigParser(interpolation=None);baseline_settings.optionxform=str
     with (Path(run["baseline"]) / "settings-run.ini").open(encoding="utf-8-sig") as handle:
         baseline_settings.read_file(handle)
-    allowed_datasets = {Path(name).stem for name in baseline_settings["benchmark_datasets"]}
-    datasets = selection("datasets", allowed_datasets, str.lower)
+    allowed_datasets = {dataset_id(name) for name in baseline_settings["benchmark_datasets"]}
+    datasets = selection("datasets", allowed_datasets, lambda value: value)
     methods = selection("methods", METHODS, str.lower)
     stage = run.get("stage", "A").upper()
     if stage not in ("A", "B", "C"):
@@ -93,7 +95,7 @@ def main():
     if not all((baseline / name).is_file() for name in ("settings-run.ini", "result.csv")):
         parser.error("baseline must contain settings-run.ini and result.csv")
     device = run.get("cuda_visible_devices", "").strip()
-    missing = [dataset for dataset in datasets if not (inputs / (dataset + ".pt")).is_file()]
+    missing = [dataset for dataset in datasets if not (inputs / (dataset_filename(dataset))).is_file()]
     if missing:
         parser.error(f"Missing input files: {', '.join(missing)}")
     jobs = []

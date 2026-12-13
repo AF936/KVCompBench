@@ -9,9 +9,19 @@ import hashlib
 import json
 from pathlib import Path
 
-PROTOCOL = dict(data='kv-pages-v4', encode='codec-encode-v6',
-                decode='codec-decode-v5', batch_encode='joined-pages-v2')
-SCHEMA = 'layered-measurement-v1'
+PROTOCOL = dict(data='kv-pages-v5', encode='codec-encode-v7',
+                decode='codec-decode-v6', batch_encode='joined-pages-v2')
+SCHEMA = 'layered-measurement-v2'
+IDENTITY_ENVIRONMENT_FIELDS = (
+    'python', 'torch', 'numpy', 'cuda', 'architecture', 'capability',
+)
+
+
+def identity_environment(value):
+    """Keep portable runtime ABI fields; scheduling and host details stay metadata."""
+    result = copy.deepcopy(value)
+    result.pop('scheduling', None)
+    return {key: result[key] for key in IDENTITY_ENVIRONMENT_FIELDS if key in result}
 
 
 def fingerprint(value):
@@ -133,15 +143,22 @@ def layered_spec(root, route, provenance, count, encode_batch=1, group_blocks=1)
                 dtype=provenance['storage_dtype'], page_format=provenance['page_format'],
                 layout=provenance['layout'], count=count, validation=provenance['validation'],
                 implementation=semantic_digest(framework / 'kv_pages.py'))
+    data['input_implementations'] = {name: semantic_digest(framework/name)
+                                    for name in ('input_formats.py', 'tensor_tree_pages.py')}
     if provenance['layout'].get('native_kv', 'false').lower() == 'true':
         data['native_implementation'] = semantic_digest(framework / 'native_kv_pages.py')
+    if provenance['layout'].get('layout') == 'raw_bundle':
+        data['raw_bundle_implementation'] = semantic_digest(
+            framework / 'raw_bundle_pages.py'
+        )
     installation = portable_installation(provenance['installation'])
     encode_installation = portable_installation(provenance.get('encode_installation', provenance['installation']))
     # CPU timing must not change solely because an unrelated CUDA installation changed.
-    environment = copy.deepcopy(provenance['environment'])
+    environment = identity_environment(provenance['environment'])
     if route.mode.startswith('CPU-'):
         environment.pop('device', None)
         environment.pop('cuda', None)
+        environment.pop('capability', None)
     declaration = json.loads((route.folder / 'codec.json').read_text(encoding='utf-8'))
     entry = next(e for e in declaration['codecs'] if e['name'] == route.name)
     encode_entry = {k: v for k, v in entry.items() if k not in ('decompress', 'decompress_kwargs', 'description', 'enabled', 'gpu_backend', 'gpu_decode_backend', 'gpu_decode_frame_version')}
@@ -151,7 +168,6 @@ def layered_spec(root, route, provenance, count, encode_batch=1, group_blocks=1)
                   batch_protocol=PROTOCOL['batch_encode'] if encode_batch > 1 else None,
                   data=fingerprint(data), codec=route.name, entry=encode_entry,
                   options=encode_options, installation=encode_installation, environment=environment,
-                  workers=provenance['workers'] if route.mode.startswith('CPU-') else 1,
                   encode_batch_blocks=group_blocks, source=stage_sources(root, route, 'encode'))
     plugin = getattr(route, 'plugin', None)
     adapter_entry = getattr(plugin, 'entry', {})
@@ -163,7 +179,7 @@ def layered_spec(root, route, provenance, count, encode_batch=1, group_blocks=1)
         encode['frame_encoder'] = frame_provider.declaration
     decode = dict(schema=SCHEMA, protocol=PROTOCOL['decode'],
                   encoder=fingerprint(encode), entry=entry, options=route.options,
-                  installation=installation, environment=provenance['environment'],
+                  installation=installation, environment=environment,
                   source=stage_sources(root, route, 'decode'))
     return dict(data=data, encode=encode, decode=decode)
 

@@ -21,20 +21,18 @@ unverifiable old receipt is not silently migrated.
 
 ## Measurement layers
 
-The fingerprint schema is `layered-measurement-v1`:
+The canonical fingerprint schema is `layered-measurement-v2`:
 
-| Layer | Dependencies | Invalidated measurements |
+| Identity | Scope | Reuse effect |
 | --- | --- | --- |
-| Data | Input SHA-256, shape, dtype, page layout, validation selection, page implementation | Affected dataset and its dependent stages |
-| Encode | Data ID, codec entry/options, actual installation identity, encoder implementation, worker count, effective frame grouping, encode protocol | Affected encoder and dependent decoders |
-| Decode | Encoder ID, actual installation identity, decoder implementation, execution mode, GPU decode batch size, decode protocol | Affected decoder jobs |
-| Reports | CSV rows and report templates | Report rendering only |
+| Data ID | Input content, shape, dtype, logical page layout, validation selection and page implementation | Invalidates the dataset and its dependent stages |
+| Encode ID | Data ID, codec entry/options, portable installation identity, encoder implementation, frame grouping and encode protocol | Invalidates the encoder and dependent decoders |
+| Decode ID | Encode ID, decoder implementation/options, execution mode, GPU decode batch size and decode protocol | Invalidates only the selected decoder job |
+| Preprocessing cell ID | Native baseline ID plus preprocessing, measurement, sampling and repetition contracts | Invalidates one reusable preprocessing cell |
 
-Paths, receipt origin, full Manifest hashes and download URLs are provenance,
-not measurement dependencies. Actual artifact/source hashes, Python identity,
-package versions, relevant dependency identities, build commands and compiler
-versions remain measurement dependencies. Job JSON files retain full paths and
-the exact code hashes for auditing alongside `measurement_layers`.
+Paths, installation receipts, host details, GPU UUID, CPU affinity, scheduler policy, phase order, worker counts and measurement-thread settings are provenance, not measurement dependencies. GPU capability and portable runtime ABI fields remain in the environment identity when they can select or change an implementation. Input collection paths and README snapshots remain audit metadata outside the data ID.
+
+Frame SHA-256 values remain integrity checks for cache reuse and lossless validation. They are not layered measurement identities. Job JSON files retain the full installation, environment and source record for auditing alongside the compact identities. `autoselection-cell-v1` records remain readable for historical report validation, but new measurements use `autoselection-cell-v2`.
 
 Codec-local CPU decoder files declared in `decode_backends.json` do not enter
 encoder identities. Python AST hashing ignores comments, docstrings and simple
@@ -112,7 +110,7 @@ Existing environments are not silently adopted or rebuilt by this code update. `
 
 ## Reported batch sizes
 
-Each heatmap cell displays actual regular and final-call encoding/decoding page counts reconstructed from measurement journals. Requested policies remain available in the detail tooltip and CSV. Small datasets and resource calibration may reduce the selected size. Missing historical batch records are explicitly shown as unknown. CPU codec APIs record one logical page per call.
+Batch sizes are recorded per measurement in `result.csv`, the progress journals and the job manifests; archived heatmap snapshots also rendered the actual regular and final-call encoding/decoding page counts. Small datasets and resource calibration may reduce the selected size. Missing historical batch records are explicitly shown as unknown. CPU codec APIs record one logical page per call.
 
 GPU compatibility output is kept in an independent diagnostic directory. Its timings are small-input regression evidence, not full-dataset performance results.
 
@@ -122,7 +120,7 @@ Shared sources are selected from the codec adapter's framework imports and refer
 
 `fingerprint_dependencies.json` can declare whether a custom backend uses the plugin API. The SplitZip backend declares `plugin_api: false` because it uses its own runtime instead of the generic plugin API. Unknown dependencies remain conservative; this is not a complete dynamic Python call graph.
 
-The existing encode/decode naming classification, runner protocol versions and aggregation entry points are unchanged. Existing fingerprints are not automatically migrated to the narrowed dependency inventory; old records remain available.
+The encode/decode naming classification and aggregation entry points remain stable. Identity schema and encode/decode protocols advanced to v2; old fingerprints are not automatically migrated, and historical v1 records remain available for report validation.
 
 
 ## Automatic GPU batch sizing

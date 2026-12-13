@@ -2,6 +2,27 @@
 
 `kvbench.py` is the public entry point. Codec adapters retain their existing encode/decode APIs; installation is declared separately in each package's `install.json`. New packages require both `codec.json` and `install.json` and may declare `package.json` for core/optional classification.
 
+## Fresh clone bootstrap
+
+Users do not need a preinstalled PyTorch, NumPy, Conda environment, or CUDA toolkit. The project bootstrap uses the system Python only to create a private virtual environment:
+
+```bash
+python3 scripts/setup_environment.py --plan
+python3 scripts/setup_environment.py
+```
+
+Use `python` instead of `python3` on Windows.
+
+`--profile auto` selects CUDA 13 when Linux x86-64 can see an NVIDIA driver through `nvidia-smi`; otherwise it selects CPU. The default CUDA preset matches the codec packages in the published RTX 5090 result. Linux CPU uses the packages that can build without CUDA-only codecs; Windows and macOS default to the portable core so the first setup remains reliable. Other useful forms are:
+
+```bash
+python3 scripts/setup_environment.py --profile cpu --preset core
+python3 scripts/setup_environment.py --profile cuda13 --preset rtx5090
+python3 scripts/setup_environment.py --profile cuda13 --preset full
+```
+
+The 3060 reference runtime is recorded in `benchmark/environments/rtx5090-3060-cuda13.json`. Managed setup pins the same PyTorch 2.9.1+cu130 and NumPy 2.2.6, then performs CPU diagnostics. Windows additionally receives the pinned `tzdata` package because the standard Python installation does not provide the IANA timezone database. Bootstrap does not install the host NVIDIA driver, modify the system Python, or allocate a GPU for measurements. Native and source codecs require a system GCC/G++ compiler.
+
 ## Selection and environments
 
 ```bash
@@ -112,7 +133,7 @@ python3 kvbench.py setup --codecs fse --external benchmark/.runtime/external.jso
 
 Replace placeholders with actual values. `source_dir` may use the managed subset layout or the original pinned repository layout; `native_root` contains the package subdirectory. A package may supply `artifact_paths` (standard artifact key → absolute installed path) and `source_files` (normalized source key → absolute source path) for other existing layouts, without changing adapters. Java bridge classes and JARs may be mapped the same way. The framework validates the lock against the selected interpreter, expected revision, pinned source hashes and actual artifact hashes, and checks the existing adapter interface. It does not patch or rebuild an external installation. External revision evidence is explicitly labeled as a provider declaration plus verified hashes; arbitrary binary provenance cannot be proven from a version string alone.
 
-After validation, local settings contain `environment.python` and, where needed, `environment.external_lock`. Managed environments remain the default when no explicit external interpreter is selected. Benchmark job specifications and container metadata record actual installation identity outside timed codec calls, including interpreter/platform identity and installed native dependency paths/hashes, so changes to versions, paths, manifests or artifacts invalidate resume fingerprints. Keep an active benchmark environment unchanged until the run finishes. Old benchmark result snapshots remain historical data and are not relabeled as runs of this installer.
+After validation, local settings contain `environment.python` and, where needed, `environment.external_lock`. Managed environments remain the default when no explicit external interpreter is selected. Benchmark job specifications and container metadata record actual installation provenance outside timed codec calls, including interpreter/platform identity, paths and installed native dependency hashes. Measurement identities retain portable runtime versions and relevant artifact/source hashes while ignoring relocation paths and receipt-only fields. Keep an active benchmark environment unchanged until the run finishes. Old benchmark result snapshots remain historical data and are not relabeled as runs of this installer.
 
 ## Hardware validation
 
@@ -168,11 +189,8 @@ benchmark/
     install.json
     api.py or other project adapter files
   settings.example.txt
-  input/
-  output/
-    raw/full/
-    auto/bf16/
-history/                     # earlier published results
+  input/                     # downloaded or user-provided tensors
+  output/                    # generated results and reports
 ```
 
 `settings.txt` is local runtime configuration initialized from the example. The example retains the current experiment's paths, BF16 AutoSelection datasets, simultaneous scheduling, 20 requested CPU workers, and automatic GPU selection. Input tensors, `.venvs`, installation caches, upstream trees, generated build files and compiled libraries are not source release contents. Managed downloads and builds live inside the selected environment; explicit external locks select and validate existing installations.

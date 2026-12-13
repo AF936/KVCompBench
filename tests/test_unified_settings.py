@@ -38,7 +38,7 @@ class UnifiedSettings(unittest.TestCase):
             c = configparser.ConfigParser()
             c.read_dict({"autoselection": {"baseline": str(baseline)}})
             run, _ = auto_configuration(c, ROOT)
-            self.assertEqual(run["datasets"], "a_bf16")
+            self.assertEqual(run["datasets"], "a_bf16,a_fp8")
             self.assertEqual(run["round_mode"], "new")
 
 

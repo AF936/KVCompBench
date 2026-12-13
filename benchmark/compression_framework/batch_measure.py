@@ -1,4 +1,5 @@
 """GPU joined-page encoding with independent encode/decode checkpoints."""
+from input_collection import dataset_id
 import hashlib
 import json
 import os
@@ -56,7 +57,7 @@ def run_batched_codec(out, route, runtime, pages, count, name, filename, layout,
                       jobs, encjob, modes, gpu, decode_batch, encode_batch,
                       setup_seconds=0, validation_only=False, retain_frames=True, group_blocks=None):
     # Import from the runner instance rather than invoking its main entry point.
-    from run_full_cpu_encode_gpu_decode import load_journal, append
+    from runner import load_journal, append
     journal = out / 'batch-progress.jsonl'
     done, encodes = load_journal(journal)
     group = group_blocks if group_blocks is not None else max(1, min(encode_batch, count))
@@ -140,7 +141,7 @@ def run_batched_codec(out, route, runtime, pages, count, name, filename, layout,
         records = [done[(jobs[mode], i)] for i in starts]
         raw = sum(r['raw_bytes'] for r in records)
         packed = sum(r['compressed_bytes'] for r in records)
-        rows.append(dict(dataset=Path(filename).stem, storage_dtype=pages.dtype,
+        rows.append(dict(dataset=dataset_id(filename), storage_dtype=pages.dtype,
             page_format=pages.page_format, quantization_origin=pages.quantization_origin,
             quantization_metrics=json.dumps(pages.dataset_metadata.get('quantization_metrics', {}), sort_keys=True),
             data_bytes=sum(pages.descriptor(i)['data_bytes'] for i in range(count)),
@@ -159,7 +160,7 @@ def run_batched_codec(out, route, runtime, pages, count, name, filename, layout,
             decode_mib_s=raw/1048576/sum(r['decode_seconds'] for r in records),
             decode_page_mib_s=raw/1048576/sum(r['decode_page_seconds'] for r in records),
             setup_seconds=records[0]['setup_seconds'], timing_version=TIMING_VERSION,
-            fingerprint_schema='layered-measurement-v1', frames_retained=retain_frames,
+            fingerprint_schema='layered-measurement-v2', frames_retained=retain_frames,
             encode_timing_scope='gpu_codec_call_cuda_events_batched',
             decode_timing_scope='gpu_codec_call_cuda_events' if mode.endswith('-GPU') else 'cpu_codec_call_perf_counter'))
     return rows

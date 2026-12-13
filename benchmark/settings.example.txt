@@ -19,9 +19,10 @@ skip_unavailable_codecs = false
 codec_set = all
 codecs =
 execution_device = declared
-max_batch_bytes = max
+max_batch_bytes = 1073741824
 max_batch_memory_fraction = 0.5
 retain_frames = false
+mode = preprocessing
 
 [dataset:common_deepseek_bf16.pt]
 layout = kv
@@ -66,11 +67,11 @@ axes = layer,kv,batch,head,token,dim
 kv_semantics = separate
 
 [scheduler]
-enabled = true
+enabled = false
 phase_order = simultaneous
-cpu_workers = 20
+cpu_workers = 4
 cpu_cores_per_worker = 1
-gpus = auto
+gpus = 1
 
 [lc_search]
 max_stages = 3
@@ -85,11 +86,9 @@ knee_scale = linear
 
 [paths]
 input = benchmark/input
-raw_output = benchmark/output/raw/full
-auto_output = benchmark/output/auto/bf16
+output = benchmark/output/latest
 
-[autoselection]
-datasets = common_deepseek_bf16,common_qwen_bf16
+[preprocessing]
 paths = GPU-GPU,CPU-GPU,CPU-CPU
 methods = bitplanes, bytesplit, channel-bitplanes, channel, channel-delta, channel-xor, delta, xor, delta-bytesplit, xor-bytesplit, delta-bitplanes, xor-bitplanes, channel-bytesplit, channel-delta-bytesplit, channel-xor-bytesplit, channel-delta-bitplanes, channel-xor-bitplanes
 stage = C
@@ -97,13 +96,9 @@ encode_weight = 0.5
 cuda_visible_devices =
 round_mode = new
 round_id =
-baseline = benchmark/output/raw/full
 sample_pages = 8
-
-[autoselection.scheduler]
-enabled = true
-phase_order = simultaneous
-cpu_workers = 20
-cpu_cores_per_worker = 1
-gpus = auto
+probe_first = true
+probe_calibration = auto
+probe_calibration_file =
+min_full_tests = 5
 

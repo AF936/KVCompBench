@@ -1,6 +1,6 @@
 # LoomKV BF16 — unofficial reproduction
 
-This is an independent implementation of the two-level BF16 high-byte coding idea in LoomKV (arXiv:2611.32954v1, sections IV and V). It uses no official source code and is not an official TileStream implementation or wire format. Benchmark name: `loomkv-repro-bf16` (非官方复现).
+This is an independent implementation of the two-level BF16 high-byte coding idea in LoomKV (arXiv:2611.32954v1, sections IV and V). It uses no official source code and is not an official TileStream implementation or wire format. Benchmark name: `loomkv-repro-bf16` (unofficial reproduction).
 
 Implemented: exact preservation of BF16 low bytes; seven primary and seven secondary high-byte values with 3-bit escapes at each level; raw rare-byte escapes; 256-scalar tiles; eight-tile grouped indexes with two 32-bit bases and seven packed 16+16-bit relative offsets; raw fallback; arbitrary partial tiles; independent CPU reference encoder/decoder and Triton GPU encoder/batched decoder. All input bit patterns, including NaNs, infinities, signed zero and subnormals, are handled as bytes.
 

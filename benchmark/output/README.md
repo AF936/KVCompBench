@@ -1,10 +1,9 @@
-# Published benchmark results
+# Local benchmark outputs
 
-- [Combined BF16 and FP8 AutoSelection](index.html)
-- [Native benchmark heatmap](heatmap.html)
-- Raw benchmark: `raw/full/` (360 verified rows).
-- Original BF16 AutoSelection: `auto/bf16/` (1,930 measurements).
-- Original FP8 AutoSelection: `auto/fp8/` (3,773 measurements).
-- Combined display snapshot: `auto/full/` (18 tables, 5,703 measurements).
+The default experiment directory is `benchmark/output/latest/`. `latest` is a normal output directory used when no output path is specified; it is not a shortcut to the most recent named run. Use `--output benchmark/output/<experiment>` to keep experiments separate and avoid mixing run state.
 
-Separate model, precision and route tables are retained. Original measurement directories are preserved. Generate reports with `python scripts/build_report_site.py`. Throughput is displayed in decimal GB/s. The combined snapshot is for report generation, not resuming measurement rounds.
+Each completed experiment exports a unified `results.json`. The `native/` directory stores measurements and resume state; preprocessing runs also keep their search state. Benchmark runs do not generate `index.html` or standalone heatmap files. Open `results.json` in the online report viewer to explore charts and measurement heatmaps.
+
+The result file includes input dtype, shape, page geometry, input hashes, source metadata and collection README text, together with benchmark hardware, environment and codec versions. Viewing the report does not require the original input files.
+
+Outputs are local and excluded from Git, apart from this README and the directory placeholder. This directory is not included in the website build. To publish a selected result, copy it to `show/<experiment>/results.json` and push the change; the website build discovers it automatically. Importing a local result in the browser does not publish it.

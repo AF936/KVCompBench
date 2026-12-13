@@ -1,7 +1,5 @@
 """FP8 route declarations, diagnostic coverage and repository source policy."""
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 import unittest
 from unittest.mock import patch
@@ -65,11 +63,6 @@ class FinalRequirements(unittest.TestCase):
             reports = check_gpu('splitzip', plugin, folder, folder.parent)
         self.assertEqual(verify.call_count, 6)
         self.assertEqual(len(reports), 6)
-
-    @unittest.skipUnless(shutil.which('node'), 'Node.js is required for the DOM regression')
-    def test_actual_per_cell_batch_labels(self):
-        subprocess.run(['node', str(ROOT / 'tests/test_report_batches.js'),
-                        str(ROOT / 'benchmark/templates/report.js')], check=True, timeout=30)
 
     def test_third_party_sources_are_external(self):
         for package in ('alp', 'chimp', 'elf', 'fse', 'splitzip', 'streamvbyte'):
