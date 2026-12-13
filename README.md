@@ -4,7 +4,7 @@
 
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-
+[![Interactive report](https://img.shields.io/badge/report-interactive-green.svg)](https://hpdss-group.github.io/KVCompBench/)
 
 Compressing the KV cache is one of the most effective ways to cut the memory footprint and data-movement cost of LLM serving. Most widely used approaches quantize the cache and accept some loss of accuracy. KVCompBench studies the complementary, lossless route: codecs that reconstruct every byte exactly, carry no accuracy risk, and stack on top of quantized caches. It benchmarks user-supplied KV caches and tensor states under consistent frame boundaries, correctness checks, and timing rules. BF16 and scaled FP8 support semantic KV paging; other numeric tensor collections can use byte-oriented raw measurements.
 
