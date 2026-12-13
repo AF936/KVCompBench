@@ -42,6 +42,7 @@ class WebsiteSource(unittest.TestCase):
             self.assertIn('function renderPrepHeat()',template)
             self.assertIn("renderTable('prep-heat'",template)
             self.assertIn("'gain',true,'Configuration',true",template)
+            self.assertIn("renderTable('preprocessing-table',report.configs,columns,(row,codec)=>lookup(row,codec,'small'),metric,gain,'Configuration',true)",template)
             self.assertIn("gain?(p.gain-1)*100:p[metric]",template)
             self.assertIn('const GAIN_COLORS=',template)
             self.assertNotIn('id="lookup-details"',template)

@@ -346,7 +346,7 @@ function renderPreprocessingTables(){
  }else{
   const selected=codecs.filter(c=>(group&&group.base||[]).includes(c)||points.some(p=>p.codec===c&&p.scope==='small'));
   const columns=selected.map(c=>({key:c,label:codecLabel(c,selected)+' · '+points.filter(p=>p.codec===c&&p.scope==='small').length+'/'+report.configs.length,title:c}));
-  renderTable('preprocessing-table',report.configs,columns,(row,codec)=>lookup(row,codec,'small'),metric,gain);
+  renderTable('preprocessing-table',report.configs,columns,(row,codec)=>lookup(row,codec,'small'),metric,gain,'Configuration',true);
  }
  renderPrepHeat();
 }
