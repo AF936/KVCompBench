@@ -1,0 +1,6 @@
+{
+  "tier": "optional",
+  "benchmark_dtypes": [
+    "bf16"
+  ]
+}
