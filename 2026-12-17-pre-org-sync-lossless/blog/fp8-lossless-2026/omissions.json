@@ -1,0 +1,1192 @@
+[
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/gzip/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-bit2-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-bit2-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-bit2-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-bit4-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-bit4-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-bit4-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-search-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-search-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-search-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-tupl4-rre-clog-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-tupl4-rre-clog-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/loomkv-repro-bf16/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/loomkv-repro-bf16/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lz4/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/nvcomp-ans/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/nvcomp-bitcomp/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/nvcomp-cascaded/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/nvcomp-deflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/nvcomp-gdeflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/nvcomp-gzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/nvcomp-lz4/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/nvcomp-snappy/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/nvcomp-zstd/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/openzl/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/snappy/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/splitzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/zlib/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/zlib:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/zlib:6/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/zstd:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/zstd:3/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/zstd:9/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-bit2-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-bit4-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-search-cpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-search-cpu-gpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/gzip/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-bit2-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-bit2-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-bit2-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-bit4-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-bit4-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-bit4-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-search-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-search-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-search-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-tupl4-rre-clog-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-tupl4-rre-clog-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-tupl4-rre-clog-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lz4/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/nvcomp-ans/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/nvcomp-bitcomp/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/nvcomp-cascaded/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/nvcomp-deflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/nvcomp-gdeflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/nvcomp-gzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/nvcomp-lz4/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/nvcomp-snappy/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/nvcomp-zstd/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/openzl/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/snappy/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/splitzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/zlib/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/zlib:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/zlib:6/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/zstd:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/zstd:3/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/zstd:9/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-bit2-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-bit4-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-search-cpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-search-cpu-gpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/gzip/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-bit2-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-bit2-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-bit2-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-bit4-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-bit4-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-bit4-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-search-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-search-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-search-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-tupl4-rre-clog-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-tupl4-rre-clog-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-tupl4-rre-clog-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lz4/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/nvcomp-ans/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/nvcomp-bitcomp/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/nvcomp-cascaded/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/nvcomp-deflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/nvcomp-gdeflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/nvcomp-gzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/nvcomp-lz4/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/nvcomp-snappy/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/nvcomp-zstd/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/openzl/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/snappy/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/splitzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/zlib/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/zlib:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/zlib:6/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/zstd:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/zstd:3/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/zstd:9/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-bit2-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-bit4-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-search-cpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-search-cpu-gpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/gzip/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-bit2-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-bit2-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-bit2-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-bit4-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-bit4-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-bit4-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-search-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-search-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-search-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-tupl4-rre-clog-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-tupl4-rre-clog-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/loomkv-repro-bf16/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/loomkv-repro-bf16/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lz4/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/nvcomp-ans/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/nvcomp-bitcomp/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/nvcomp-cascaded/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/nvcomp-deflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/nvcomp-gdeflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/nvcomp-gzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/nvcomp-lz4/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/nvcomp-snappy/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/nvcomp-zstd/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/openzl/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/snappy/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/splitzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/zlib/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/zlib:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/zlib:6/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/zstd:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/zstd:3/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/zstd:9/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-bit2-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-bit4-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-search-cpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-search-cpu-gpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/gzip/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-bit2-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-bit2-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-bit2-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-bit4-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-bit4-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-bit4-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-search-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-search-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-search-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-tupl4-rre-clog-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-tupl4-rre-clog-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-tupl4-rre-clog-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lz4/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/nvcomp-ans/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/nvcomp-bitcomp/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/nvcomp-cascaded/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/nvcomp-deflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/nvcomp-gdeflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/nvcomp-gzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/nvcomp-lz4/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/nvcomp-snappy/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/nvcomp-zstd/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/openzl/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/snappy/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/splitzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/zlib/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/zlib:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/zlib:6/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/zstd:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/zstd:3/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/zstd:9/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-bit2-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-bit4-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-search-cpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-search-cpu-gpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/gzip/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-bit2-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-bit2-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-bit2-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-bit4-rle-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-bit4-rle-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-bit4-rle-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-search-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-search-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-search-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-tupl4-rre-clog-cpu-gpu/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-tupl4-rre-clog-gpu/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-tupl4-rre-clog-gpu/GPU-CPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lz4/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/nvcomp-ans/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/nvcomp-bitcomp/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/nvcomp-cascaded/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/nvcomp-deflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/nvcomp-gdeflate/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/nvcomp-gzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/nvcomp-lz4/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/nvcomp-snappy/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/nvcomp-zstd/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/openzl/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/snappy/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/splitzip/GPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/zlib/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/zlib:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/zlib:6/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/zstd:1/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/zstd:3/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/zstd:9/CPU-GPU",
+    "reason": "CPU-only local runner"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-bit2-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-bit4-rle-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-search-cpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-search-cpu-gpu/CPU-CPU",
+    "reason": "ValueError: Page geometry differs from baseline"
+  },
+  {
+    "table": "CPU-CPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-tupl4-rre-clog-cpu-gpu/CPU-CPU",
+    "reason": "TypeError: 'NoneType' object is not callable"
+  },
+  {
+    "table": "CPU-GPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-search-cpu-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 2752, 131072, 'tensor-bytes-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 2744, 131072, 'tensor-bytes-v1')"
+  },
+  {
+    "table": "CPU-GPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-search-cpu-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 2064, 90816, 'data+fp32-scale-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 2056, 90816, 'data+fp32-scale-v1')"
+  },
+  {
+    "table": "CPU-GPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-search-cpu-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 2064, 90816, 'data+fp32-scale-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 2056, 90816, 'data+fp32-scale-v1')"
+  },
+  {
+    "table": "CPU-GPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-search-cpu-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 15360, 131072, 'tensor-bytes-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 15352, 131072, 'tensor-bytes-v1')"
+  },
+  {
+    "table": "CPU-GPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-search-cpu-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 11776, 90816, 'data+fp32-scale-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 11768, 90816, 'data+fp32-scale-v1')"
+  },
+  {
+    "table": "CPU-GPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-search-cpu-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('CPU-GPU', 'lc-search-self-describing-v1', 11776, 90816, 'data+fp32-scale-v1') vs ('CPU-GPU', 'lc-search-self-describing-v1', 11768, 90816, 'data+fp32-scale-v1')"
+  },
+  {
+    "table": "GPU-GPU\\common_deepseek_bf16\\table.json",
+    "candidate": "common_deepseek_bf16/lc-search-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 2752, 131072, 'tensor-bytes-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 2744, 131072, 'tensor-bytes-v1')"
+  },
+  {
+    "table": "GPU-GPU\\common_deepseek_fp8_e4m3fn\\table.json",
+    "candidate": "common_deepseek_fp8_e4m3fn/lc-search-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 2064, 90816, 'data+fp32-scale-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 2056, 90816, 'data+fp32-scale-v1')"
+  },
+  {
+    "table": "GPU-GPU\\common_deepseek_fp8_e5m2\\table.json",
+    "candidate": "common_deepseek_fp8_e5m2/lc-search-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 2064, 90816, 'data+fp32-scale-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 2056, 90816, 'data+fp32-scale-v1')"
+  },
+  {
+    "table": "GPU-GPU\\common_qwen_bf16\\table.json",
+    "candidate": "common_qwen_bf16/lc-search-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 15360, 131072, 'tensor-bytes-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 15352, 131072, 'tensor-bytes-v1')"
+  },
+  {
+    "table": "GPU-GPU\\common_qwen_fp8_e4m3fn\\table.json",
+    "candidate": "common_qwen_fp8_e4m3fn/lc-search-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 11776, 90816, 'data+fp32-scale-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 11768, 90816, 'data+fp32-scale-v1')"
+  },
+  {
+    "table": "GPU-GPU\\common_qwen_fp8_e5m2\\table.json",
+    "candidate": "common_qwen_fp8_e5m2/lc-search-gpu",
+    "reason": "ValueError: Benchmark route mismatch: ('GPU-GPU', 'lc-search-self-describing-v1', 11776, 90816, 'data+fp32-scale-v1') vs ('GPU-GPU', 'lc-search-self-describing-v1', 11768, 90816, 'data+fp32-scale-v1')"
+  }
+]

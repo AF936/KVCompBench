@@ -1,0 +1,27 @@
+{
+  "id": "collection-model-variant",
+  "collection": "collection-id",
+  "title": "Human-readable dataset title",
+  "model": "Model name",
+  "component": "dense_kv",
+  "variant": "bf16",
+  "storage_dtype": "bf16",
+  "page_format": "tensor-bytes-v1",
+  "shape": [1],
+  "axes": ["layer", "token", "dim"],
+  "kv_semantics": "separate",
+  "page_tokens": 1,
+  "block_bytes": 1,
+  "pages": 1,
+  "raw_bytes": 1,
+  "distribution": {
+    "kind": "managed-download",
+    "filename": "dataset.pt",
+    "sha256": "sha256"
+  },
+  "provenance": {
+    "source_file": "source.pt",
+    "quantization_origin": "native_bf16"
+  },
+  "citation": "Provider citation"
+}
