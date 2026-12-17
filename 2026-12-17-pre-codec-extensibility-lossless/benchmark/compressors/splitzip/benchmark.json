@@ -1,0 +1,22 @@
+{
+  "splitzip": {
+    "execution_path": "GPU-GPU",
+    "frame_format": "splitzip-packet-v1",
+    "file": "benchmark_backend.py",
+    "batch_kind": "official-merged-batch",
+    "chunk_size": 1024,
+    "thread_safe": false,
+    "calibration": "first-page-frozen",
+    "packages": [
+      "triton"
+    ],
+    "by_dtype": {
+      "fp8_e4m3fn": {
+        "frame_format": "splitzip-fp8-packet-v1"
+      },
+      "fp8_e5m2": {
+        "frame_format": "splitzip-fp8-packet-v1"
+      }
+    }
+  }
+}
