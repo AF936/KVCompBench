@@ -109,7 +109,7 @@ class DatasetDownload(unittest.TestCase):
 
     def test_packaged_release_has_all_tensors_and_trusted_checksums(self):
         release = data.load_release()
-        self.assertEqual(sum(x['kind'] == 'tensor' for x in release['files']), 86)
+        self.assertEqual(sum(x['kind'] == 'tensor' for x in release['files']), 126)
         self.assertEqual(release['repo'], 'AF936/KVCompBench-KV')
         self.assertEqual(len(release['revision']), 40)
 
@@ -121,10 +121,18 @@ class DatasetDownload(unittest.TestCase):
                          ['common_deepseek_bf16.pt', 'common_qwen_bf16.pt'])
         self.assertEqual(len(tensors('KVCompBench-input')), 6)
         root = 'SCNet-DCU-full-attention-KV-cache'
-        self.assertEqual(len(tensors(root)), 80)
+        self.assertEqual(len(tensors(root)), 120)
+        models = {item['path'].rsplit('/', 1)[0] for item in tensors(root)}
+        self.assertEqual(len(models), 6)
+        self.assertIn(root + '/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8', models)
+        self.assertIn(root + '/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram', models)
+        for directory in models:
+            with self.subTest(directory=directory):
+                self.assertEqual(len(tensors(directory)), 20)
+                files = data.selected_files(release, hf_path=directory)
+                self.assertEqual({i['path'] for i in files if i['kind'] == 'metadata'},
+                                 {directory + '/README.md', root + '/README.md', root + '/manifest.json'})
         model = root + '/Qwen3.8-27B'
-        self.assertEqual(len(tensors(model)), 20)
-        self.assertEqual(len(data.selected_files(release, hf_path=model)), 23)
         for item in release['files']:
             self.assertEqual(data.selected_files(release, hf_path=item['path']), [item])
         for bad in ('', '..', '/absolute', model[:-1], model + '/../x'):

@@ -74,7 +74,9 @@ The legacy `run`, `autoselect`, and `cli` entry points have been removed.
 
 The original inputs come from SQuAD. Each of the six SCNet-DCU configurations includes 20 samples spanning WildChat, LiveCodeBench, and two LongBench-v2 tasks (single-document QA and code repository understanding).
 
-**SCNet-DCU downloads.** The CLI uses a pinned file list. Selecting the SCNet-DCU directory downloads all 80 Qwen3.8 samples (350.86 GiB). You can also select one model or file. The 40 DeepSeek V4.1 Flash samples belong to the same collection and were added after the pinned release. Use [Manual Download](#manual-download) for [1017 (M01)](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8) and [1214 Engram (M02)](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram).
+**SCNet-DCU downloads.** Use the same commands for Qwen3.8 and DeepSeek V4.1 Flash. Select the entire collection, a model directory or a single file. Directory downloads include the relevant READMEs and manifest. A file selection downloads only that file.
+
+If an earlier release left outdated metadata in your input directory, review the reported differences before using `--force`. This replaces mismatched files in the selection after verification and reuses files that already match.
 
 ### Quick Start
 
@@ -112,25 +114,29 @@ python3 kvbench.py data list
 python3 kvbench.py data list --hf-path KVCompBench-input
 python3 kvbench.py data list --hf-path SCNet-DCU-full-attention-KV-cache
 python3 kvbench.py data list --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B
+python3 kvbench.py data list --hf-path SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8
 ```
 
 ### Download a Complete Dataset
 
-Choose one command. **The pinned SCNet-DCU subset requires 350.86 GiB.** To change the destination, append `--output /path/to/input`.
+Choose one command. **The full SCNet-DCU collection requires 355.72 GiB.** To change the destination, append `--output /path/to/input`.
 
 ```bash
 # Original BF16 and FP8 tensors (4.38 GiB)
 python3 kvbench.py data download --hf-path KVCompBench-input
 
-# All four pinned Qwen3.8 configurations (350.86 GiB)
+# All 120 samples across six DeepSeek and Qwen configurations (355.72 GiB)
 python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache
 ```
 
 ### Download a Specific Model
 
 ```bash
-# All 20 samples (82.75 GiB)
+# Qwen3.8-27B (20 samples, 82.75 GiB)
 python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B
+
+# DeepSeek V4.1 Flash 1017 (20 samples, 2.42 GiB)
+python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8
 ```
 
 ### Download a Single File
@@ -138,8 +144,11 @@ python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/Qwe
 ```bash
 python3 kvbench.py data download --hf-path KVCompBench-input/common_qwen_bf16.pt
 python3 kvbench.py data download --hf-path KVCompBench-input/common_qwen_fp8_e4m3fn.pt
-# One SCNet-DCU sample (87 MiB)
+# One Qwen3.8 sample (87 MiB)
 python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B/Qwen3.8-27B-WildChat-4.8M-CHAT-01.pt
+
+# One DeepSeek V4.1 Flash sample (14.2 MiB)
+python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-02.pt
 ```
 
 ### Manual Download
@@ -154,6 +163,7 @@ Use the same selection and output directory as the download. Verification checks
 python3 kvbench.py data verify
 python3 kvbench.py data verify --hf-path KVCompBench-input
 python3 kvbench.py data verify --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B
+python3 kvbench.py data verify --hf-path SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8
 python3 kvbench.py data verify --hf-path KVCompBench-input/common_qwen_fp8_e4m3fn.pt
 ```
 
