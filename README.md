@@ -65,6 +65,8 @@ The legacy `run`, `autoselect`, and `cli` entry points have been removed.
 
 **[Browse and download datasets on Hugging Face](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main)**
 
+**[Browse and download datasets on HF-Mirror](https://hf-mirror.com/datasets/AF936/KVCompBench-KV/tree/main)**
+
 ### Available Datasets
 
 | Collection | KV representation | Files | Size |
@@ -101,8 +103,6 @@ python3 kvbench.py data download --mirror \
 
 The `--mirror` flag can be combined with all existing download options. Both endpoints use the same pinned dataset revision and SHA-256 checksums.
 
-**[Browse and download datasets on HF-Mirror](https://hf-mirror.com/datasets/AF936/KVCompBench-KV/tree/main)**
-
 HF-Mirror is a third-party service. Availability may vary by network.
 
 ### Browse Available Files
@@ -114,7 +114,6 @@ python3 kvbench.py data list
 python3 kvbench.py data list --hf-path KVCompBench-input
 python3 kvbench.py data list --hf-path SCNet-DCU-full-attention-KV-cache
 python3 kvbench.py data list --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B
-python3 kvbench.py data list --hf-path SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8
 ```
 
 ### Download a Complete Dataset
@@ -132,11 +131,8 @@ python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache
 ### Download a Specific Model
 
 ```bash
-# Qwen3.8-27B (20 samples, 82.75 GiB)
+# All 20 samples (82.75 GiB)
 python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B
-
-# DeepSeek V4.1 Flash 1017 (20 samples, 2.42 GiB)
-python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8
 ```
 
 ### Download a Single File
@@ -144,11 +140,8 @@ python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/Dee
 ```bash
 python3 kvbench.py data download --hf-path KVCompBench-input/common_qwen_bf16.pt
 python3 kvbench.py data download --hf-path KVCompBench-input/common_qwen_fp8_e4m3fn.pt
-# One Qwen3.8 sample (87 MiB)
+# One SCNet-DCU sample (87 MiB)
 python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B/Qwen3.8-27B-WildChat-4.8M-CHAT-01.pt
-
-# One DeepSeek V4.1 Flash sample (14.2 MiB)
-python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-02.pt
 ```
 
 ### Manual Download
@@ -163,7 +156,6 @@ Use the same selection and output directory as the download. Verification checks
 python3 kvbench.py data verify
 python3 kvbench.py data verify --hf-path KVCompBench-input
 python3 kvbench.py data verify --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B
-python3 kvbench.py data verify --hf-path SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8
 python3 kvbench.py data verify --hf-path KVCompBench-input/common_qwen_fp8_e4m3fn.pt
 ```
 
