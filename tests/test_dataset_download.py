@@ -31,13 +31,33 @@ class DatasetDownload(unittest.TestCase):
         self.item['default'] = True
         self.release = dict(repo='test/data', revision='a' * 40, files=[self.item])
 
+    def test_download_sources_and_selections(self):
+        for index, (endpoint, options) in enumerate([
+            ('https://huggingface.co', []),
+            ('https://hf-mirror.com', ['--mirror', '--hf-path', self.item['path']]),
+            ('https://hf-mirror.com', ['--mirror', '--hf-path', 'KVCompBench-input']),
+            ('https://hf-mirror.com', ['--mirror', '--datasets', 'input', '--force']),
+        ]):
+            with self.subTest(options=options), patch.object(data, 'load_release', return_value=self.release), \
+                    patch.object(data, 'transfer') as transfer:
+                transfer.side_effect = lambda url, part, size, opener: part.write_bytes(self.body)
+                output = self.root / str(index)
+                data.main(['download', '--output', str(output), *options])
+                self.assertEqual(transfer.call_args.args[0],
+                                 f"{endpoint}/datasets/test/data/resolve/{self.release['revision']}/{self.item['path']}")
+
+    def test_mirror_is_download_only(self):
+        for action in ('list', 'verify'):
+            with self.assertRaises(SystemExit):
+                data.main([action, '--mirror'])
+
     def test_resume_download_and_verified_reuse_without_network(self):
         (self.root / 'input.pt.part').write_bytes(self.body[:100])
         def opener(req, timeout):
             self.assertEqual(req.get_header('Range'), 'bytes=100-')
-            self.assertIn('/resolve/' + 'a' * 40 + '/', req.full_url)
+            self.assertTrue(req.full_url.startswith('https://hf-mirror.com/datasets/test/data/resolve/' + 'a' * 40 + '/'))
             return Response(self.body[100:], 206, {'Content-Range': f'bytes 100-{len(self.body)-1}/{len(self.body)}'})
-        data.download_file(self.release, self.item, self.root, opener=opener)
+        data.download_file(self.release, self.item, self.root, opener=opener, endpoint='https://hf-mirror.com')
         self.assertEqual((self.root / 'input.pt').read_bytes(), self.body)
         self.assertFalse((self.root / 'input.pt.part').exists())
         data.download_file(self.release, self.item, self.root,

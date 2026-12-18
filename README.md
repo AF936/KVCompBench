@@ -84,6 +84,25 @@ From the KVCompBench repository root on the `KVCompBench-lossless` branch, downl
 python3 kvbench.py data download
 ```
 
+### Downloading from Mainland China
+
+If Hugging Face is inaccessible from your network, use the `--mirror` flag to download from [HF-Mirror](https://hf-mirror.com/).
+
+```bash
+# Download the default BF16 tensors via HF-Mirror
+python3 kvbench.py data download --mirror
+
+# Download a specific file via HF-Mirror
+python3 kvbench.py data download --mirror \
+  --hf-path KVCompBench-input/common_qwen_fp8_e4m3fn.pt
+```
+
+The `--mirror` flag can be combined with all existing download options. Both endpoints use the same pinned dataset revision and SHA-256 checksums.
+
+**[Browse and download datasets on HF-Mirror](https://hf-mirror.com/datasets/AF936/KVCompBench-KV/tree/main)**
+
+HF-Mirror is a third-party service. Availability may vary by network.
+
 ### Browse Available Files
 
 Copy a repository-relative path from the listing. A directory selects its contents and accompanying metadata. A file selects only that file.
