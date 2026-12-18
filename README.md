@@ -70,13 +70,11 @@ The legacy `run`, `autoselect`, and `cli` entry points have been removed.
 | Collection | KV representation | Files | Size |
 |---|---|---:|---:|
 | [KVCompBench-input](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/KVCompBench-input) · Qwen3-32B and DeepSeek-V4-Flash | BF16 and scaled FP8 (E4M3FN, E5M2) | 6 | 4.38 GiB |
-| [SCNet-DCU](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache) · four Qwen3.8 configurations | Dense BF16 | 80 | 350.86 GiB |
-| [DeepSeek V4.1 Flash 1017 (M01)](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8) | Native KV snapshots | 20 | 2.42 GiB |
-| [DeepSeek V4.1 Flash 1214 Engram (M02)](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram) | Native KV snapshots | 20 | 2.44 GiB |
+| [SCNet-DCU](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache) · four Qwen3.8 and two DeepSeek V4.1 Flash configurations | Dense BF16 and native KV snapshots | 120 | 355.72 GiB |
 
 The original inputs come from SQuAD. Each of the six SCNet-DCU configurations includes 20 samples spanning WildChat, LiveCodeBench, and two LongBench-v2 tasks (single-document QA and code repository understanding).
 
-**CLI coverage.** The pinned release includes the six original files and 80 Qwen3.8 samples. For the 40 DeepSeek V4.1 Flash samples, use the model links above and follow [Manual Download](#manual-download). These files are outside the current `data list`, `download` and `verify` commands.
+**SCNet-DCU downloads.** The CLI uses a pinned file list. Selecting the SCNet-DCU directory downloads all 80 Qwen3.8 samples (350.86 GiB). You can also select one model or file. The 40 DeepSeek V4.1 Flash samples belong to the same collection and were added after the pinned release. Use [Manual Download](#manual-download) for [1017 (M01)](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8) and [1214 Engram (M02)](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram).
 
 ### Quick Start
 
