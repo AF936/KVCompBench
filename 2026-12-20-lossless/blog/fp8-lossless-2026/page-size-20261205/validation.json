@@ -1,0 +1,9 @@
+{
+  "configurations": 56,
+  "source_files": 4,
+  "verified_page_roundtrips": 1603884,
+  "independent_frame_and_tail_counts": "passed",
+  "source_manifest_hash_checks": "passed",
+  "byte_accounting": "passed",
+  "all_pages_byte_exact": true
+}

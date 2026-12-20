@@ -1,0 +1,29 @@
+{
+  "schema": "kvcompbench.result.v1",
+  "identity": {
+    "dataset": "dataset",
+    "codec": "codec",
+    "execution_path": "CPU-CPU",
+    "page_tokens": 0,
+    "block_bytes": 0,
+    "timing_version": "timing-version"
+  },
+  "correctness": {
+    "status": "pass",
+    "blocks": 1,
+    "verified_blocks": 1,
+    "validation_only": false
+  },
+  "storage": {
+    "raw_bytes": 1,
+    "compressed_bytes": 1,
+    "compression_ratio": 1.0,
+    "storage_saved_fraction": 0.0
+  },
+  "serving": {
+    "encode_mib_s": null,
+    "decode_mib_s": null,
+    "encode_page_mib_s": null,
+    "decode_page_mib_s": null
+  }
+}

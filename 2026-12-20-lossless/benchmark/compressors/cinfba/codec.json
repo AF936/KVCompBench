@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "codecs": [
+    {
+      "name": "cinfba",
+      "kind": "python",
+      "version": "0.3.0",
+      "file": "api.py",
+      "interface": "context",
+      "compress": "compress",
+      "decompress": "decompress",
+      "device": "gpu",
+      "dtypes": [
+        "bf16"
+      ],
+      "description": "c∞ba (cinfba): GPU-only batched row-major encoder/decoder using 12-byte BF16 records, per-row centers, and a global escape sidecar."
+    }
+  ]
+}
