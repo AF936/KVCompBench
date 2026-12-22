@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "AF936/KVCompBench-KV",
-  "revision": "5e2622db518edf3f7b03baf105c0a1dc93bcb791",
+  "revision": "bc99ef6aa8850b7f8a2197f51cd74e9554ed4949",
   "files": [
     {
       "name": "LICENSE-DATA",
@@ -1392,17 +1392,164 @@
       "kind": "metadata"
     },
     {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-01.pt",
+      "bytes": 4595867997,
+      "sha256": "ee14d67e76c95e84e982447f9931f6f253d4241bd59263c85a0942bd9c42158b",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-02.pt",
+      "bytes": 9505420133,
+      "sha256": "c232a7cbf4a8bee29f9b6c4a50c3ef91a639114e485aa76b184b5ac8915898f4",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-03.pt",
+      "bytes": 14425934701,
+      "sha256": "088505fab390b95c11ac3207076bb4d7cd09960980a9babf077ca5221e14e496",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-04.pt",
+      "bytes": 17357037421,
+      "sha256": "8567e33b85f054f926f61da269d7ad7dab611ad8930551bc76f0b9d4b310659a",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-05.pt",
+      "bytes": 21642090349,
+      "sha256": "f95a333a571b799f3386aef9784f64f3ceee3349405b1c1489f020022348c4c0",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-01.pt",
+      "bytes": 2338685093,
+      "sha256": "e8963b16e71f4fc688110f8d404c614f55aebab2457c7520741eb3068e39db37",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-02.pt",
+      "bytes": 3342915749,
+      "sha256": "c69b5790dc3312f236e06f07cff6b968029086ebc8b2258bb4c0a51a1d9a1981",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-03.pt",
+      "bytes": 5858883753,
+      "sha256": "29142a1c1aebe493cfbc7d26153e875bc6bf7001f849d91a5c7550d0aaed19bd",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-04.pt",
+      "bytes": 14352971447,
+      "sha256": "2f9f345710fbe05feb74e20c8e8be9f847f370a46ac14cd8ffcd26d9791ca1a6",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-05.pt",
+      "bytes": 20577296567,
+      "sha256": "1254330484ecb12b62cfe2ef8313cf58facb7e13b69d62861d2eac9a52556d62",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-01.pt",
+      "bytes": 204784463,
+      "sha256": "2d1f6e1ff0b28de4bcd9c0f83bb7f5168ca2eb4eca53886c7c64a71ff6fbc957",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-02.pt",
+      "bytes": 253935698,
+      "sha256": "cd848a6caec3f628fd0fe2f1fc8269a33fe4b21acf67953ac664a1fbfc976791",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-03.pt",
+      "bytes": 346217810,
+      "sha256": "2048a9de38238c8cc2815b2731fa7b0162fdf9a80f24467737594c66a2fc3d00",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-04.pt",
+      "bytes": 889666898,
+      "sha256": "cf7d3e2fc2f7e83bc8fa9959ed49d6aa0525de7f8ff579d1549beca89d57dff2",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-05.pt",
+      "bytes": 1702324562,
+      "sha256": "caa6a47e199b2f43b39897e07ae7978da7534645eb749487c285125251ddbb70",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-01.pt",
+      "bytes": 93093546,
+      "sha256": "0ffba036ebd3e1025934a2a3c943eda0484364c542869312a747b78e8eeb8ebd",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-02.pt",
+      "bytes": 184117674,
+      "sha256": "faf77815399b1c40a22bda8bad6a7b78e36f2df0d9d3f88381e91f2c1db45209",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-03.pt",
+      "bytes": 802686378,
+      "sha256": "ec7792e982caaab205b7f795b397e01c792d81eb3fadc65d3afbf64f0cfcf8d0",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-04.pt",
+      "bytes": 845637546,
+      "sha256": "6e65d7c1fdc7755de5529f4cb73e57e8ec1c54026d0bec1aebb8163e4e94745d",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-05.pt",
+      "bytes": 874032042,
+      "sha256": "0ee993a6fcd2588205eef507f04df7adfd711983ecd6d0edb30754f417c1c063",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/README.md",
+      "path": "SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8/README.md",
+      "bytes": 7686,
+      "sha256": "71d72843f8905e69f59aa23a2af56250e6475b612e6693986e7f9ae267f86e0e",
+      "kind": "metadata"
+    },
+    {
       "name": "SCNet-DCU-full-attention-KV-cache/README.md",
       "path": "SCNet-DCU-full-attention-KV-cache/README.md",
-      "bytes": 5337,
-      "sha256": "1e250c7d2bd92fff86f937f4830313c84ab4114decb5bfdac51e1e17c0b717b1",
+      "bytes": 5842,
+      "sha256": "40cf45702354dc6b9697f20697c165e241c27c7ee0e0fe0d9bfa2d0caaa89932",
       "kind": "metadata"
     },
     {
       "name": "SCNet-DCU-full-attention-KV-cache/manifest.json",
       "path": "SCNet-DCU-full-attention-KV-cache/manifest.json",
-      "bytes": 628651,
-      "sha256": "c49d68c0e6738a7fc18d6e1097eb1560af0f113768166a348257117fee56351b",
+      "bytes": 678241,
+      "sha256": "77d8a4e0f0285d538f997d4c555a71e9cd426f3166f40fd983a1a9eaed29871f",
       "kind": "metadata"
     }
   ]
