@@ -16,6 +16,8 @@ function validateResults(report){
 }
 function defaultPublishedIndex(entries){
  if(!Array.isArray(entries)||!entries.length)return -1;
+ const preferred=entries.findIndex(entry=>entry?.default===true);
+ if(preferred>=0)return preferred;
  const preprocessing=entries.findIndex(entry=>entry?.mode==='preprocessing');
  return preprocessing>=0?preprocessing:0;
 }
