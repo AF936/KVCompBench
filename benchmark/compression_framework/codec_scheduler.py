@@ -132,12 +132,17 @@ def run(args,config,out):
     routes={}
     for layout in layouts.values():
         dtype=layout.get('dtype','bf16')
-        for fmt in ({dtype,'bf16'} if layout.get('native_kv') else {dtype}):
+        native_formats = {dtype} if layout.get('native_format') == 'deepseek_allfp8_rows' else ({dtype,'bf16'} if layout.get('native_kv') else {dtype})
+        for fmt in native_formats:
             selected=select_routes(root/'benchmark/compressors',codec_set=c.get('benchmark','codec_set',fallback='core'),execution_device='cpu' if args.cpu_only else c.get('benchmark','execution_device',fallback='cpu'),codecs=args.codecs if args.codecs is not None else c.get('benchmark','codecs',fallback=None),dtype=fmt,skip_incompatible=True)
-            if layout.get('_raw_only') == 'true' or layout['layout'] in ('raw_bundle','tensor_tree'):
+            if layout.get('_raw_only') == 'true' or layout['layout'] in ('raw_bundle','tensor_tree') or layout.get('native_format') == 'deepseek_allfp8_rows':
                 from native_kv_pages import compatible_raw_routes
                 selected=compatible_raw_routes(selected,{})
             routes.update(selected)
+    from native_kv_pages import compatible_raw_routes
+    for layout in layouts.values():
+        if layout.get('native_format') == 'deepseek_allfp8_rows':
+            routes=compatible_raw_routes(routes,{})
     if args.cpu_only:routes={n:r for n,r in routes.items() if r.mode=='CPU-CPU'}
     selected_paths={p.strip() for p in c.get('benchmark','execution_paths',fallback='').split(',') if p.strip()}
     if selected_paths:

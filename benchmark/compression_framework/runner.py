@@ -111,7 +111,7 @@ def main():
         routes=select_routes(root/'benchmark/compressors',codec_set=c.get('benchmark','codec_set',fallback='core'),execution_device='cpu' if args.cpu_only else c.get('benchmark','execution_device',fallback='cpu'),codecs=args.codecs if args.codecs is not None else c.get('benchmark','codecs',fallback=None),dtype=getattr(pages,'route_dtype',pages.dtype),skip_incompatible=True,omitted=dataset_omitted)
         from benchmark_routes import configure_runtime_options
         configure_runtime_options(routes,c)
-        if getattr(pages,'raw_only',False):
+        if getattr(pages,'raw_only',False) or getattr(pages,'page_format',None) == 'deepseek-allfp8-row-v1':
             from native_kv_pages import compatible_raw_routes
             routes=compatible_raw_routes(routes,dataset_omitted)
         if args.cpu_only:routes={name:r for name,r in routes.items() if r.mode=='CPU-CPU'}
