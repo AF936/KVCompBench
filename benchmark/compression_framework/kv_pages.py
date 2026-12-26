@@ -14,6 +14,9 @@ def sibling(name):
 class Pages:
     def __new__(cls, path, config):
         if config.get("native_kv", "false").lower() == "true":
+            from allfp8_native_adapter import AllFP8NativePages, is_allfp8_native
+            if is_allfp8_native(path):
+                return AllFP8NativePages(path, config)
             return sibling('native_kv_pages').NativePages(path, config)
         if config.get("layout") == "raw_bundle":
             return sibling('raw_bundle_pages').RawBundlePages(path, config)
