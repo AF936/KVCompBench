@@ -21,6 +21,11 @@ class Pages:
         TensorTreePages = sibling('tensor_tree_pages').TensorTreePages
         import torch
         value = load_input(path, config)
+        # Official adapter for grouped-scale FP8 offline KV exports.
+        from grouped_fp8_adapter import adapt_grouped_fp8
+        adapted = adapt_grouped_fp8(value, config)
+        if adapted is not None:
+            value, config = adapted
         if isinstance(value, dict) and value.get('schema') == 'kvcompbench.raw-bundle.v1':
             RawBundlePages = sibling('raw_bundle_pages').RawBundlePages
             resolved = dict(config)
