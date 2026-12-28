@@ -97,8 +97,20 @@ footer a:hover{text-decoration:underline}
 .dataset-meta{display:block;font-weight:400;margin-top:3px;color:#7a8799;font-size:12px;line-height:1.35}
 .detail-link{border:1px solid #d9def8;border-radius:8px;padding:5px 9px;background:#f2f4ff;color:#4338ca;font:650 12px/1 inherit;cursor:pointer}
 .detail-link:hover{background:#e8ebff}
-#datasets-section>details>summary{cursor:pointer}
-#datasets-section h2{display:inline}
+#datasets-section{margin-top:8px;font-size:13px}
+#datasets-section>summary{cursor:pointer;color:#475569;font-weight:600}
+#dataset-table{max-height:45vh}
+#native-table .fixed{max-height:68vh}
+#native-table table{border-spacing:2px;font-size:12px}
+#native-table th,#native-table td{padding:3px 4px;width:64px;max-width:64px;border-radius:3px}
+#native-table th:first-child{width:min(330px,43vw);max-width:min(330px,43vw)}
+#native-table thead th{white-space:normal;overflow-wrap:anywhere;line-height:1.15;padding-block:6px;box-shadow:0 2px 0 #e6e8ee}
+#native-table thead th:first-child{z-index:3}
+#native-table .dataset-input{font-size:12px;line-height:1.2;font-weight:600}
+#native-table .dataset-meta{font-size:11px;line-height:1.15;margin-top:1px}
+#native-table .empty{white-space:normal;overflow-wrap:anywhere;font-size:10px}
+#native-table tbody tr:hover th{background:#eef2ff}
+#native-table tbody tr:hover td{box-shadow:inset 0 0 0 1px #706bac}
 #dataset-details{display:grid;gap:10px;margin-top:12px}
 details.collection{border:1px solid var(--line);border-radius:14px;background:#fbfcfe}
 details.collection>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;cursor:pointer;color:#172033;font-weight:650;list-style:none}
@@ -131,14 +143,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <header class="page-head">
 <div><p class="eyebrow">KVCompBench</p><h1>Lossless KV Cache Benchmark and Configuration Selection</h1><p class="sub">Compare lossless compression ratios and throughput across datasets, execution paths and preprocessing methods, with Pareto frontiers.</p></div><a class="pill" href="https://github.com/AF936/KVCompBench" target="_blank" rel="noopener">GitHub repository</a>
 </header>
-<section id="datasets-section">
-<details>
-<summary><h2>Input datasets</h2></summary>
-<p class="sub">Select an input to filter the charts. Expand its source information for the README, hardware and codec versions.</p>
-<div id="dataset-table"></div>
-<div id="dataset-details"></div>
-</details>
-</section>
+
 <section>
 <div class="section-head">
 <div><h2>Compression ratio and throughput</h2><p class="sub">Higher compression ratios and throughput are better. Throughput uses a logarithmic scale. The shaded region exceeds geometric mean throughput and median compression ratio.</p></div>
@@ -150,6 +155,11 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <div class="input-picker"><div id="current-input" aria-live="polite"></div><select id="dataset" aria-label="Model and dataset"></select></div>
 <button type="button" id="next-input" aria-label="Next input" title="Next input">↓</button>
 </div>
+<details id="datasets-section">
+<summary>All inputs</summary>
+<div id="dataset-table"></div>
+</details>
+<div id="dataset-details"></div>
 <div class="tools"><label class="field" id="config-field">Preprocessing<select id="config"></select></label><label class="check" id="gains-field"><input id="gains" type="checkbox" checked>Show improvements only</label><span class="pill" id="pareto-count" title="Visible / all full-input measurements for this path"></span></div>
 <div class="legend-row" id="pareto-legend"></div>
 <div id="pareto" class="chart"></div>
@@ -158,7 +168,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 </section>
 <section id="benchmark-details">
 <div class="section-head">
-<div><h2>Measurements</h2><p class="sub">Darker cells indicate higher values within each execution path. Hover for measurement details.</p></div>
+<div><h2>Measurements</h2><p class="sub">Scroll within each table to keep codec names visible. Hover for measurement details.</p></div>
 <div class="tools"><span class="switch-label">Decoder</span><div class="route-switch" id="decoder-switch" role="group" aria-label="Decoder"></div><select id="native-decoder" hidden><option value="CPU">CPU</option><option value="GPU">GPU</option></select><span class="switch-label">Metric</span><div class="route-switch" id="metric-switch" role="group" aria-label="Metric"></div><select id="native-metric" hidden><option value="cr">Compression ratio</option><option value="enc">Encode</option><option value="dec">Decode</option><option value="tp">Weighted</option></select></div>
 </div>
 <div id="native-table"></div>
@@ -295,7 +305,10 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
  const body=table.createTBody();
  rows.forEach(row=>{
   const tr=body.insertRow(),th=document.createElement('th');const item=DATASETS.get(row);
-  if(item)renderDatasetName(th,item,true);else th.textContent=rowLabel(row);
+  if(item){
+   renderDatasetName(th,item,true);
+   th.lastChild.textContent=[inputFormat(item),'RAW',item.page_tokens&&item.page_tokens+' tok/page'].filter(Boolean).join(' · ');
+  }else th.textContent=rowLabel(row);
   th.title=item?datasetLabel(row):row;tr.appendChild(th);
   cols.forEach(col=>{
    const td=tr.insertCell(),point=lookup(row,col.key);
@@ -395,7 +408,11 @@ function draw(){
  el('prev-input').disabled=select.selectedIndex<=0;
  el('next-input').disabled=select.selectedIndex>=select.options.length-1;
  current.replaceChildren();
- if(item)renderDatasetName(current,item,RAW_ONLY);
+ if(item){
+  renderDatasetName(current,item,RAW_ONLY);
+  const info=[item.pages&&item.pages+' pages',item.bytes&&humanBytes(item.bytes),item.block_bytes&&humanBytes(item.block_bytes)+'/page'].filter(Boolean);
+  if(info.length)current.lastChild.append(' · '+info.join(' · '));
+ }
  else current.textContent=select.value;
  const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
  const all=group?group.points.filter(p=>p.scope==='full'):[];
