@@ -154,7 +154,30 @@ if(typeof document!=='undefined'){
  const status=el('status'),frame=document.querySelector('iframe'),input=el('files'),select=el('show-results');
  let active='show',version=0,entries=[],templatePromise;
  const cached={show:null,local:null};
- window.addEventListener('message',event=>{const d=event.data;if(event.source===frame.contentWindow&&d?.type==='kvbench-height'&&Number.isFinite(d.height)&&d.height>0&&d.height<200000)frame.style.height=Math.max(400,d.height)+'px';});
+ window.addEventListener('message',event=>{const d=event.data;if(event.source===frame.contentWindow&&d?.type==='kvbench-height'&&Number.isFinite(d.height)&&d.height>0&&d.height<200000){frame.style.height=Math.max(400,d.height)+'px';syncViewport();}});
+ function syncViewport(){
+  if(!frame.hidden&&frame.contentWindow)frame.contentWindow.postMessage({type:'kvbench-viewport',top:-frame.getBoundingClientRect().top,height:window.innerHeight},'*');
+ }
+ window.addEventListener('scroll',syncViewport,{passive:true});
+ window.addEventListener('resize',syncViewport);
+ frame.addEventListener('load',syncViewport);
+ function followViewport(){
+  // The iframe spans the whole report, so its vh and scroll position differ from the reader's.
+  let top=0,height=0;
+  function pinHeaders(){
+   for(const box of document.querySelectorAll('#native-table .fixed')){
+    box.style.maxHeight=Math.round(height*.68)+'px';
+    const offset=Math.max(0,Math.min(top-box.getBoundingClientRect().top,box.clientHeight-box.querySelector('thead').offsetHeight));
+    box.style.setProperty('--codec-top',offset+'px');
+   }
+  }
+  window.addEventListener('message',event=>{
+   const d=event.data;
+   if(event.source!==parent||d?.type!=='kvbench-viewport'||!Number.isFinite(d.top)||!Number.isFinite(d.height)||d.height<=0)return;
+   top=d.top;height=d.height;pinHeaders();
+  });
+  new MutationObserver(()=>{if(height)pinHeaders();}).observe(document.getElementById('native-table'),{childList:true});
+ }
  const reset=()=>{frame.srcdoc='';frame.hidden=true;};
  const switchTab=source=>{
   active=source;version++;reset();
@@ -169,7 +192,7 @@ if(typeof document!=='undefined'){
   templatePromise??=fetch('template.html').then(async r=>{if(!r.ok)throw Error('Unable to load report template');return r.text();}).catch(e=>{templatePromise=null;throw e;});
   const template=await templatePromise;if(ticket!==version)return;
   const embedded=template.replace('<header class="page-head">','<header class="page-head" style="display:none">');
-  const documentSource=embedded.replace('__REPORT_DATA__',()=>JSON.stringify(report).replace(/</g,'\\u003c'));frame.hidden=false;frame.srcdoc=documentSource.replace('</html>', '<script>const sendHeight=()=>parent.postMessage({type:"kvbench-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height+40)},"*");new ResizeObserver(sendHeight).observe(document.querySelector("main"));window.addEventListener("load",sendHeight);setTimeout(sendHeight,200);</script></html>');frame.hidden=false;
+  const documentSource=embedded.replace('__REPORT_DATA__',()=>JSON.stringify(report).replace(/</g,'\\u003c'));frame.hidden=false;frame.srcdoc=documentSource.replace('</html>', '<style>#native-table thead th{top:var(--codec-top,0px)}</style><script>('+followViewport.toString()+')();const sendHeight=()=>parent.postMessage({type:"kvbench-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height+40)},"*");new ResizeObserver(sendHeight).observe(document.querySelector("main"));window.addEventListener("load",sendHeight);setTimeout(sendHeight,200);</script></html>');frame.hidden=false;
   status.textContent=report.codecCount!==undefined?label+' · '+report.datasets.length+' datasets · '+report.codecCount+' codecs · '+report.conflicts+' conflicts'+
    (report.reweighted?' · Throughput recalculated with encode weight '+report.encode_weight:'')+
    (report.environmentWarning?' · Measurement environments differ':''):label+' · '+report.groups.length+' groups · '+report.datasets.length+' input datasets';
