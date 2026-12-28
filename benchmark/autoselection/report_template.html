@@ -291,7 +291,7 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
  }
  const table=document.createElement('table');node.appendChild(table);
  const header=table.createTHead().insertRow();
- [{label:corner||'Configuration / input',title:''},...cols].forEach(col=>{const th=document.createElement('th');th.textContent=col.label;th.title=col.title||col.label;header.appendChild(th);});
+ [{label:corner||'Input',title:''},...cols].forEach(col=>{const th=document.createElement('th');th.textContent=col.label;th.title=col.title||col.label;header.appendChild(th);});
  const body=table.createTBody();
  rows.forEach(row=>{
   const tr=body.insertRow(),th=document.createElement('th');const item=DATASETS.get(row);
