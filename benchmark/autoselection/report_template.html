@@ -87,7 +87,8 @@ footer a:hover{text-decoration:underline}
 #dataset-table th:nth-child(7),#dataset-table td:nth-child(7){width:9%}
 #dataset-table tbody tr:last-child td{border-bottom:0}
 .dataset-input{display:block;color:#172033;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
-.dataset-meta{display:block;margin-top:3px;color:#7a8799;font-size:12px;line-height:1.35}
+.fixed table:has(.dataset-input) th:first-child{width:min(400px,55vw);max-width:min(400px,55vw)}
+.dataset-meta{display:block;font-weight:400;margin-top:3px;color:#7a8799;font-size:12px;line-height:1.35}
 .detail-link{border:1px solid #d9def8;border-radius:8px;padding:5px 9px;background:#f2f4ff;color:#4338ca;font:650 12px/1 inherit;cursor:pointer}
 .detail-link:hover{background:#e8ebff}
 #datasets-section>details>summary{cursor:pointer}
@@ -282,7 +283,9 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
  [{label:corner||'Configuration / input',title:''},...cols].forEach(col=>{const th=document.createElement('th');th.textContent=col.label;th.title=col.title||col.label;header.appendChild(th);});
  const body=table.createTBody();
  rows.forEach(row=>{
-  const tr=body.insertRow(),th=document.createElement('th');th.textContent=rowLabel(row);th.title=row;tr.appendChild(th);
+  const tr=body.insertRow(),th=document.createElement('th');const item=DATASETS.get(row);
+  if(item)renderDatasetName(th,item);else th.textContent=rowLabel(row);
+  th.title=item?datasetLabel(row):row;tr.appendChild(th);
   cols.forEach(col=>{
    const td=tr.insertCell(),point=lookup(row,col.key);
    if(point&&!point.status&&gain&&!Number.isFinite(point.gain)){td.textContent='No baseline';td.className='empty';return;}
@@ -431,6 +434,13 @@ function inputFileName(item){
  const value=item.input_collection?.file||item.input_file||item.display_name||item.original_id||item.id;
  return String(value).split('/').pop();
 }
+function renderDatasetName(name,item){
+ const title=document.createElement('strong'),meta=document.createElement('span');
+ title.className='dataset-input';title.textContent=(item.comparison_source?item.comparison_source+' · ':'')+inputFileName(item);
+ const geometry=item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
+ meta.className='dataset-meta';meta.textContent=[item.input_collection?.name,geometry,item.layout||'—'].filter(Boolean).join(' · ');
+ name.append(title,meta);
+}
 function renderDatasets(){
  const node=el('dataset-table');const list=report.datasets||[];
  if(!node||!list.length){if(node)node.hidden=true;return;}
@@ -441,11 +451,7 @@ function renderDatasets(){
  const body=table.createTBody();
  list.forEach(item=>{
   const row=body.insertRow();row.dataset.id=item.id;
-  const name=row.insertCell(),title=document.createElement('strong'),meta=document.createElement('span');
-  title.className='dataset-input';title.textContent=(item.comparison_source?item.comparison_source+' · ':'')+inputFileName(item);
-  const geometry=item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
-  meta.className='dataset-meta';meta.textContent=[item.input_collection?.name,geometry,item.layout||'—'].filter(Boolean).join(' · ');
-  name.append(title,meta);
+  const name=row.insertCell();renderDatasetName(name,item);
   name.title=(item.sha256?'SHA-256 '+item.sha256+'\n':'')+'Configuration: '+[item.layout_config&&('layout '+item.layout_config),item.page_tokens_config&&(item.page_tokens_config+' tokens/page'),item.axes&&('axes '+item.axes)].filter(Boolean).join(' · ');
   [item.dtype_label||item.storage_dtype||'—',item.pages,humanBytes(item.bytes),humanBytes(item.block_bytes),item.routes.join(' · ')].forEach(text=>{const cell=row.insertCell();cell.textContent=text;});
   row.tabIndex=0;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click();}};
