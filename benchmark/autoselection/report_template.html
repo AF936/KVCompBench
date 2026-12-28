@@ -90,6 +90,8 @@ footer a:hover{text-decoration:underline}
 .dataset-meta{display:block;margin-top:3px;color:#7a8799;font-size:12px;line-height:1.35}
 .detail-link{border:1px solid #d9def8;border-radius:8px;padding:5px 9px;background:#f2f4ff;color:#4338ca;font:650 12px/1 inherit;cursor:pointer}
 .detail-link:hover{background:#e8ebff}
+#datasets-section>details>summary{cursor:pointer}
+#datasets-section h2{display:inline}
 #dataset-details{display:grid;gap:10px;margin-top:12px}
 details.collection{border:1px solid var(--line);border-radius:14px;background:#fbfcfe}
 details.collection>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;cursor:pointer;color:#172033;font-weight:650;list-style:none}
@@ -123,11 +125,12 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <div><p class="eyebrow">KVCompBench</p><h1>Lossless KV Cache Benchmark and Configuration Selection</h1><p class="sub">Compare lossless compression ratios and throughput across datasets, execution paths and preprocessing methods, with Pareto frontiers.</p></div><a class="pill" href="https://github.com/AF936/KVCompBench" target="_blank" rel="noopener">GitHub repository</a>
 </header>
 <section id="datasets-section">
-<div class="section-head">
-<div><h2>Input datasets</h2><p class="sub">Select an input to filter the charts. Expand its source information for the README, hardware and codec versions.</p></div>
-</div>
+<details>
+<summary><h2>Input datasets</h2></summary>
+<p class="sub">Select an input to filter the charts. Expand its source information for the README, hardware and codec versions.</p>
 <div id="dataset-table"></div>
 <div id="dataset-details"></div>
+</details>
 </section>
 <section>
 <div class="section-head">
