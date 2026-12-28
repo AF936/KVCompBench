@@ -1,4 +1,29 @@
 "use strict";
+function parseManifest(text){
+ const rows=[],result=new Map();
+ let row=[],cell='',quoted=false;
+ text=text.replace(/^\uFEFF/,'')+'\n';
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(c==='"'){
+   if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;
+  }else if(!quoted&&(c===','||c==='\n')){
+   row.push(cell.trim());cell='';
+   if(c==='\n'){if(row.some(Boolean))rows.push(row);row=[];}
+  }else cell+=c;
+ }
+ if(quoted)throw Error('Unclosed CSV quote');
+ const header=rows.shift()||[];
+ const fields=['model','dataset','category','sample_id','sample','precision','quantization','component','encoding'];
+ for(const values of rows){
+  const get=key=>values[header.indexOf(key)];
+  const path=(get('input_file')||get('path')||'').replaceAll('\\','/').trim();
+  if(!path||result.has(path))throw Error('Missing or duplicate manifest path: '+path);
+  result.set(path,Object.fromEntries(fields.filter(get).map(k=>[k,get(k)])));
+ }
+ if(!result.size)throw Error('Empty manifest');
+ return result;
+}
 function validateResults(report){
  if(!report||report.schema!=='kvcompbench.results.v1')throw Error('Select a benchmark results.json file (kvcompbench.results.v1)');
  if(!['raw','preprocessing'].includes(report.mode))throw Error('Unknown benchmark mode');
@@ -148,7 +173,7 @@ function mergeLocalReports(items){
  merged.configs=[...configs];
  return validateResults(merged);
 }
-if(typeof module!=='undefined')module.exports={validateResults,defaultPublishedIndex,mergeLocalReports};
+if(typeof module!=='undefined')module.exports={parseManifest,validateResults,defaultPublishedIndex,mergeLocalReports};
 if(typeof document!=='undefined'){
  const el=id=>document.getElementById(id);
  const status=el('status'),frame=document.querySelector('iframe'),input=el('files'),select=el('show-results');
@@ -253,18 +278,28 @@ if(typeof document!=='undefined'){
  async function importLocal(files,generation){
   if(generation!==localGeneration)return;
   let added=0;const errors=[],first=localReports.length;
+  const csv=files.filter(f=>/\.csv$/i.test(f.name));
+  if(csv.length>1||files.length===csv.length)throw Error('Select results.json with one optional manifest.csv');
+  const manifest=csv.length?parseManifest(await csv[0].text()):null;
+  let matches=0;
   for(const file of files){try{
+   if(file===csv[0])continue;
    if(file.size>500*1024*1024&&!window.confirm(
     file.name+' exceeds 500 MiB. Loading it may use a lot of memory or make this tab unresponsive. Continue?'
    )){errors.push(file.name+': canceled');continue;}
    const report=validateResults(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
    if(generation!==localGeneration)return;
+   if(manifest)for(const d of report.datasets){
+    const key=String(d.input_file||d.input_collection?.file||'').replaceAll('\\','/');
+    if(manifest.has(key)){d.comparison={...d.comparison,...manifest.get(key)};matches++;}
+   }
    const label=localReportLabel(file.name,report,localReports.length);
    localReports.push({report,label,source:file.name,mergeSelected:true});added++;
   }catch(e){errors.push(file.name+': '+e.message);}}
   if(generation!==localGeneration)return;
   updateLocalList();
   el('local-note').textContent=added+' added · '+localReports.length+' imported report'+(localReports.length===1?'':'s')+(errors.length?'. Skipped '+errors.join('; '):'');
+  if(manifest)el('local-note').textContent+=' · '+matches+' manifest matches';
   if(added){localSelect.value=String(first);await openLocal();}
  }
  function addLocal(files){

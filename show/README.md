@@ -24,3 +24,26 @@ Open `http://localhost:8000`. The build copies only files named `results.json` f
 Pushing this directory to `KVCompBench-lossless` triggers the `Publish report website` workflow. After deployment, the online viewer includes the selected results; no manual catalog edit is needed.
 
 The website also supports opening a local `results.json`. The file remains in the browser and is not uploaded or added to the public showcase.
+
+## Adding comparison labels to existing measurements
+
+Place an optional UTF-8 `manifest.csv` beside `show/<experiment>/results.json`
+and rebuild the site, or select the JSON and CSV together in Local results.
+No tensors or benchmark rerun are required. See [the experiments manifest](experiments/manifest.csv).
+
+```csv
+input_file,model,category,sample_id,precision,quantization,component
+run/FP8-online/Qwen/cache.pt,Qwen,CHAT,01,E4M3,Online,KV
+run/FP8-offline/Qwen/cache.pt,Qwen,CHAT,01,E4M3,Offline,KV
+```
+
+Use the complete relative `input_file` from each JSON dataset. Duplicate keys are invalid.
+Only fill fields you want to override. The optional `dataset` column carries the full source name.
+Input collections also accept collection-relative `path` and the inventory fields `sample` and `encoding`.
+The benchmark snapshots these labels under `input_collection.comparison`.
+Report export applies baseline and then output manifests to `comparison`.
+Site builds and browser imports override these fields without editing the source JSON.
+Quantization describes the run. Precision describes the individual component.
+
+In Measurements, check rows in the desired order and choose Compare selected.
+Compare by uses the first checked input or the current chart input as its reference.
