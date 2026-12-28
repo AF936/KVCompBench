@@ -2,7 +2,13 @@
 <title>Lossless KV Cache Benchmark and Configuration Selection</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..700&display=swap">
 <style>
-label.field:has(#dataset){display:none}
+.input-nav{display:flex;align-items:center;gap:8px;margin:12px 0}
+.input-nav button{border:1px solid #dfe3f4;background:#f3f4fb;color:#494681;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}
+.input-nav button:disabled{opacity:.4;cursor:default}
+.input-picker{position:relative;flex:1;min-width:0;padding:9px 32px 9px 12px;border:1px solid #dfe3f4;border-radius:12px;background:#f8f9ff}
+.input-picker:after{content:'▾';position:absolute;right:12px;top:calc(50% - 10px);pointer-events:none}
+.input-picker:focus-within{outline:2px solid #706bac}
+#dataset{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 [hidden]{display:none!important}
 :root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"Noto Sans SC",sans-serif;font-family:var(--font)}
 *{box-sizing:border-box}
@@ -139,7 +145,12 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <div class="route-switch" id="route-switch" role="group" aria-label="Execution path"></div>
 <select id="route" hidden></select>
 </div>
-<div class="tools"><label class="field">Dataset<select id="dataset"></select></label><label class="field" id="config-field">Preprocessing<select id="config"></select></label><label class="check" id="gains-field"><input id="gains" type="checkbox" checked>Show improvements only</label><span class="pill" id="pareto-count" title="Visible / all full-input measurements for this path"></span></div>
+<div class="input-nav">
+<button type="button" id="prev-input" aria-label="Previous input" title="Previous input">↑</button>
+<div class="input-picker"><div id="current-input" aria-live="polite"></div><select id="dataset" aria-label="Model and dataset"></select></div>
+<button type="button" id="next-input" aria-label="Next input" title="Next input">↓</button>
+</div>
+<div class="tools"><label class="field" id="config-field">Preprocessing<select id="config"></select></label><label class="check" id="gains-field"><input id="gains" type="checkbox" checked>Show improvements only</label><span class="pill" id="pareto-count" title="Visible / all full-input measurements for this path"></span></div>
 <div class="legend-row" id="pareto-legend"></div>
 <div id="pareto" class="chart"></div>
 <p class="hint">Click a legend item to toggle a codec; double-click to isolate it.</p>
@@ -284,7 +295,7 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
  const body=table.createTBody();
  rows.forEach(row=>{
   const tr=body.insertRow(),th=document.createElement('th');const item=DATASETS.get(row);
-  if(item)renderDatasetName(th,item);else th.textContent=rowLabel(row);
+  if(item)renderDatasetName(th,item,true);else th.textContent=rowLabel(row);
   th.title=item?datasetLabel(row):row;tr.appendChild(th);
   cols.forEach(col=>{
    const td=tr.insertCell(),point=lookup(row,col.key);
@@ -372,7 +383,20 @@ function renderPreprocessingTables(){
  renderPrepHeat();
 }
 function emptyChart(id,text){Plotly.react(id,[],{...baseLayout(),annotations:[{text,xref:'paper',yref:'paper',x:.5,y:.5,showarrow:false,font:{size:14,color:'#64748b'}}],xaxis:{visible:false},yaxis:{visible:false}},plotConfig);}
+for(const [id,step] of [['prev-input',-1],['next-input',1]]){
+ el(id).onclick=()=>{
+  const select=el('dataset');
+  select.selectedIndex+=step;
+  select.dispatchEvent(new Event('change'));
+ };
+}
 function draw(){
+ const select=el('dataset'),current=el('current-input'),item=DATASETS.get(select.value);
+ el('prev-input').disabled=select.selectedIndex<=0;
+ el('next-input').disabled=select.selectedIndex>=select.options.length-1;
+ current.replaceChildren();
+ if(item)renderDatasetName(current,item,RAW_ONLY);
+ else current.textContent=select.value;
  const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
  const all=group?group.points.filter(p=>p.scope==='full'):[];
  const bases=new Map(all.filter(p=>p.config==='native').map(p=>[p.codec,p]));
@@ -434,11 +458,15 @@ function inputFileName(item){
  const value=item.input_collection?.file||item.input_file||item.display_name||item.original_id||item.id;
  return String(value).split('/').pop();
 }
-function renderDatasetName(name,item){
+function inputFormat(item){
+ const dtype=item.dtype_label||item.storage_dtype||'';
+ return dtype.replace(/(?:torch[.])?bfloat16|bf16/gi,'BF16').replace(/(?:torch[.])?(?:float8|fp8)[ _-]*(e4m3|e5m2)(?:fnuz|fn)?/gi,(_,type)=>'FP8 ('+type.toUpperCase()+')');
+}
+function renderDatasetName(name,item,raw=null){
  const title=document.createElement('strong'),meta=document.createElement('span');
  title.className='dataset-input';title.textContent=(item.comparison_source?item.comparison_source+' · ':'')+inputFileName(item);
  const geometry=item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
- meta.className='dataset-meta';meta.textContent=[item.input_collection?.name,geometry,item.layout||'—'].filter(Boolean).join(' · ');
+ meta.className='dataset-meta';meta.textContent=[raw===null?'':inputFormat(item),raw?'RAW':'',item.input_collection?.name,geometry,item.layout].filter(Boolean).join(' · ');
  name.append(title,meta);
 }
 function renderDatasets(){
