@@ -237,7 +237,7 @@ function prettyStem(stem){
  const known={bz2:'bzip2',gzip:'gzip',lz4:'LZ4',lzma:'LZMA',snappy:'Snappy',zlib:'zlib',identity:'Identity',openzl:'OpenZL',zipnn:'ZipNN',huff0:'Huff0',fse:'FSE','delta-zstd':'Delta Zstd',streamvbyte:'StreamVByte',splitzip:'SplitZip'};
  if(known[stem])return known[stem];
  if(stem.startsWith('nvcomp-')){const rest=stem.slice(7);const nv={ans:'ANS',bitcomp:'Bitcomp',cascaded:'Cascade',deflate:'Deflate',gdeflate:'GDeflate',gzip:'gzip',lz4:'LZ4',snappy:'Snappy',zstd:'Zstd'};return 'nv '+(nv[rest]||rest);}
- if(stem.startsWith('lc-')){const rest=stem.slice(3);const lc={'bit2-rle':'bit2','bit4-rle':'bit4',search:'search','tupl4-rre-clog':'tupl4'};return 'LC '+(lc[rest]||rest);}
+ if(stem.startsWith('lc-')){const rest=stem.slice(3);const lc={'bit2-rle':'bit2','bit4-rle':'bit4',search:'Search','tupl4-rre-clog':'tupl4'};return 'LC '+(lc[rest]||rest);}
  return stem;
 }
 function variantMark(name){if(/^loomkv(?:-|$)/i.test(name))return '';if(/-cpu-gpu$/.test(name))return '·double-';if(/-gpu$/.test(name))return '·G';if(/-cpu$/.test(name))return '·C';return '';}
