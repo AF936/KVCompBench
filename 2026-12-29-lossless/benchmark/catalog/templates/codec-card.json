@@ -1,0 +1,11 @@
+{
+  "id": "codec-id",
+  "package": "package",
+  "kind": "algorithm family",
+  "routes": ["CPU-CPU"],
+  "dtypes": ["bf16"],
+  "recommended_profiles": ["core-cpu"],
+  "parameterization": "Explain parameters that affect compression or timing",
+  "notes": "Limitations, correctness scope and cases where the codec is unsuitable",
+  "citation": "Upstream project citation"
+}

@@ -1,0 +1,515 @@
+{
+  "schema": "kvcompbench.results.v1",
+  "mode": "raw",
+  "encode_weight": 0.5,
+  "groups": [
+    {
+      "dataset": "common_deepseek_bf16",
+      "route": "GPU-GPU",
+      "points": [
+        {
+          "codec": "cinfba",
+          "config": "native",
+          "scope": "full",
+          "cr": 1.3112117016725449,
+          "tp": 631.7403253464101,
+          "enc": 629.9315377010882,
+          "dec": 633.559530422865,
+          "measured_pages": 2752,
+          "measured_bytes": 323855360,
+          "calibration_pages": 0
+        }
+      ]
+    },
+    {
+      "dataset": "common_qwen_bf16",
+      "route": "GPU-GPU",
+      "points": [
+        {
+          "codec": "cinfba",
+          "config": "native",
+          "scope": "full",
+          "cr": 1.3139149387518032,
+          "tp": 724.2555696118662,
+          "enc": 763.2490919213312,
+          "dec": 689.0526581603312,
+          "measured_pages": 15360,
+          "measured_bytes": 1996488704,
+          "calibration_pages": 0
+        }
+      ]
+    }
+  ],
+  "configs": [],
+  "datasets": [
+    {
+      "id": "common_deepseek_bf16",
+      "pages": 2752,
+      "block_bytes": 131072,
+      "bytes": 323855360,
+      "page_tokens": "128",
+      "storage_dtype": "bf16",
+      "layout": "kv",
+      "page_format": "tensor-bytes-v1",
+      "quantization_origin": "unspecified",
+      "routes": [
+        "GPU-GPU"
+      ],
+      "model": "",
+      "dtype_label": "BF16",
+      "axes": "layer,token,latent",
+      "kv_semantics": "shared",
+      "layout_config": "kv",
+      "page_tokens_config": "128",
+      "sha256": "e98abf7d79cec53df86dc0f5ec14cae3aa7ab4cd17702878ea3d4220ad6b700d",
+      "shape": [
+        43,
+        7355,
+        512
+      ],
+      "input_metadata": {
+        "contains_only_kv": true,
+        "excluded": [
+          "c4",
+          "c128",
+          "index",
+          "other auxiliary tensors",
+          "native FP8 snapshots"
+        ],
+        "extraction": "kv_cache.window",
+        "format": "common_primary_kv_bf16_v1",
+        "input_adapter": "tensor-v2",
+        "input_collection": {
+          "directory": "",
+          "file": "common_deepseek_bf16.pt",
+          "name": "input",
+          "readme": null
+        },
+        "key_value_shared": true,
+        "page_format": "tensor-bytes-v1",
+        "quantization_origin": "unspecified",
+        "request_row_offsets": [
+          0,
+          905,
+          1820,
+          2733,
+          3669,
+          4586,
+          5524,
+          6445,
+          7355
+        ],
+        "selected_payload": "data",
+        "shape_semantics": [
+          "layer",
+          "token",
+          "latent"
+        ],
+        "source_file": "deepseek_v4_flash_bf16.pt",
+        "source_format": "native_primary_bf16_extraction",
+        "source_sha256": "51e49cf5af579de51c778ed68885da6ca81983e743eea4ec5818b83c26c49700",
+        "source_snapshot_description": "Recomputed pre-quantization values from native write inputs",
+        "storage_dtype": "bf16",
+        "stored_dtype": "torch.bfloat16"
+      },
+      "input_file": "common_deepseek_bf16.pt",
+      "measurement_environment": {
+        "architecture": "x86_64",
+        "capability": [
+          12,
+          0
+        ],
+        "cpu": "INTEL(R) XEON(R) GOLD 6530",
+        "cpu_affinity": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109
+        ],
+        "cuda": "13.0",
+        "cuda_visible_devices": "0",
+        "device": "NVIDIA GeForce RTX 5090",
+        "driver_version": [
+          "GPU-9a8b5ab5-9bf2-4c8f-e0da-f0d40746d48f, NVIDIA GeForce RTX 5090, 610.57.04"
+        ],
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "logical_cpus": 14,
+        "numpy": "2.2.6",
+        "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+        "system": "Linux-6.12.101-compshare-x86_64-with-glibc2.35",
+        "torch": "2.9.1+cu130",
+        "torch_threads": 7,
+        "vram_bytes": 33711521792
+      },
+      "record_count": 0,
+      "original_dtypes": [],
+      "input_collection": {
+        "directory": "",
+        "file": "common_deepseek_bf16.pt",
+        "name": "input",
+        "readme": null
+      },
+      "measurement_environments": [
+        {
+          "codec": "cinfba",
+          "environment": {
+            "architecture": "x86_64",
+            "capability": [
+              12,
+              0
+            ],
+            "cpu": "INTEL(R) XEON(R) GOLD 6530",
+            "cpu_affinity": [
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109
+            ],
+            "cuda": "13.0",
+            "cuda_visible_devices": "0",
+            "device": "NVIDIA GeForce RTX 5090",
+            "driver_version": [
+              "GPU-9a8b5ab5-9bf2-4c8f-e0da-f0d40746d48f, NVIDIA GeForce RTX 5090, 610.57.04"
+            ],
+            "gpu": "NVIDIA GeForce RTX 5090",
+            "logical_cpus": 14,
+            "numpy": "2.2.6",
+            "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+            "system": "Linux-6.12.101-compshare-x86_64-with-glibc2.35",
+            "torch": "2.9.1+cu130",
+            "torch_threads": 7,
+            "vram_bytes": 33711521792
+          },
+          "installation": {
+            "package": "cinfba",
+            "revision": "lossless-gemm-cinfba-gpu-v2",
+            "status": "ready",
+            "compiler_versions": [],
+            "build_configuration": {},
+            "manifest_sha256": "bcb181965842ba0b9a9128f460c83614263fb3280c5db4237c0813ef19c4d681",
+            "recipe_sha256": "5d3a35f6c6e31ee366e81fad0d058a60cd205010d321eebd23adf24570d191e4",
+            "distributions": {
+              "torch": "2.9.1+cu130",
+              "triton": "3.5.1"
+            }
+          }
+        }
+      ],
+      "input_information": {
+        "display_name": [],
+        "model": [],
+        "description": [],
+        "source": []
+      },
+      "display_name": "",
+      "description": "",
+      "source": ""
+    },
+    {
+      "id": "common_qwen_bf16",
+      "pages": 15360,
+      "block_bytes": 131072,
+      "bytes": 1996488704,
+      "page_tokens": "32",
+      "storage_dtype": "bf16",
+      "layout": "kv",
+      "page_format": "tensor-bytes-v1",
+      "quantization_origin": "unspecified",
+      "routes": [
+        "GPU-GPU"
+      ],
+      "model": "",
+      "dtype_label": "BF16",
+      "axes": "layer,kv,batch,head,token,dim",
+      "kv_semantics": "separate",
+      "layout_config": "kv",
+      "page_tokens_config": "32",
+      "sha256": "55ea2ef26d4f5f63af7012ab6927a906c95dc58b6cc48da6493cfdcda6269eea",
+      "shape": [
+        64,
+        2,
+        8,
+        8,
+        952,
+        128
+      ],
+      "input_metadata": {
+        "contains_only_kv": true,
+        "excluded": [
+          "native shared kv_scales",
+          "cached_token_ids",
+          "native FP8 snapshots"
+        ],
+        "extraction": "kv_cache.permute(0,1,2,4,3,5)",
+        "format": "common_primary_kv_bf16_v1",
+        "input_adapter": "tensor-v2",
+        "input_collection": {
+          "directory": "",
+          "file": "common_qwen_bf16.pt",
+          "name": "input",
+          "readme": null
+        },
+        "key_value_shared": false,
+        "page_format": "tensor-bytes-v1",
+        "quantization_origin": "unspecified",
+        "selected_payload": "data",
+        "shape_semantics": [
+          "layer",
+          "kv",
+          "batch",
+          "head",
+          "token",
+          "dim"
+        ],
+        "source_file": "qwen3_32b_bf16.pt",
+        "source_format": "native_primary_bf16_extraction",
+        "source_sha256": "7739c3f31322f1816a25287757438e2a3074f1c0519311b060e5a6776056e8e5",
+        "source_snapshot_description": "native BF16 tensor",
+        "storage_dtype": "bf16",
+        "stored_dtype": "torch.bfloat16"
+      },
+      "input_file": "common_qwen_bf16.pt",
+      "measurement_environment": {
+        "architecture": "x86_64",
+        "capability": [
+          12,
+          0
+        ],
+        "cpu": "INTEL(R) XEON(R) GOLD 6530",
+        "cpu_affinity": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109
+        ],
+        "cuda": "13.0",
+        "cuda_visible_devices": "0",
+        "device": "NVIDIA GeForce RTX 5090",
+        "driver_version": [
+          "GPU-9a8b5ab5-9bf2-4c8f-e0da-f0d40746d48f, NVIDIA GeForce RTX 5090, 610.57.04"
+        ],
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "logical_cpus": 14,
+        "numpy": "2.2.6",
+        "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+        "system": "Linux-6.12.101-compshare-x86_64-with-glibc2.35",
+        "torch": "2.9.1+cu130",
+        "torch_threads": 7,
+        "vram_bytes": 33711521792
+      },
+      "record_count": 0,
+      "original_dtypes": [],
+      "input_collection": {
+        "directory": "",
+        "file": "common_qwen_bf16.pt",
+        "name": "input",
+        "readme": null
+      },
+      "measurement_environments": [
+        {
+          "codec": "cinfba",
+          "environment": {
+            "architecture": "x86_64",
+            "capability": [
+              12,
+              0
+            ],
+            "cpu": "INTEL(R) XEON(R) GOLD 6530",
+            "cpu_affinity": [
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109
+            ],
+            "cuda": "13.0",
+            "cuda_visible_devices": "0",
+            "device": "NVIDIA GeForce RTX 5090",
+            "driver_version": [
+              "GPU-9a8b5ab5-9bf2-4c8f-e0da-f0d40746d48f, NVIDIA GeForce RTX 5090, 610.57.04"
+            ],
+            "gpu": "NVIDIA GeForce RTX 5090",
+            "logical_cpus": 14,
+            "numpy": "2.2.6",
+            "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+            "system": "Linux-6.12.101-compshare-x86_64-with-glibc2.35",
+            "torch": "2.9.1+cu130",
+            "torch_threads": 7,
+            "vram_bytes": 33711521792
+          },
+          "installation": {
+            "package": "cinfba",
+            "revision": "lossless-gemm-cinfba-gpu-v2",
+            "status": "ready",
+            "compiler_versions": [],
+            "build_configuration": {},
+            "manifest_sha256": "bcb181965842ba0b9a9128f460c83614263fb3280c5db4237c0813ef19c4d681",
+            "recipe_sha256": "5d3a35f6c6e31ee366e81fad0d058a60cd205010d321eebd23adf24570d191e4",
+            "distributions": {
+              "torch": "2.9.1+cu130",
+              "triton": "3.5.1"
+            }
+          }
+        }
+      ],
+      "input_information": {
+        "display_name": [],
+        "model": [],
+        "description": [],
+        "source": []
+      },
+      "display_name": "",
+      "description": "",
+      "source": ""
+    }
+  ],
+  "details": {},
+  "raw_only": true,
+  "native_records": [
+    {
+      "dataset": "common_deepseek_bf16",
+      "storage_dtype": "bf16",
+      "page_format": "tensor-bytes-v1",
+      "quantization_origin": "unspecified",
+      "quantization_metrics": "{}",
+      "data_bytes": "323855360",
+      "scale_bytes": "0",
+      "validation_only": "False",
+      "codec": "cinfba",
+      "execution_path": "GPU-GPU",
+      "job_fingerprint": "d651dcf8ee2fd580a01c0d48922d1632fa542854638812e4851a40993a3ab07c",
+      "encode_job": "9d2e977690c40996a672bf94cf988fe47c7e906205e31732ffc133eb09a3f055",
+      "frame_format": "cinfba-batch-v2",
+      "layout": "kv",
+      "page_tokens": "128",
+      "block_bytes": "131072",
+      "cpu_encode_threads": "1",
+      "decode_batch_blocks": "2752",
+      "encode_batch_blocks": "2752",
+      "encode_batch_min_blocks": "2752",
+      "encode_batch_requested_blocks": "2752",
+      "decode_batch_kind": "cinfba-row-batch",
+      "blocks": "2752",
+      "verified_blocks": "2752",
+      "raw_bytes": "323855360",
+      "compressed_bytes": "246989376",
+      "compression_ratio": "1.3112117016725449",
+      "encode_mib_s": "600749.5285998232",
+      "encode_page_mib_s": "938.5740367242079",
+      "decode_mib_s": "604209.4520786905",
+      "decode_page_mib_s": "596.5788235139747",
+      "setup_seconds": "0.0003609512932598591",
+      "timing_version": "codec_call_v4_scaled_fp8_shared_encode",
+      "fingerprint_schema": "layered-measurement-v2",
+      "frames_retained": "False",
+      "encode_timing_scope": "gpu_codec_call_cuda_events_batched",
+      "decode_timing_scope": "gpu_codec_call_cuda_events",
+      "encode_batch_policy": "max",
+      "decode_batch_policy": "max",
+      "batch_selection": "{\"calibrated\": true, \"decode_blocks\": 2752, \"decode_requested\": \"max\", \"encode_blocks\": 2752, \"encode_requested\": \"max\", \"free_vram_bytes\": 33108328448, \"max_raw_bytes\": 1073741824, \"memory_fraction\": 0.5, \"policy\": \"gpu-max-batch-v1\", \"raw_budget_bytes\": 1073741824, \"total_vram_bytes\": 33711521792, \"working_memory_factor\": 8}"
+    },
+    {
+      "dataset": "common_qwen_bf16",
+      "storage_dtype": "bf16",
+      "page_format": "tensor-bytes-v1",
+      "quantization_origin": "unspecified",
+      "quantization_metrics": "{}",
+      "data_bytes": "1996488704",
+      "scale_bytes": "0",
+      "validation_only": "False",
+      "codec": "cinfba",
+      "execution_path": "GPU-GPU",
+      "job_fingerprint": "97b3c4bdc2ffd49b58977313dde9c6fe6a36d007c0fa515b116cc35accc655e7",
+      "encode_job": "b9f0bbe19f52ecf96ed95eb933404e1d1611e79f498bb378c33fc4d96af6b45f",
+      "frame_format": "cinfba-batch-v2",
+      "layout": "kv",
+      "page_tokens": "32",
+      "block_bytes": "131072",
+      "cpu_encode_threads": "1",
+      "decode_batch_blocks": "8192",
+      "encode_batch_blocks": "8192",
+      "encode_batch_min_blocks": "7168",
+      "encode_batch_requested_blocks": "8192",
+      "decode_batch_kind": "cinfba-row-batch",
+      "blocks": "15360",
+      "verified_blocks": "15360",
+      "raw_bytes": "1996488704",
+      "compressed_bytes": "1519496160",
+      "compression_ratio": "1.3139149387518032",
+      "encode_mib_s": "727891.0559857666",
+      "encode_page_mib_s": "1585.841086156991",
+      "decode_mib_s": "657131.8227389633",
+      "decode_page_mib_s": "711.7015040061561",
+      "setup_seconds": "0.0002463487908244133",
+      "timing_version": "codec_call_v4_scaled_fp8_shared_encode",
+      "fingerprint_schema": "layered-measurement-v2",
+      "frames_retained": "False",
+      "encode_timing_scope": "gpu_codec_call_cuda_events_batched",
+      "decode_timing_scope": "gpu_codec_call_cuda_events",
+      "encode_batch_policy": "max",
+      "decode_batch_policy": "max",
+      "batch_selection": "{\"calibrated\": true, \"decode_blocks\": 8192, \"decode_requested\": \"max\", \"encode_blocks\": 8192, \"encode_requested\": \"max\", \"free_vram_bytes\": 32990887936, \"max_raw_bytes\": 1073741824, \"memory_fraction\": 0.5, \"policy\": \"gpu-max-batch-v1\", \"raw_budget_bytes\": 1073741824, \"total_vram_bytes\": 33711521792, \"working_memory_factor\": 8}"
+    }
+  ],
+  "tables": [],
+  "native_omissions": {},
+  "capabilities": [
+    {
+      "dataset": "common_deepseek_bf16.pt",
+      "storage_dtype": "bf16",
+      "codec": "cinfba",
+      "original": "GPU-GPU",
+      "cpu_available": false,
+      "frame_format": "cinfba-batch-v2",
+      "batch_kind": "cinfba-row-batch"
+    },
+    {
+      "dataset": "common_qwen_bf16.pt",
+      "storage_dtype": "bf16",
+      "codec": "cinfba",
+      "original": "GPU-GPU",
+      "cpu_available": false,
+      "frame_format": "cinfba-batch-v2",
+      "batch_kind": "cinfba-row-batch"
+    }
+  ]
+}
