@@ -188,6 +188,12 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <button id="reset-inputs">Reset</button><span id="reference"></span></div></div>
 <div id="native-table"></div>
 </section>
+<section id="tradeoff" hidden>
+<div class="section-head"><h2>Offline FP8 quality and storage</h2><select id="trade-sample" aria-label="Quantization sample"></select></div>
+<p class="sub">Upper left is better. SQNR covers quantized values only. Storage includes scales and Hy4’s unchanged BF16 RoPE. Each marker uses a full CPU-CPU or GPU-GPU measurement.</p>
+<div class="tools" id="trade-key"></div>
+<div id="trade-plots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"></div>
+</section>
 <section id="prep-section">
 <div class="section-head">
 <div><h2>Preprocessing results</h2><p class="sub">Full-input and sampled measurements. Hover over headings for full names.</p></div>
@@ -763,6 +769,44 @@ function changeComponentView(split){
  }
  renderDatasets();renderNativeTables();draw();
 };
+function setupTradeoff(){
+ if(!RAW_ONLY)return;
+ const codecs=['lz4','zstd:3','fse','lzma','nvcomp-ans','zipnn'];
+ const symbols=['circle','square','diamond','triangle-up','cross','x'];
+ const rows=[];
+ for(const d of originalInputs){
+  const meta=d.input_metadata,db=meta?.quantization_metrics?.sqnr_db,n=meta?.computed_tokens;
+  const key=d.original_id||d.id;
+  if(!Number.isFinite(db)||!(n>0)||key.endsWith('__mla_rope'))continue;
+  const model=key.match(/Qwen|GLM|Hy4/i)?.[0],format=inputFormat(d).match(/E4M3|E5M2/)?.[0];
+  const sample=key.match(/(CHAT|CODE|DOC|REPO)-\d+/)?.[0];
+  if(!model||!sample||!format||!key.includes('FP8-offline'))continue;
+  const bundle=totals.find(t=>t.items[0]===d);
+  if(model==='Hy4'&&!bundle)continue;
+  const groups=bundle?.groups||originalGroups.filter(g=>g.dataset===d.id);
+  for(const g of groups)for(const p of g.points){
+   if(!codecs.includes(p.codec)||g.route!==(p.codec==='nvcomp-ans'?'GPU-GPU':'CPU-CPU'))continue;
+   if(p.scope!=='full'||p.config!=='native'||p.measured_bytes!==(bundle?.item||d).bytes||!(p.cr>0))continue;
+   rows.push({model,format,sample,db,bytes:p.measured_bytes/p.cr/n,codec:p.codec,route:g.route});
+  }
+ }
+ if(!rows.length)return;
+ el('tradeoff').hidden=false;
+ const select=el('trade-sample'),models=[...new Set(rows.map(r=>r.model))].sort();
+ for(const s of [...new Set(rows.map(r=>r.sample))].sort())select.add(new Option(s,s));
+ el('trade-key').textContent='🟣 E4M3    🟠 E5M2     '+codecs.map((c,i)=>['●','■','◆','▲','✚','✖'][i]+' '+c).join('   ');
+ const panels=models.map(()=>el('trade-plots').appendChild(document.createElement('div')));
+ const range=[Math.floor(Math.min(...rows.map(r=>r.db)))-.25,Math.ceil(Math.max(...rows.map(r=>r.db)))+.25];
+ select.onchange=()=>models.forEach((model,i)=>{
+  const data=rows.filter(r=>r.model===model&&r.sample===select.value);
+  Plotly.react(panels[i],[{type:'scatter',mode:'markers',x:data.map(r=>r.bytes),y:data.map(r=>r.db),
+   marker:{size:11,opacity:.8,color:data.map(r=>r.format==='E4M3'?'#7643db':'#e67916'),symbol:data.map(r=>symbols[codecs.indexOf(r.codec)])},
+   text:data.map(r=>r.format+' · '+r.codec+' · '+r.route),hovertemplate:'%{text}<br>%{x:,.1f} B/token<br>%{y:.3f} dB<extra></extra>'}],
+   {...baseLayout(),height:320,margin:{l:60,r:20,t:45,b:60},title:{text:model},xaxis:{title:{text:'Compressed bytes/token'},tickformat:',.0f',nticks:4},yaxis:{range,title:{text:'SQNR (dB)'}}},plotConfig);
+ });
+ select.onchange();
+}
+setupTradeoff();
 el('pareto').on('plotly_hover',showTip);
 el('pareto').on('plotly_unhover',hideTip);
 new ResizeObserver(()=>{if(el('pareto'))Plotly.Plots.resize('pareto');}).observe(document.querySelector('main'));
