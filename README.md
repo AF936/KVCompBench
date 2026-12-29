@@ -167,6 +167,40 @@ python3 kvbench.py data verify --hf-path KVCompBench-input/common_qwen_fp8_e4m3f
 Place your own inputs in `benchmark/input/<dataset-name>/`. Leave `[benchmark_datasets]` empty to discover supported files recursively, or list only the files you want to benchmark.
 
 
+## Experiment metadata
+
+An optional UTF-8 `manifest.csv` supplies comparison labels for the report filters. You can add or correct labels after benchmarking without rerunning compression. Choose the stage that fits your workflow.
+
+| Location | When labels take effect | Matching path |
+| --- | --- | --- |
+| [Input](benchmark/input/README.md) `benchmark/input/<collection>/manifest.csv` | When the benchmark snapshots the input collection | Relative to the configured input root or the collection |
+| [Output](benchmark/output/README.md) `benchmark/output/<experiment>/manifest.csv` | When exporting the report, first from the baseline directory and then from the output directory | Full relative input path recorded in the results |
+| [Show](show/README.md) `show/<experiment>/manifest.csv` | When building the site alongside `results.json` | Full relative input path recorded in the results |
+
+For example, an input manifest inside `benchmark/input/run/` can use `BF16/qwen.pt`. For output and publication, keep the `run/` prefix as recorded in `input_file`. Never use absolute paths or duplicate keys.
+
+```csv
+input_file,model,category,sample_id,precision,quantization,component
+run/BF16/qwen.pt,Qwen,CHAT,01,BF16,Native,KV
+run/online/qwen.pt,Qwen,CHAT,01,E4M3,Online,KV
+run/offline/e4/qwen.pt,Qwen,CHAT,01,E4M3,Offline,KV
+run/offline/e5/qwen.pt,Qwen,CHAT,01,E5M2,Offline,KV
+```
+
+| Column | Meaning |
+| --- | --- |
+| `input_file` | Unique relative path. The Python reader also accepts `path`. |
+| `model` | Model name, including the variant when relevant |
+| `category`, `dataset` | Task group (CHAT, CODE, DOC, REPO) and optional full dataset name |
+| `sample_id` | Sample identifier within the group. Preserve leading zeros. |
+| `precision` | Component representation such as BF16, E4M3, E5M2 or RAW_BYTES. RAW denotes a preprocessing mode. |
+| `quantization` | Run method such as Native, Online, Offline or Offline RoPE |
+| `component` | Cache component such as KV, mla_rope or c1_kv |
+
+The reader also accepts the inventory fields `sample` and `encoding`. Later stages override matching labels with nonempty fields only. Labels do not change measurements. Adding a CSV beside an existing JSON does not rewrite it. To inspect changes immediately, select both files in **Local results**. For publication, rebuild the site with both files in the same experiment directory.
+
+See the [complete experiments manifest](show/experiments/manifest.csv) for multi-component examples.
+
 ## Results viewer
 
 The static viewer provides two ways to load results:

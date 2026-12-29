@@ -2,12 +2,13 @@
 
 This directory contains benchmark results selected for the public website. Private inputs belong under `benchmark/input/` or another configured input directory; complete run outputs belong under `benchmark/output/`.
 
-Create one directory per experiment and copy only the unified result file:
+Create one directory per experiment and copy the unified result file and optionally its comparison manifest:
 
 ```text
 show/
   linear-state-raw/
     results.json
+    manifest.csv  (optional)
 ```
 
 `results.json` contains both measurements and input provenance, so no separate dataset description file is required. The site build discovers experiment directories and sorts them by path. A local browser import uses the same viewer.
@@ -29,7 +30,7 @@ The website also supports opening a local `results.json`. The file remains in th
 
 Place an optional UTF-8 `manifest.csv` beside `show/<experiment>/results.json`
 and rebuild the site, or select the JSON and CSV together in Local results.
-No tensors or benchmark rerun are required. See [the experiments manifest](experiments/manifest.csv).
+No tensors or benchmark rerun are required. The site build fails if no manifest paths match. See [Experiment metadata](../README.md#experiment-metadata) for the shared schema and matching rules. See [the experiments manifest](experiments/manifest.csv).
 
 ```csv
 input_file,model,category,sample_id,precision,quantization,component
