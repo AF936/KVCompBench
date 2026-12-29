@@ -159,8 +159,7 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <div class="route-switch" id="route-switch" role="group" aria-label="Execution path"></div>
 <select id="route" hidden></select>
 </div>
-<div id="deepseek-view" hidden><label><input type="checkbox" id="split-deepseek"> Show individual DeepSeek components</label>
-<p class="sub">Main combines SWA KV, C1 and C2 KV and both indexers. Ratios use total measured bytes. Throughput estimates serial processing. Draft and offline RoPE stay separate.</p></div>
+<p id="merged-note" class="sub" hidden>Component view is under Measurements → Filter inputs and codecs. Merged combines DeepSeek’s five main components or Hy4 KV and BF16 RoPE. Draft is hidden. Packed KV stays separate. Throughput assumes serial processing.</p>
 <div class="input-nav">
 <button type="button" id="prev-input" aria-label="Previous input" title="Previous input">↑</button>
 <div class="input-picker"><div id="current-input" aria-live="polite"></div><select id="dataset" aria-label="Model and dataset"></select></div>
@@ -209,10 +208,16 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <script src="plotly.min.js"></script><script>
 const report=__REPORT_DATA__;
 const RAW_ONLY=report.raw_only===true;
-function deepSeekTotals(data){
+function componentTotals(data){
  const names=['dsv4_swa_kv','c1_kv','c1_indexer','c2_kv','c2_indexer'];
- const samples=new Map(),totals=[];
+ const samples=new Map(),totals=[],bundles=[];
+ const keyOf=d=>JSON.stringify([d.comparison_source,d.original_id||d.id]);
+ const byInput=new Map(data.datasets.map(d=>[keyOf(d),d]));
  for(const d of data.datasets||[]){
+  if(/^Hy4/i.test(d.model||inputFileName(d))&&/E4M3|E5M2/i.test(inputFormat(d))){
+   const rope=byInput.get(JSON.stringify([d.comparison_source,(d.original_id||d.id)+'__mla_rope']));
+   if(rope&&inputFormat(rope)==='BF16')bundles.push([d,rope]);
+  }
   if(d.page_format!=='deepseek-native-page-v1')continue;
   const match=(d.original_id||d.id).match(/^(.+)__([^/]+)$/);
   if(!match||!names.includes(match[2]))continue;
@@ -222,7 +227,10 @@ function deepSeekTotals(data){
  }
  for(const parts of samples.values()){
   if(parts.size!==names.length)continue;
-  const items=names.map(n=>parts.get(n)),first=items[0],id=first.id+'::main';
+  bundles.push(names.map(n=>parts.get(n)));
+ }
+ for(const items of bundles){
+  const first=items[0],id=first.id+'::main',hy4=items.length===2;
   const sum=(rows,fn)=>rows.reduce((s,x)=>s+fn(x),0);
   const groups=[];
   for(const route of first.routes){
@@ -239,24 +247,35 @@ function deepSeekTotals(data){
    if(points.length)groups.push({dataset:id,route,points});
   }
   if(!groups.length)continue;
-  const label=inputFileName(first).replace(/__dsv4_swa_kv.*$/,'')+' · Main (5 components)';
+  const component=hy4?'KV + RoPE':'Main (5 components)';
+  const label=inputFileName(first).replace(/__dsv4_swa_kv.*$/,'')+' · '+component;
+  const comparison={...first.input_collection?.comparison,...first.comparison,component};
+  if(hy4){
+   const fields=comparisonFields(first);
+   comparison.precision=fields.precision;
+   comparison.quantization=fields.method==='Unknown'&&/FP8-online/i.test(first.original_id||first.id)?'Online':fields.method;
+  }
+  else Object.assign(comparison,{precision:'Native mixed',quantization:'Native'});
   const item={id,display_name:label,comparison_source:first.comparison_source,model:first.model,
-   comparison:{...first.input_collection?.comparison,...first.comparison,component:'Main (5 components)',precision:'Native mixed',quantization:'Native'},
-   dtype_label:'Native mixed',layout:'Serial estimate',pages:sum(items,d=>d.pages),bytes:sum(items,d=>d.bytes),routes:groups.map(g=>g.route)};
+   comparison,quantization_origin:first.quantization_origin,component_count:items.length,
+   dtype_label:hy4?inputFormat(first)+' + BF16':'Native mixed',layout:'Serial estimate',pages:sum(items,d=>d.pages),bytes:sum(items,d=>d.bytes),routes:groups.map(g=>g.route)};
   totals.push({item,groups,items});
  }
  return totals;
 }
-const totals=RAW_ONLY?deepSeekTotals(report):[];
+const totals=RAW_ONLY?componentTotals(report):[];
 const originalGroups=report.groups,originalInputs=report.datasets||[];
 const componentIds=new Set(totals.flatMap(t=>t.items.map(d=>d.id)));
-function setDeepSeekView(split){
+let individual=false;
+function setComponentView(split){
+ individual=split;
+ document.getElementById('merged-note').hidden=split;
  report.groups=split?originalGroups:originalGroups.filter(g=>!componentIds.has(g.dataset)).concat(totals.flatMap(t=>t.groups));
  report.datasets=split?originalInputs:originalInputs.filter(d=>!componentIds.has(d.id)).concat(totals.map(t=>t.item));
 }
 if(totals.length){
- document.getElementById('deepseek-view').hidden=false;
- setDeepSeekView(false);
+ for(const d of originalInputs)if(/__draft_dsv4_swa_kv$/.test(d.original_id||d.id))componentIds.add(d.id);
+ setComponentView(false);
 }
 const DATASETS=new Map((report.datasets||[]).map(d=>[d.id,d]));
 const el=id=>document.getElementById(id);
@@ -420,11 +439,17 @@ function buildFilters(){
   const row=document.createElement('div'),title=document.createElement('strong');
   row.className='tools';title.textContent=label;row.append(title);
   if(key==='component'&&totals.length){
-   const toggle=document.createElement('button'),split=el('split-deepseek');
-   toggle.id='toggle-deepseek';
-   toggle.textContent=split.checked?'Merge DeepSeek (5)':'Split DeepSeek (5)';
-   toggle.onclick=()=>split.click();
-   row.append(toggle);
+   const view=document.createElement('div');
+   view.className='tools';
+   view.innerHTML='<strong>Component view</strong>';
+   for(const split of [false,true]){
+    const button=document.createElement('button');
+    button.textContent=split?'Individual':'Merged';
+    button.setAttribute('aria-pressed',String(split===individual));
+    button.onclick=()=>{if(split!==individual)changeComponentView(split);};
+    view.append(button);
+   }
+   el('facets').append(view);
   }
   const active=new Set();filters.set(key,active);
   const values=key==='codec'?[...new Set(report.groups.map(g=>g.route))].flatMap(routeCodecs):[...inputs.values()].map(m=>m[key]);
@@ -643,7 +668,7 @@ function inputFormat(item){
 function renderDatasetName(name,item,raw=null){
  const title=document.createElement('strong'),meta=document.createElement('span');
  title.className='dataset-input';title.textContent=(item.comparison_source?item.comparison_source+' · ':'')+inputFileName(item);
- const geometry=item.layout==='Serial estimate'?'5 components':item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
+ const geometry=item.layout==='Serial estimate'?item.component_count+' components':item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
  meta.className='dataset-meta';meta.textContent=[raw===null?'':inputFormat(item),raw?'RAW':'',item.input_collection?.name,geometry,item.layout].filter(Boolean).join(' · ');
  name.append(title,meta);
 }
@@ -720,20 +745,22 @@ if(RAW_ONLY){
 }
 renderDatasets();
 buildFilters();renderNativeTables();renderPreprocessingTables();draw();
-el('split-deepseek').onchange=event=>{
- const split=event.target.checked,select=el('dataset'),old=select.value;
+function changeComponentView(split){
+ const select=el('dataset'),old=select.value;
  const target=totals.find(t=>t.item.id===old||t.items.some(d=>d.id===old));
- setDeepSeekView(split);
+ setComponentView(split);
  DATASETS.clear();inputs.clear();
  for(const d of report.datasets){DATASETS.set(d.id,d);inputs.set(d.id,comparisonFields(d));}
  select.replaceChildren(...[...new Set(report.groups.map(g=>g.dataset))].map(v=>new Option(datasetLabel(v),v)));
- select.value=target?(split?target.items[0].id:target.item.id):old;
+ select.value=target?(split?target.items[0].id:target.item.id):inputs.has(old)?old:select.options[0].value;
  for(const id of chosen)if(!inputs.has(id))chosen.delete(id);
  if(!chosen.size)selectedOnly=false;
  el('facets').replaceChildren();
  const previous=new Map(filters);
  buildFilters();
- for(const [key,set] of previous)if(key!=='component')for(const value of set)filters.get(key).add(value);
+ for(const [key,set] of previous)if(key!=='component')for(const value of set){
+  if(key!=='precision'||[...inputs.values()].some(m=>m.precision===value))filters.get(key).add(value);
+ }
  renderDatasets();renderNativeTables();draw();
 };
 el('pareto').on('plotly_hover',showTip);
