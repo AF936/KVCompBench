@@ -159,6 +159,8 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <div class="route-switch" id="route-switch" role="group" aria-label="Execution path"></div>
 <select id="route" hidden></select>
 </div>
+<div id="deepseek-view" hidden><label><input type="checkbox" id="split-deepseek"> Show individual DeepSeek components</label>
+<p class="sub">Main combines SWA KV, C1 and C2 KV and both indexers. Ratios use total measured bytes. Throughput estimates serial processing. Draft and offline RoPE stay separate.</p></div>
 <div class="input-nav">
 <button type="button" id="prev-input" aria-label="Previous input" title="Previous input">↑</button>
 <div class="input-picker"><div id="current-input" aria-live="polite"></div><select id="dataset" aria-label="Model and dataset"></select></div>
@@ -207,6 +209,55 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <script src="plotly.min.js"></script><script>
 const report=__REPORT_DATA__;
 const RAW_ONLY=report.raw_only===true;
+function deepSeekTotals(data){
+ const names=['dsv4_swa_kv','c1_kv','c1_indexer','c2_kv','c2_indexer'];
+ const samples=new Map(),totals=[];
+ for(const d of data.datasets||[]){
+  if(d.page_format!=='deepseek-native-page-v1')continue;
+  const match=(d.original_id||d.id).match(/^(.+)__([^/]+)$/);
+  if(!match||!names.includes(match[2]))continue;
+  const key=JSON.stringify([d.comparison_source,match[1]]);
+  if(!samples.has(key))samples.set(key,new Map());
+  samples.get(key).set(match[2],d);
+ }
+ for(const parts of samples.values()){
+  if(parts.size!==names.length)continue;
+  const items=names.map(n=>parts.get(n)),first=items[0],id=first.id+'::main';
+  const sum=(rows,fn)=>rows.reduce((s,x)=>s+fn(x),0);
+  const groups=[];
+  for(const route of first.routes){
+   const sets=items.map(d=>data.groups.find(g=>g.dataset===d.id&&g.route===route)?.points||[]);
+   const points=[];
+   for(const p of sets[0]){
+    const rows=sets.map(set=>set.find(q=>q.codec===p.codec&&q.config==='native'&&q.scope==='full'));
+    if(!rows.every(q=>q&&q.measured_bytes>0&&q.enc>0&&q.dec>0&&q.cr>0))continue;
+    const bytes=sum(rows,q=>q.measured_bytes);
+    const rate=k=>bytes/sum(rows,q=>q.measured_bytes/q[k]);
+    points.push({codec:p.codec,config:'native',scope:'full',cr:rate('cr'),enc:rate('enc'),dec:rate('dec'),tp:rate('tp'),
+     measured_bytes:bytes,measured_pages:sum(rows,q=>q.measured_pages),calibration_pages:sum(rows,q=>q.calibration_pages||0)});
+   }
+   if(points.length)groups.push({dataset:id,route,points});
+  }
+  if(!groups.length)continue;
+  const label=inputFileName(first).replace(/__dsv4_swa_kv.*$/,'')+' · Main (5 components)';
+  const item={id,display_name:label,comparison_source:first.comparison_source,model:first.model,
+   comparison:{...first.input_collection?.comparison,...first.comparison,component:'Main (5 components)',precision:'Native mixed',quantization:'Native'},
+   dtype_label:'Native mixed',layout:'Serial estimate',pages:sum(items,d=>d.pages),bytes:sum(items,d=>d.bytes),routes:groups.map(g=>g.route)};
+  totals.push({item,groups,items});
+ }
+ return totals;
+}
+const totals=RAW_ONLY?deepSeekTotals(report):[];
+const originalGroups=report.groups,originalInputs=report.datasets||[];
+const componentIds=new Set(totals.flatMap(t=>t.items.map(d=>d.id)));
+function setDeepSeekView(split){
+ report.groups=split?originalGroups:originalGroups.filter(g=>!componentIds.has(g.dataset)).concat(totals.flatMap(t=>t.groups));
+ report.datasets=split?originalInputs:originalInputs.filter(d=>!componentIds.has(d.id)).concat(totals.map(t=>t.item));
+}
+if(totals.length){
+ document.getElementById('deepseek-view').hidden=false;
+ setDeepSeekView(false);
+}
 const DATASETS=new Map((report.datasets||[]).map(d=>[d.id,d]));
 const el=id=>document.getElementById(id);
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -246,6 +297,7 @@ const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Opti
 function humanBytes(value){const n=Number(value)||0;if(n>=1073741824)return (n/1073741824).toFixed(2)+' GiB';if(n>=1048576)return (n/1048576).toFixed(1)+' MiB';if(n>=1024)return (n/1024).toFixed(1)+' KiB';return n+' B';}
 function datasetLabel(name){
  const meta=DATASETS.get(name);
+ if(meta?.layout==='Serial estimate')return meta.display_name;
  if(meta)return (meta.comparison_source?meta.comparison_source+' · ':'')+(meta.input_collection?.name ? meta.input_collection.name+' / '+(meta.input_collection.file||meta.input_file||meta.original_id||name).split('/').pop() : (meta.display_name||meta.model||meta.original_id||name))+' · '+meta.dtype_label+' · '+(meta.layout==='raw_bundle'?humanBytes(meta.block_bytes)+'/page':(meta.page_tokens||meta.page_tokens_config||'?')+' tok/'+humanBytes(meta.block_bytes));
  return String(name);
 }
@@ -584,7 +636,7 @@ function inputFormat(item){
 function renderDatasetName(name,item,raw=null){
  const title=document.createElement('strong'),meta=document.createElement('span');
  title.className='dataset-input';title.textContent=(item.comparison_source?item.comparison_source+' · ':'')+inputFileName(item);
- const geometry=item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
+ const geometry=item.layout==='Serial estimate'?'5 components':item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
  meta.className='dataset-meta';meta.textContent=[raw===null?'':inputFormat(item),raw?'RAW':'',item.input_collection?.name,geometry,item.layout].filter(Boolean).join(' · ');
  name.append(title,meta);
 }
@@ -600,7 +652,7 @@ function renderDatasets(){
   const row=body.insertRow();row.dataset.id=item.id;
   const name=row.insertCell();renderDatasetName(name,item);
   name.title=(item.sha256?'SHA-256 '+item.sha256+'\n':'')+'Configuration: '+[item.layout_config&&('layout '+item.layout_config),item.page_tokens_config&&(item.page_tokens_config+' tokens/page'),item.axes&&('axes '+item.axes)].filter(Boolean).join(' · ');
-  [item.dtype_label||item.storage_dtype||'—',item.pages,humanBytes(item.bytes),humanBytes(item.block_bytes),item.routes.join(' · ')].forEach(text=>{const cell=row.insertCell();cell.textContent=text;});
+  [item.dtype_label||item.storage_dtype||'—',item.pages,humanBytes(item.bytes),item.block_bytes?humanBytes(item.block_bytes):'—',item.routes.join(' · ')].forEach(text=>{const cell=row.insertCell();cell.textContent=text;});
   row.tabIndex=0;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click();}};
   row.onclick=()=>{if(el('dataset').value===item.id)return;el('dataset').value=item.id;el('dataset').dispatchEvent(new Event('change'));};
  });
@@ -661,6 +713,22 @@ if(RAW_ONLY){
 }
 renderDatasets();
 buildFilters();renderNativeTables();renderPreprocessingTables();draw();
+el('split-deepseek').onchange=event=>{
+ const split=event.target.checked,select=el('dataset'),old=select.value;
+ const target=totals.find(t=>t.item.id===old||t.items.some(d=>d.id===old));
+ setDeepSeekView(split);
+ DATASETS.clear();inputs.clear();
+ for(const d of report.datasets){DATASETS.set(d.id,d);inputs.set(d.id,comparisonFields(d));}
+ select.replaceChildren(...[...new Set(report.groups.map(g=>g.dataset))].map(v=>new Option(datasetLabel(v),v)));
+ select.value=target?(split?target.items[0].id:target.item.id):old;
+ for(const id of chosen)if(!inputs.has(id))chosen.delete(id);
+ if(!chosen.size)selectedOnly=false;
+ el('facets').replaceChildren();
+ const previous=new Map(filters);
+ buildFilters();
+ for(const [key,set] of previous)if(key!=='component')for(const value of set)filters.get(key).add(value);
+ renderDatasets();renderNativeTables();draw();
+};
 el('pareto').on('plotly_hover',showTip);
 el('pareto').on('plotly_unhover',hideTip);
 new ResizeObserver(()=>{if(el('pareto'))Plotly.Plots.resize('pareto');}).observe(document.querySelector('main'));
