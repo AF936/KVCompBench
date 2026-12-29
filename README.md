@@ -178,6 +178,40 @@ To compare reports, select them with the checkboxes and choose **Merge selected*
 
 Local results are limited to the current browser session. Use **Clear** to remove them, or refresh the page; a refresh clears every imported and copied report. Charts use only complete, verified measurements. The weighted throughput uses the experiment's `encode_weight`; internal CSV files and separate table exports are not accepted.
 
+### Compression ratio and throughput
+
+Each point represents a codec for the selected input and execution path. Higher values on both axes are better. The Pareto line connects points where no other codec improves one metric without sacrificing the other. The shaded region marks values above both the geometric mean throughput and the median compression ratio of the visible points.
+
+Let $B$ and $C$ denote original and compressed bytes. With encode and decode times in seconds, both rates use the original byte count and decimal GB/s.
+
+$$
+R = \frac{B}{C}, \qquad E = \frac{B}{10^9 t_{\mathrm{enc}}}, \qquad D = \frac{B}{10^9 t_{\mathrm{dec}}}
+$$
+
+$$
+T = \left(\frac{\alpha}{E} + \frac{1-\alpha}{D}\right)^{-1}
+$$
+
+The horizontal axis shows weighted throughput $T$ on a logarithmic scale. The core experiments use an encode weight of $\alpha = 0.5$, giving the harmonic mean of the two rates. The vertical axis shows compression ratio $R$. **Measurements** uses the same four metrics. For merged components, sum byte counts and assume serial processing when combining times.
+
+### Offline FP8 quality and storage
+
+For the selected sample, the left chart compares E4M3 and E5M2 across models. Let $x_i$ be an original BF16 value and $y_i$ its reconstruction after offline FP8 quantization and dequantization.
+
+$$
+\mathrm{SQNR} = 10 \log_{10}\left(\frac{\sum_i x_i^2}{\sum_i (x_i-y_i)^2}\right)\quad\mathrm{dB}
+$$
+
+Higher SQNR means less reconstruction error over the quantized values. It does not measure downstream model accuracy.
+
+The right chart shows compressed storage per token for the selected model. For each format $f$, divide total compressed bytes by the token count. Storage includes scales and, for Hy4, the unchanged BF16 RoPE component.
+
+$$
+S_f = \frac{C_f}{N_f}, \qquad \mathrm{Savings} = \left(1-\frac{S_{\mathrm{FP8}}}{S_{\mathrm{BF16}}}\right) \times 100\%
+$$
+
+Shorter bars mean fewer bytes per token. Each percentage uses BF16 compressed with the same codec on the same model and sample as its baseline. For example, 45% savings means FP8 uses 55% of that baseline. The chart uses GPU-GPU for nvCOMP ANS and CPU-CPU for the other codecs.
+
 ## Publishing an experiment
 
 Copy a completed `benchmark/output/<experiment>/results.json` to `show/<experiment>/results.json`. A push to `KVCompBench-lossless` triggers the `Publish report website` workflow, which rebuilds the showcase index and deploys the site. The first result is selected by default, so a separate catalog edit is not required. See [show/README.md](show/README.md) for details.

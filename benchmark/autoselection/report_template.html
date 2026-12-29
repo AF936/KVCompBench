@@ -147,6 +147,8 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 @media(max-width:900px){.section-head{flex-direction:column;align-items:flex-start}.page-head{flex-direction:column;align-items:flex-start}.fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){main{padding:16px}h1{font-size:24px}.chart{height:360px}.legend-row{max-height:96px;overflow:auto}}
 .report-link{display:inline-flex;align-items:center;padding:9px 14px;border:1px solid #dcdcf0;border-radius:10px;background:#f3f4fb;color:#514b91;text-decoration:none;font-weight:600;white-space:nowrap}.report-link:hover{background:#e9e9f7}.report-link:focus-visible{outline:2px solid #6e6caf;outline-offset:3px}
+.metrics{margin-top:12px;font-size:14px;color:#475569;line-height:1.55}
+.metrics p{margin:8px 0}
 </style>
 <main>
 <header class="page-head">
@@ -174,6 +176,12 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <div class="legend-row" id="pareto-legend"></div>
 <div id="pareto" class="chart"></div>
 <p class="hint">Click a legend item to toggle a codec; double-click to isolate it.</p>
+<details class="metrics">
+<summary>Formulas for compression ratio and throughput</summary>
+<p><b>Compression ratio = B / C</b>, where B is the original byte count and C is the compressed byte count.</p>
+<p>Encode and decode rates use original bytes and elapsed seconds. E = B / (10⁹ × encode time) and D = B / (10⁹ × decode time), in GB/s.</p>
+<p><b>Weighted throughput = 1 / (α / E + (1 − α) / D)</b>. The encode weight α is 0.5 in the core experiments, giving equal weight to encoding and decoding. Measurements uses the same definitions.</p>
+</details>
 <div id="tip" class="aa-tip" hidden></div>
 </section>
 <section id="benchmark-details">
@@ -195,6 +203,12 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
  <div style="flex:1 1 310px;min-width:0"><h3>Quantization quality</h3><div id="quality"></div></div>
  <div style="flex:1.5 1 440px;min-width:0"><div class="section-head"><h3>Compressed storage</h3><select id="trade-model" aria-label="Storage model"></select></div><div id="storage"></div></div>
 </div>
+<details class="metrics">
+<summary>Formulas for quantization quality and storage</summary>
+<p><b>SQNR = 10 log<sub>10</sub>(Σ xᵢ² / Σ (xᵢ − yᵢ)²) dB</b>. Compare each original BF16 value xᵢ with its reconstruction yᵢ after FP8 quantization and dequantization. Higher is better.</p>
+<p><b>S = total compressed bytes / token count</b>. Shorter bars mean lower storage per token.</p>
+<p><b>Savings = (1 − S<sub>FP8</sub> / S<sub>BF16</sub>) × 100%</b>. Each label compares the same model, sample and codec. A 45% saving means FP8 uses 55% of the compressed BF16 storage.</p>
+</details>
 <p class="sub">SQNR covers quantized values only. Storage includes scales and Hy4’s unchanged BF16 RoPE. nvCOMP ANS uses GPU-GPU. Other codecs use CPU-CPU.</p>
 </section>
 <section id="prep-section">
