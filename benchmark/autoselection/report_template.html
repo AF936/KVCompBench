@@ -190,9 +190,12 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 </section>
 <section id="tradeoff" hidden>
 <div class="section-head"><h2>Offline FP8 quality and storage</h2><select id="trade-sample" aria-label="Quantization sample"></select></div>
-<p class="sub">Upper left is better. SQNR covers quantized values only. Storage includes scales and Hy4’s unchanged BF16 RoPE. Each marker uses a full CPU-CPU or GPU-GPU measurement.</p>
-<div class="tools" id="trade-key"></div>
-<div id="trade-plots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"></div>
+<p class="sub">Higher SQNR means less quantization error. Shorter storage bars use fewer bytes per token. Percentages show savings over BF16 compressed with the same codec.</p>
+<div id="trade-plots" style="display:flex;flex-wrap:wrap;gap:16px">
+ <div style="flex:1 1 310px;min-width:0"><h3>Quantization quality</h3><div id="quality"></div></div>
+ <div style="flex:1.5 1 440px;min-width:0"><div class="section-head"><h3>Compressed storage</h3><select id="trade-model" aria-label="Storage model"></select></div><div id="storage"></div></div>
+</div>
+<p class="sub">SQNR covers quantized values only. Storage includes scales and Hy4’s unchanged BF16 RoPE. nvCOMP ANS uses GPU-GPU. Other codecs use CPU-CPU.</p>
 </section>
 <section id="prep-section">
 <div class="section-head">
@@ -772,17 +775,17 @@ function changeComponentView(split){
 function setupTradeoff(){
  if(!RAW_ONLY)return;
  const codecs=['lz4','zstd:3','fse','lzma','nvcomp-ans','zipnn'];
- const symbols=['circle','square','diamond','triangle-up','cross','x'];
  const rows=[];
  for(const d of originalInputs){
   const meta=d.input_metadata,db=meta?.quantization_metrics?.sqnr_db,n=meta?.computed_tokens;
   const key=d.original_id||d.id;
-  if(!Number.isFinite(db)||!(n>0)||key.endsWith('__mla_rope'))continue;
-  const model=key.match(/Qwen|GLM|Hy4/i)?.[0],format=inputFormat(d).match(/E4M3|E5M2/)?.[0];
+  const bf=inputFormat(d)==="BF16"&&/(?:%2F|\/)BF16(?:%2F|\/)/i.test(key);
+  if((!bf&&!Number.isFinite(db))||!(n>0)||key.endsWith('__mla_rope'))continue;
+  const model=key.match(/Qwen|GLM|Hy4/i)?.[0],format=bf?"BF16":inputFormat(d).match(/E4M3|E5M2/)?.[0];
   const sample=key.match(/(CHAT|CODE|DOC|REPO)-\d+/)?.[0];
-  if(!model||!sample||!format||!key.includes('FP8-offline'))continue;
+  if(!model||!sample||!format||(!bf&&!key.includes('FP8-offline')))continue;
   const bundle=totals.find(t=>t.items[0]===d);
-  if(model==='Hy4'&&!bundle)continue;
+  if(!bf&&model==='Hy4'&&!bundle)continue;
   const groups=bundle?.groups||originalGroups.filter(g=>g.dataset===d.id);
   for(const g of groups)for(const p of g.points){
    if(!codecs.includes(p.codec)||g.route!==(p.codec==='nvcomp-ans'?'GPU-GPU':'CPU-CPU'))continue;
@@ -790,20 +793,40 @@ function setupTradeoff(){
    rows.push({model,format,sample,db,bytes:p.measured_bytes/p.cr/n,codec:p.codec,route:g.route});
   }
  }
- if(!rows.length)return;
+ const fp=rows.filter(r=>r.format!=='BF16');
+ if(!fp.length)return;
  el('tradeoff').hidden=false;
- const select=el('trade-sample'),models=[...new Set(rows.map(r=>r.model))].sort();
- for(const s of [...new Set(rows.map(r=>r.sample))].sort())select.add(new Option(s,s));
- el('trade-key').textContent='🟣 E4M3    🟠 E5M2     '+codecs.map((c,i)=>['●','■','◆','▲','✚','✖'][i]+' '+c).join('   ');
- const panels=models.map(()=>el('trade-plots').appendChild(document.createElement('div')));
- const range=[Math.floor(Math.min(...rows.map(r=>r.db)))-.25,Math.ceil(Math.max(...rows.map(r=>r.db)))+.25];
- select.onchange=()=>models.forEach((model,i)=>{
-  const data=rows.filter(r=>r.model===model&&r.sample===select.value);
-  Plotly.react(panels[i],[{type:'scatter',mode:'markers',x:data.map(r=>r.bytes),y:data.map(r=>r.db),
-   marker:{size:11,opacity:.8,color:data.map(r=>r.format==='E4M3'?'#7643db':'#e67916'),symbol:data.map(r=>symbols[codecs.indexOf(r.codec)])},
-   text:data.map(r=>r.format+' · '+r.codec+' · '+r.route),hovertemplate:'%{text}<br>%{x:,.1f} B/token<br>%{y:.3f} dB<extra></extra>'}],
-   {...baseLayout(),height:320,margin:{l:60,r:20,t:45,b:60},title:{text:model},xaxis:{title:{text:'Compressed bytes/token'},tickformat:',.0f',nticks:4},yaxis:{range,title:{text:'SQNR (dB)'}}},plotConfig);
- });
+ const select=el('trade-sample'),model=el('trade-model');
+ for(const s of [...new Set(fp.map(r=>r.sample))].sort())select.add(new Option(s,s));
+ const colors={BF16:'#60758e',E4M3:'#7643db',E5M2:'#d96a12'};
+ const layout={...baseLayout(),height:425,barmode:'group',showlegend:true,
+  legend:{orientation:'h',y:1.13,font:{size:13}},uniformtext:{minsize:10,mode:'show'}};
+ model.onchange=()=>{
+  const data=rows.filter(r=>r.sample===select.value&&r.model===model.value);
+  const values=name=>codecs.map(c=>data.find(r=>r.codec===c&&r.format===name)?.bytes??null);
+  const base=values('BF16');
+  Plotly.react('storage',Object.keys(colors).map(name=>{
+   const x=values(name);
+   const text=x.map((v,i)=>name==='BF16'||!v||!base[i]?'':((1-v/base[i])*100).toFixed(1)+'%');
+   return {type:'bar',orientation:'h',name,x,y:codecs,marker:{color:colors[name]},
+    text,textposition:'outside',textfont:{size:11},cliponaxis:false,
+    hovertemplate:name+' · %{y}<br>%{x:,.1f} B/token'+(name==='BF16'?'':'<br>%{text} saved')+'<extra></extra>'};
+  }),{...layout,margin:{l:95,r:50,t:45,b:60},yaxis:{autorange:'reversed',tickfont:{size:13}},
+   xaxis:{title:{text:'Compressed bytes/token'},rangemode:'tozero',nticks:5}},plotConfig);
+ };
+ select.onchange=()=>{
+  const data=fp.filter(r=>r.sample===select.value);
+  const models=[...new Set(data.map(r=>r.model))].sort();
+  const previous=model.value;
+  model.replaceChildren(...models.map(m=>new Option(m,m)));
+  if(models.includes(previous))model.value=previous;
+  Plotly.react('quality',['E4M3','E5M2'].map(name=>({
+   type:'bar',name,x:models,y:models.map(m=>data.find(r=>r.model===m&&r.format===name)?.db??null),
+   marker:{color:colors[name]},texttemplate:'%{y:.1f}',textposition:'outside',
+   hovertemplate:name+' · %{x}<br>%{y:.3f} dB<extra></extra>'
+  })),{...layout,margin:{l:56,r:12,t:45,b:60},yaxis:{title:{text:'SQNR (dB)'},range:[0,Math.max(...data.map(r=>r.db))*1.15]}},plotConfig);
+  model.onchange();
+ };
  select.onchange();
 }
 setupTradeoff();
