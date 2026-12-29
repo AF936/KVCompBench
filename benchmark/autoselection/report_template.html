@@ -419,6 +419,13 @@ function buildFilters(){
  for(const [key,label] of Object.entries(dimensions)){
   const row=document.createElement('div'),title=document.createElement('strong');
   row.className='tools';title.textContent=label;row.append(title);
+  if(key==='component'&&totals.length){
+   const toggle=document.createElement('button'),split=el('split-deepseek');
+   toggle.id='toggle-deepseek';
+   toggle.textContent=split.checked?'Merge DeepSeek (5)':'Split DeepSeek (5)';
+   toggle.onclick=()=>split.click();
+   row.append(toggle);
+  }
   const active=new Set();filters.set(key,active);
   const values=key==='codec'?[...new Set(report.groups.map(g=>g.route))].flatMap(routeCodecs):[...inputs.values()].map(m=>m[key]);
   for(const value of [...new Set(values)].sort()){
@@ -472,7 +479,7 @@ function comparisonLabel(th,item){
 function renderNativeTables(){
  const root=el('native-table');root.replaceChildren();
  const visible=new Set(),codecFilter=filters.get('codec');
- el('facets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(filters.get(b.dataset.key).has(b.textContent))));
+ el('facets').querySelectorAll('button[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(filters.get(b.dataset.key).has(b.textContent))));
  const paths=[...new Set(report.groups.map(g=>g.route))].filter(route=>route.split('-').pop()===el('native-decoder').value);
  paths.forEach((route,index)=>{
   const groups=report.groups.filter(g=>matchesInput(g.dataset)&&g.route===route&&(report.sources||g.points.some(p=>p.config==='native')));
