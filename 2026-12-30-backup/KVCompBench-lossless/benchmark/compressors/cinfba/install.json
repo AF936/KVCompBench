@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "package": "cinfba",
+  "revision": "lossless-gemm-cinfba-gpu-v2",
+  "requirements": [],
+  "imports": [
+    "numpy"
+  ],
+  "gpu_requirements": [
+    "triton==3.5.1"
+  ],
+  "gpu_imports": [
+    "torch",
+    "triton"
+  ],
+  "platforms": [
+    "linux-x86_64"
+  ]
+}

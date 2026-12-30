@@ -1,0 +1,24 @@
+{
+  "schema": "kvcompbench.profile.v1",
+  "id": "full-cache",
+  "title": "Full hybrid cache",
+  "description": "Byte-oriented comparison over dense KV and external linear-state components.",
+  "collections": ["primary-kv", "m05-hybrid"],
+  "components": ["dense_kv", "short_conv_state", "recurrent_state"],
+  "result_domains": ["correctness", "storage", "serving"],
+  "routes": ["CPU-CPU"],
+  "codecs": ["identity", "gzip", "zlib", "lz4", "zstd:3"],
+  "command_flags": ["--cpu-only"],
+  "settings_overrides": {
+    "benchmark": {
+      "codec_set": "all",
+      "codecs": "identity,gzip,zlib,lz4,zstd:3",
+      "execution_device": "cpu",
+      "skip_unavailable_codecs": "false"
+    },
+    "scheduler": {
+      "enabled": "false",
+      "cpu_workers": "1"
+    }
+  }
+}

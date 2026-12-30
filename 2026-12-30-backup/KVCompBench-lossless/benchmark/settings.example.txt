@@ -1,0 +1,104 @@
+[environment]
+name = linux-x86_64-paper-cuda13
+
+[benchmark_datasets]
+common_deepseek_bf16.pt = 131072
+common_deepseek_fp8_e4m3fn.pt = 132096
+common_deepseek_fp8_e5m2.pt = 132096
+common_qwen_bf16.pt = 131072
+common_qwen_fp8_e4m3fn.pt = 135168
+common_qwen_fp8_e5m2.pt = 135168
+
+[benchmark]
+lcm_bf16 = 32
+lcm_fp8 = 1
+encode_batch_blocks = max
+cpu_encode_threads = 1
+decode_batch_blocks = max
+skip_unavailable_codecs = false
+codec_set = all
+codecs =
+execution_device = declared
+max_batch_bytes = 1073741824
+max_batch_memory_fraction = 0.5
+retain_frames = false
+mode = preprocessing
+
+[dataset:common_deepseek_bf16.pt]
+layout = kv
+dtype = bf16
+page_tokens = 128
+axes = layer,token,latent
+kv_semantics = shared
+
+[dataset:common_deepseek_fp8_e4m3fn.pt]
+layout = kv
+dtype = fp8_e4m3fn
+page_tokens = 256
+axes = layer,token,latent
+kv_semantics = shared
+
+[dataset:common_deepseek_fp8_e5m2.pt]
+layout = kv
+dtype = fp8_e5m2
+page_tokens = 256
+axes = layer,token,latent
+kv_semantics = shared
+
+[dataset:common_qwen_bf16.pt]
+layout = kv
+dtype = bf16
+page_tokens = 32
+axes = layer,kv,batch,head,token,dim
+kv_semantics = separate
+
+[dataset:common_qwen_fp8_e4m3fn.pt]
+layout = kv
+dtype = fp8_e4m3fn
+page_tokens = 64
+axes = layer,kv,batch,head,token,dim
+kv_semantics = separate
+
+[dataset:common_qwen_fp8_e5m2.pt]
+layout = kv
+dtype = fp8_e5m2
+page_tokens = 64
+axes = layer,kv,batch,head,token,dim
+kv_semantics = separate
+
+[scheduler]
+enabled = false
+phase_order = simultaneous
+cpu_workers = 4
+cpu_cores_per_worker = 1
+gpus = 1
+
+[lc_search]
+max_stages = 3
+max_candidates = 64
+repeats = 5
+calibration_pages = 8
+sample_bytes = 65536
+seed = 20261201
+objective = pareto-knee
+throughput = harmonic-encode-decode
+knee_scale = linear
+
+[paths]
+input = benchmark/input
+output = benchmark/output/latest
+
+[preprocessing]
+paths = GPU-GPU,CPU-GPU,CPU-CPU
+methods = bitplanes, bytesplit, channel-bitplanes, channel, channel-delta, channel-xor, delta, xor, delta-bytesplit, xor-bytesplit, delta-bitplanes, xor-bitplanes, channel-bytesplit, channel-delta-bytesplit, channel-xor-bytesplit, channel-delta-bitplanes, channel-xor-bitplanes
+stage = C
+encode_weight = 0.5
+cuda_visible_devices =
+round_mode = new
+round_id =
+sample_pages = 8
+probe_first = true
+probe_calibration = auto
+probe_calibration_file =
+min_full_tests = 5
+

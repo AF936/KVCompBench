@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "codecs": [
+    {
+      "name": "zipnn",
+      "kind": "python",
+      "version": "upstream-0.5.4-sentinel1-adapter1",
+      "file": "api.py",
+      "interface": "context",
+      "compress": "compress",
+      "decompress": "decompress",
+      "device": "cpu",
+      "dtypes": [
+        "bf16",
+        "fp16",
+        "fp32",
+        "fp8_e4m3fn",
+        "fp8_e5m2"
+      ],
+      "distribution": "zipnn"
+    }
+  ]
+}

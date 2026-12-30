@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KVCompBench dataset card",
+  "type": "object",
+  "required": ["id", "collection", "title", "model", "component", "variant", "storage_dtype", "shape", "axes", "distribution", "provenance"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "collection": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "model": {"type": "string", "minLength": 1},
+    "component": {"type": "string", "minLength": 1},
+    "variant": {"type": "string", "minLength": 1},
+    "storage_dtype": {"type": "string"},
+    "shape": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+    "axes": {"type": "array", "items": {"type": "string"}},
+    "distribution": {"type": "object", "required": ["kind"]},
+    "provenance": {"type": "object"}
+  }
+}

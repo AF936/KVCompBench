@@ -1,0 +1,35 @@
+{
+  "schema": "kvcompbench.profile.v1",
+  "id": "paper-5090",
+  "title": "RTX 5090 paper profile",
+  "description": "Pinned profile for reproducing the reported RTX 5090 CPU/GPU measurements.",
+  "collections": ["primary-kv"],
+  "components": ["dense_kv"],
+  "result_domains": ["correctness", "storage", "serving"],
+  "routes": ["CPU-CPU", "CPU-GPU", "GPU-GPU"],
+  "codecs": ["zstd:1", "zstd:3", "zstd:9", "lz4", "snappy", "nvcomp-lz4", "nvcomp-snappy", "nvcomp-zstd", "nvcomp-gzip", "splitzip", "lc-tupl4-rre-clog-cpu-gpu"],
+  "command_flags": [],
+  "settings_overrides": {
+    "environment": {
+      "name": "linux-x86_64-paper-cuda13"
+    },
+    "benchmark": {
+      "codec_set": "all",
+      "codecs": "zstd:1,zstd:3,zstd:9,lz4,snappy,nvcomp-lz4,nvcomp-snappy,nvcomp-zstd,nvcomp-gzip,splitzip,lc-tupl4-rre-clog-cpu-gpu",
+      "execution_device": "declared",
+      "cpu_encode_threads": "1",
+      "encode_batch_blocks": "max",
+      "decode_batch_blocks": "max",
+      "max_batch_memory_fraction": "0.5",
+      "retain_frames": "false",
+      "skip_unavailable_codecs": "false"
+    },
+    "scheduler": {
+      "enabled": "true",
+      "phase_order": "simultaneous",
+      "cpu_workers": "20",
+      "cpu_cores_per_worker": "1",
+      "gpus": "auto"
+    }
+  }
+}

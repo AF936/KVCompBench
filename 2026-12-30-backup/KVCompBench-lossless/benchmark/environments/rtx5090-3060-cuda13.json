@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "label": "3060 RTX 5090 reference environment",
+  "captured_at": "2026-12-11",
+  "source": "Read-only runtime probe of the existing 3060 benchmark environment",
+  "platform": {
+    "os": "Ubuntu 22.04.5 LTS",
+    "kernel": "5.15.0-119-generic",
+    "architecture": "x86_64",
+    "gcc": "11.4.0"
+  },
+  "python": "3.10.12",
+  "driver": {
+    "version": "595.84",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "gpu_count_on_host": 8
+  },
+  "packages": {
+    "torch": "2.9.1+cu130",
+    "torch_cuda": "13.0",
+    "numpy": "2.2.6",
+    "triton": "3.5.1",
+    "nvidia-nvcomp-cu13": "6.0.0.12"
+  },
+  "platform_base_packages": {
+    "Windows": {
+      "tzdata": "2026.6"
+    }
+  },
+  "published_result_packages": [
+    "identity",
+    "bz2",
+    "gzip",
+    "zlib",
+    "zstd",
+    "lz4",
+    "snappy",
+    "openzl",
+    "nvcomp",
+    "lc",
+    "lc_search",
+    "loomkv_repro",
+    "splitzip"
+  ],
+  "notes": [
+    "The NVIDIA driver and compatible GPU are host prerequisites and are not installed by the Python bootstrap.",
+    "The managed environment is project-local and does not modify the system Python, PyTorch, or CUDA toolkit.",
+    "Python versions other than 3.10.12 are supported when the pinned wheels are available, but exact throughput can differ."
+  ]
+}

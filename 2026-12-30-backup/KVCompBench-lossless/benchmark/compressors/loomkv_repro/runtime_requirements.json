@@ -1,0 +1,11 @@
+{
+  "loomkv-repro-bf16": {
+    "packages": [
+      "triton==3.5.1"
+    ],
+    "imports": [
+      "torch",
+      "triton"
+    ]
+  }
+}
